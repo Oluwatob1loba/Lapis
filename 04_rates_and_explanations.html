@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro Desk · Global Flows and Rates</title>
+<style>
+  :root{
+    --paper:#f5f2ea;
+    --card:#fffdf8;
+    --ink:#14181c;
+    --ink-2:#2b343c;
+    --muted:#5b6570;
+    --line:#d9d4c7;
+    --line-soft:#e8e3d7;
+    --teal:#0e625d;
+    --teal-soft:#dcecea;
+    --rust:#a94f1c;
+    --rust-soft:#f4e3d7;
+    --gold:#8a6a1f;
+    --gold-soft:#f1e9cf;
+    --slate:#3d4a57;
+    --slate-soft:#e4e8ec;
+    --mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(14,98,93,.07), transparent 34rem),
+      radial-gradient(circle at 88% 18%, rgba(169,79,28,.06), transparent 30rem),
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.62;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:44px 26px 80px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);margin:0 0 14px}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,6vw,66px);line-height:1.02;letter-spacing:-.02em;margin:0 0 16px}
+  h1 span{color:var(--teal)}
+  .lede{font-size:clamp(17px,2.1vw,21px);line-height:1.5;color:var(--ink-2);max-width:800px;margin:0 0 24px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+  .chip{font-family:var(--mono);font-size:11.5px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,253,248,.7);color:#36414b;white-space:nowrap}
+  .status{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;padding:16px 18px;margin:0 0 46px}
+  .status .dot{width:10px;height:10px;border-radius:50%;background:var(--teal);margin-top:7px;box-shadow:0 0 0 4px var(--teal-soft)}
+  .status strong{display:block;font-size:14px;letter-spacing:.01em;margin-bottom:2px}
+  .status p{margin:0;font-size:14px;color:var(--muted)}
+  section{margin:0 0 58px;scroll-margin-top:24px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 8px}
+  .sec-num{font-family:var(--mono);font-size:12px;color:var(--teal);letter-spacing:.08em;padding-top:4px}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(26px,3.4vw,36px);line-height:1.12;letter-spacing:-.01em;margin:0}
+  .sec-sub{color:var(--muted);font-size:15px;max-width:840px;margin:6px 0 22px}
+  h3{font-size:15px;letter-spacing:.01em;margin:0 0 8px}
+  p{margin:0 0 12px}
+  code{font-family:var(--mono);font-size:.86em;background:#ece8dc;padding:1px 5px;border-radius:4px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .card h4{margin:0 0 6px;font-size:15px;font-weight:700;letter-spacing:-.005em}
+  .card p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-2)}
+  .card .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;display:block;margin-bottom:8px}
+  .card.teal{border-top:3px solid var(--teal)}
+  .card.rust{border-top:3px solid var(--rust)}
+  .card.gold{border-top:3px solid var(--gold)}
+  .card.slate{border-top:3px solid var(--slate)}
+  .card.wide{grid-column:1 / -1; display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:start}
+  .card.wide .num{margin:0;font-size:34px}
+  .card.wide .body{display:flex;flex-direction:column;gap:4px}
+  .num{font-family:var(--serif);font-size:26px;line-height:1;color:var(--teal);display:block;margin-bottom:10px}
+  .src{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line-soft);padding-top:8px;width:100%}
+  .ladder{display:grid;gap:10px}
+  .rung{display:grid;grid-template-columns:200px 1fr 190px;gap:16px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .rung .name{font-weight:700;font-size:14px;display:flex;align-items:center;gap:10px}
+  .rung .need{font-size:13.5px;color:var(--ink-2);line-height:1.5}
+  .rung .draw{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right}
+  .line{display:inline-block;width:54px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:6px}
+  .line.solid-heavy{border-top:5px solid var(--teal)}
+  .line.solid{border-top:4px solid var(--teal)}
+  .line.dotted{border-top:3px dotted var(--slate)}
+  .line.dashed{border-top:3px dashed var(--rust)}
+  .tests{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+  .test{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--ink-2);line-height:1.45}
+  .test b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);margin-bottom:3px}
+  .band{border-left:4px solid var(--teal);background:var(--teal-soft);border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--ink-2);margin-top:14px}
+  .band.rust{border-left-color:var(--rust);background:var(--rust-soft)}
+  .band.gold{border-left-color:var(--gold);background:var(--gold-soft)}
+  .split{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+  .split.even{grid-template-columns:1fr 1fr}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .panel h4{margin:0 0 4px;font-size:15px}
+  .panel .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .panel ul{margin:8px 0 0 18px;padding:0;font-size:13.5px;color:var(--ink-2)}
+  .panel li{margin:0 0 5px}
+  .panel p{font-size:13.5px;color:var(--ink-2)}
+  .chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 10px;margin:0 0 14px}
+  .chart svg{width:100%;height:auto;display:block}
+  .chart .cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:#faf7ef}
+  tr:last-child td{border-bottom:0}
+  td code{white-space:nowrap}
+  .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .stage .s-num{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+  .stage h4{margin:0 0 8px;font-size:14px}
+  .stage ul{margin:0 0 0 16px;padding:0;font-size:13px;color:var(--ink-2)}
+  .stage li{margin:0 0 5px}
+  .stage.later{opacity:.82}
+  .checklist{counter-reset:c;list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .checklist li{counter-increment:c;display:grid;grid-template-columns:34px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink-2)}
+  .checklist li::before{content:counter(c,decimal-leading-zero);font-family:var(--serif);font-size:18px;color:var(--teal);line-height:1.2}
+  .checklist strong{color:var(--ink)}
+  .callout{background:var(--teal-soft);border:1px solid rgba(15,76,92,.2);border-radius:14px;padding:18px 20px;margin:16px 0}
+  .callout.rust{background:var(--rust-soft);border-color:rgba(169,74,43,.22)}
+  .callout h4{margin:0 0 6px;font-size:14px}
+  .callout p{margin:0;font-size:13.5px;color:var(--ink-2)}
+  .foot{display:flex;justify-content:space-between;gap:24px;border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:12.5px;color:var(--muted)}
+  .foot .mark{font-family:var(--serif);font-size:15px;color:var(--ink);margin-bottom:4px}
+  .pill{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:1px solid var(--line);margin-left:6px;white-space:nowrap}
+  .pill.teal{background:var(--teal-soft);border-color:rgba(14,98,93,.25);color:var(--teal)}
+  .pill.rust{background:var(--rust-soft);border-color:rgba(169,74,43,.25);color:var(--rust)}
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--ink-2)}
+  .step b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .risk{display:flex;align-items:center;gap:6px;margin-top:10px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .dots{display:inline-flex;gap:4px}
+  .dots i{width:9px;height:9px;border-radius:50%;display:inline-block;background:#e4dfd2}
+  .dots i.on{background:var(--rust)}
+  .dots i.on.mid{background:var(--gold)}
+  .dots i.on.low{background:var(--teal)}
+  @media (max-width:860px){
+    .g3,.g4,.stages{grid-template-columns:1fr 1fr}
+    .rung{grid-template-columns:1fr;gap:6px}
+    .rung .draw{text-align:left}
+    .split,.split.even{grid-template-columns:1fr}
+    .flow{grid-template-columns:1fr}
+  }
+  @media (max-width:760px){
+    .chart{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .chart svg{min-width:720px}
+    .chart .cap{position:sticky;left:0}
+    .chart .cap::after{content:" · Scroll sideways for the full diagram."}
+  }
+  @media (max-width:560px){
+    .g2,.g3,.g4,.stages{grid-template-columns:1fr}
+    .foot{flex-direction:column}
+    .card.wide{grid-template-columns:1fr;gap:8px}
+    .tests{grid-template-columns:1fr}
+    table{font-size:12.5px;table-layout:fixed}
+    th,td{padding:8px 9px}
+    td code{white-space:normal;word-break:break-word}
+    .rung .draw{font-size:10px}
+  }
+  @media print{
+    body{background:#fff}
+    .wrap{padding:0}
+    section{break-inside:avoid}
+  }
+
+  .quad{display:grid;grid-template-columns:120px 1fr 1fr;gap:8px;align-items:stretch}
+  .quad .h{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;justify-content:center;text-align:center;padding:4px}
+  .quad .reg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .quad .reg h4{margin:0 0 4px;font-size:14px}
+  .quad .reg p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.45}
+  .quad .reg .axes{font-family:var(--mono);font-size:10px;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+  .tip{max-width:540px;background:#14181c;color:#f3efe4;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:13px;line-height:1.5}
+  .tip .v{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9fd6cf}
+  .tip .val{font-family:var(--serif);font-size:22px;margin:2px 0 8px}
+  .tip .plain{color:#f3efe4;margin:0 0 6px}
+  .tip .how{color:#cfc9ba;margin:0 0 8px}
+  .tip details{border-top:1px solid rgba(255,255,255,.16);padding-top:8px}
+  .tip summary{cursor:pointer;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#e2b07a}
+  .tip .tech{color:#cfc9ba;margin-top:6px}
+  .tip .prov{font-family:var(--mono);font-size:10.5px;color:#9aa3ab;margin-top:8px}
+  .chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 14px}
+  .chain .node{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12.5px;font-weight:600}
+  .chain .node small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+  .chain .arr{color:var(--teal);font-family:var(--mono)}
+  .bars{display:grid;gap:8px}
+  .bar{display:grid;grid-template-columns:170px 1fr 60px;gap:10px;align-items:center;font-size:13px}
+  .bar .track{background:#e9e4d6;border-radius:6px;height:18px;overflow:hidden}
+  .bar .fill{height:100%;background:var(--teal);border-radius:6px}
+  .bar .fill.rust{background:var(--rust)}
+  .bar .fill.gold{background:var(--gold)}
+  .bar .fill.slate{background:var(--slate)}
+  .bar .n{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
+  .gl{display:flex;flex-wrap:wrap;gap:6px}
+  .gl span{font-family:var(--mono);font-size:11px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 9px;color:var(--ink-2)}
+  @media (max-width:760px){
+    .quad{grid-template-columns:1fr}
+    .quad .h{justify-content:flex-start;text-align:left}
+    .bar{grid-template-columns:120px 1fr 44px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Macro Desk · Global Flows and Rates · 23 December 2026</p>
+  <h1>Four blocks. Ten pairs. <span>Four regimes.</span></h1>
+  <p class="lede">Every link in the Global Flows list was opened and studied for what the desk can adopt. The centre of gravity is the rates complex: what rates are made of, how a curve move is named, and how a move travels across the risk curve from the policy rate to equities. And the tooltip now carries the explanation, not just the number.</p>
+  <div class="chips">
+    <span class="chip">394 links attempted</span>
+    <span class="chip">339 identified</span>
+    <span class="chip">14 read in full</span>
+    <span class="chip">134 captured</span>
+    <span class="chip">191 title and abstract</span>
+    <span class="chip">55 unread</span>
+    <span class="chip">6 rates rules</span>
+    <span class="chip">27 glossary terms</span>
+    <span class="chip">D41 accepted</span>
+  </div>
+
+  <div class="status">
+    <div class="dot"></div>
+    <div>
+      <strong>ROUND 3.8 COMPLETE · ROUND 4 SIGNED OFF · STAGE 1 NEXT</strong>
+      <p>The two PDFs are read: the NBS rebasing report is verified and the nowcasting paper is noted. The Global Flows list is opened and the rates layer is adopted in docs/11. Tooltip explanations are specified in docs/03 section 4.2 with config/glossary.yaml. The owner's proceed confirmed D39, D40, and D41 (full curve set: 19 US series). Round 4 is drafted in docs/12 and <a href="05_round4_state_rules.html">05_round4_state_rules.html</a>.</p>
+    </div>
+  </div>
+
+  <section id="coverage">
+    <div class="sec-head"><span class="sec-num">01</span><h2>What was opened</h2></div>
+    <p class="sec-sub">Every link was attempted directly. Pages that returned 200 were captured in full. Pages that block automated access (SSRN, IMF, and a few others) were resolved to title and abstract through OpenAlex.</p>
+    <div class="panel" style="margin-bottom:14px">
+      <div class="kicker">394 unique links by read level</div>
+      <div class="bars">
+        <div class="bar"><span>Read in full</span><div class="track"><div class="fill teal" style="width:3.6%"></div></div><span class="n">14</span></div>
+        <div class="bar"><span>Captured (full text)</span><div class="track"><div class="fill" style="width:34.0%"></div></div><span class="n">134</span></div>
+        <div class="bar"><span>Title and abstract</span><div class="track"><div class="fill gold" style="width:48.5%"></div></div><span class="n">191</span></div>
+        <div class="bar"><span>Unread (blocked)</span><div class="track"><div class="fill rust" style="width:14.0%"></div></div><span class="n">55</span></div>
+      </div>
+    </div>
+    <div class="grid g4">
+      <div class="card teal"><span class="tag">Direct fetch</span><span class="num">148</span><p>HTTP 200: 127 HTML pages and 21 PDFs. Full text captured.</p></div>
+      <div class="card rust"><span class="tag">Blocked</span><span class="num">233</span><p>HTTP 403: SSRN 98, IMF 109, 26 others. Publisher blocks automated access.</p></div>
+      <div class="card gold"><span class="tag">OpenAlex</span><span class="num">191</span><p>Blocked links resolved to title, year, venue, authors, citations. 108 abstracts.</p></div>
+      <div class="card slate"><span class="tag">Not identified</span><span class="num">55</span><p>Blocked and not indexed: 10 IMF, 7 SSRN, 6 TradingView, 4 ResearchGate, 28 others.</p></div>
+    </div>
+    <div class="band"><strong>Read this way:</strong> every link was attempted. About one in three could not be read in full because the publisher blocks automated access. The desk adopts what was read and records the rest as candidate reading, never as a source.</div>
+  </section>
+
+  <section id="blocks">
+    <div class="sec-head"><span class="sec-num">02</span><h2>The rates complex: four blocks, one identity</h2></div>
+    <p class="sec-sub">Source: Capital Flows Interest Rates Primer (21 May 2024), Bond Market primer, and the curve explainers.</p>
+    <div class="grid g4">
+      <div class="card teal"><span class="tag">Block 1</span><h4>Nominal rates</h4><p>3m, 2y, 5y, 10y, 30y Treasury yields. The total price of money at each horizon.</p><span class="src">Monitored outright and in every pair</span></div>
+      <div class="card teal"><span class="tag">Block 2</span><h4>Real rates</h4><p>TIPS yields at the same maturities. The price of money after expected inflation. Tracks Fed actions most closely.</p><span class="src">Same pairs, same labels</span></div>
+      <div class="card gold"><span class="tag">Block 3</span><h4>Breakevens</h4><p>Nominal minus real at the same maturity; inflation swap curves. The market's implied inflation path.</p><span class="src">Nominal = real + breakeven</span></div>
+      <div class="card slate"><span class="tag">Block 4</span><h4>Forwards</h4><p>SOFR swaps and futures; forward curves. Where the market prices future short rates.</p><span class="src">A forward carries a basis</span></div>
+    </div>
+    <div class="callout">
+      <h4>Attribution before interpretation (rates rule 2)</h4>
+      <p><strong>2021:</strong> nominal yields rose while real yields fell, because breakevens rose. <strong>2023:</strong> breakevens fell but nominal yields stayed up, because real yields rose. A rise in nominal yields means two different things depending on which part moved. The desk decomposes every nominal move into real and breakeven before it reads it.</p>
+    </div>
+    <div class="panel">
+      <div class="kicker">The ten curve pairs the primer monitors</div>
+      <div class="gl">
+        <span>3m2s</span><span>3m5s</span><span>3m10s</span><span>3m30s</span><span>2s5s</span><span>2s10s</span><span>2s30s</span><span>5s10s</span><span>5s30s</span><span>10s30s</span>
+      </div>
+      <p style="margin-top:10px;font-size:13px;color:var(--muted)">The Bond Market primer adds 1s2s, 7s10s, and 20s30s. The same pair set and the same four labels apply to the real curve, the breakeven curve, and the forward curve. The primer's warning: different regimes occur on different curves at the same time. A 2s10s steepener and a 10s30s flattener can coexist. The label always names the pair.</p>
+    </div>
+  </section>
+
+  <section id="regimes">
+    <div class="sec-head"><span class="sec-num">03</span><h2>The four curve expressions</h2></div>
+    <p class="sec-sub">Two axes, never one word. Bull or bear is the direction of yields. Steepener or flattener is the direction of the long-minus-short spread.</p>
+    <div class="quad">
+      <div class="h"></div>
+      <div class="h">Spread wider (steepener)</div>
+      <div class="h">Spread narrower (flattener)</div>
+
+      <div class="h">Yields down (bull)</div>
+      <div class="reg"><div class="axes">Short yields fall faster</div><h4>Bull steepener</h4><p>Fed expected to cut; the curve steepens as the front end drops.</p></div>
+      <div class="reg"><div class="axes">Long yields fall faster</div><h4>Bull flattener</h4><p>Flight to safety, lower inflation expectations; often precedes cuts.</p></div>
+
+      <div class="h">Yields up (bear)</div>
+      <div class="reg"><div class="axes">Long yields rise faster</div><h4>Bear steepener</h4><p>Inflation expectations or term premium rise; read as bearish for bonds.</p></div>
+      <div class="reg"><div class="axes">Short yields rise faster</div><h4>Bear flattener</h4><p>Market prices Fed hikes; often precedes a hiking cycle.</p></div>
+    </div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card teal"><span class="tag">Rule 1</span><h4>Two axes, never one word</h4><p>"2s10s bear flattener, 15 bp narrower over the month" is a label. "Flattening" alone is not.</p></div>
+      <div class="card gold"><span class="tag">Rule 3</span><h4>The long end is not the short end</h4><p>Long yields equal the expected short rate path plus a term premium. A cut smaller than priced can still push yields up.</p></div>
+      <div class="card rust"><span class="tag">Rule 4</span><h4>Regime labels are descriptive</h4><p>The typical readings are regularities the sources assert. In the desk they are hypotheses until tested. An inverted curve does not by itself forecast a recession.</p></div>
+    </div>
+  </section>
+
+  <section id="riskcurve">
+    <div class="sec-head"><span class="sec-num">04</span><h2>The risk curve: from the policy rate to equities</h2></div>
+    <p class="sec-sub">Each point on the curve carries a different risk and a different sensitivity. A move at one point transmits to the next through a channel, not a single lever.</p>
+    <div class="chain">
+      <div class="node">Policy rate<small>3m bill</small></div><span class="arr">→</span>
+      <div class="node">2y<small>expected path</small></div><span class="arr">→</span>
+      <div class="node">5y<small>belly</small></div><span class="arr">→</span>
+      <div class="node">10y<small>discount rate</small></div><span class="arr">→</span>
+      <div class="node">30y<small>term premium</small></div><span class="arr">→</span>
+      <div class="node">Credit<small>credit risk</small></div><span class="arr">→</span>
+      <div class="node">FX<small>carry and basis</small></div><span class="arr">→</span>
+      <div class="node">Equities and crypto<small>discount rate plus cash flows</small></div>
+    </div>
+    <table>
+      <thead><tr><th>Point</th><th>What sets it</th><th>What it transmits to</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Policy rate and 3m bill</strong></td><td>Central bank decision and near-term liquidity.</td><td>Every other point. A 3m2y spread against the direction, level, and speed of inflation is the primer's first read of the short end.</td></tr>
+        <tr><td><strong>2 year</strong></td><td>Expected policy path over two years.</td><td>Front-end carry and roll-down; the discount rate for short-duration assets.</td></tr>
+        <tr><td><strong>5 year</strong></td><td>Expected policy path plus growth and inflation uncertainty.</td><td>Belly of the curve; mortgage and corporate term funding.</td></tr>
+        <tr><td><strong>10 year</strong></td><td>Expected short rates plus term premium (ACM term premium is series 15).</td><td>Discount rate for long-duration equities, housing, and the currency.</td></tr>
+        <tr><td><strong>30 year</strong></td><td>Term premium and inflation risk premium, plus supply.</td><td>Long-duration assets; pension and insurer demand.</td></tr>
+        <tr><td><strong>Credit</strong></td><td>Credit risk: the chance the cash flows do not arrive.</td><td>Spreads widen when credit risk rises, separate from duration risk.</td></tr>
+        <tr><td><strong>FX</strong></td><td>Interest differential (carry), the cross-currency basis, and the balance of payments.</td><td>Imported inflation, external debt service, the naira, EM flows.</td></tr>
+        <tr><td><strong>Equities and crypto</strong></td><td>Discount rate (duration risk) plus cash flows (credit risk).</td><td>The two channels the primers use to connect macro to every asset.</td></tr>
+      </tbody>
+    </table>
+    <div class="split even" style="margin-top:14px">
+      <div class="panel">
+        <div class="kicker">Credit risk versus duration risk</div>
+        <p>Two different risks sit inside one asset class. 2020 high-yield drawdown: mostly credit risk. 2022 drawdown: mostly duration risk. Same asset class, different cause, different response.</p>
+        <p style="color:var(--muted)">Rule 5: risk translation is arithmetic. A claim about a move at one maturity states DV01 or key-rate exposure. A transmission to another asset is an association at best.</p>
+      </div>
+      <div class="panel">
+        <div class="kicker">Stock-bond correlation by regime</div>
+        <p>Growth, inflation, and liquidity each up or down gives eight states. The stock-bond correlation is different in each. It is a measured state, not a constant.</p>
+        <p style="color:var(--muted)">AQR and BIS papers in the library make the same point from the data side. The desk keeps the eight states as a context read until a rule is tested.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="basis">
+    <div class="sec-head"><span class="sec-num">05</span><h2>The basis: rates across borders</h2></div>
+    <p class="sec-sub">Covered interest parity says the interest differential should equal the forward-minus-spot differential. The BIS calls it the closest thing to a physical law in international finance. Since 2007 it has not held.</p>
+    <div class="grid g4">
+      <div class="card teal"><span class="tag">Off balance sheet</span><span class="num">$80tn+</span><p>Dollar payment obligations created by FX swaps, forwards, and currency swaps.</p></div>
+      <div class="card teal"><span class="tag">Non-US banks</span><span class="num">$35tn+</span><p>Owed by non-US banks through the same instruments.</p></div>
+      <div class="card gold"><span class="tag">Non-banks outside the US</span><span class="num">~$25tn</span><p>Up from $17tn in 2016.</p></div>
+      <div class="card slate"><span class="tag">Daily turnover</span><span class="num">~$5tn</span><p>About two thirds of global FX turnover.</p></div>
+    </div>
+    <div class="band"><strong>What the basis is:</strong> a negative basis means dollar funding through FX swaps costs more than direct dollar cash funding. It is a price of scarce balance sheet and hedging demand, not a forecast of the exchange rate. <strong>For Nigeria:</strong> the parallel market spread is the same idea in a different market, a price of access. It stays a context series, not a state input.</div>
+  </section>
+
+  <section id="tooltip">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Tooltips that carry the explanation</h2></div>
+    <p class="sec-sub">A tooltip that shows only a number assumes the reader already knows what it means. Every technical term now reads from one glossary, with three lines: plain, how to read, and technical.</p>
+    <div class="split">
+      <div class="panel">
+        <div class="kicker">What a tooltip looks like at rest</div>
+        <div class="tip">
+          <div class="v">2s10s spread · 10y minus 2y</div>
+          <div class="val">-18 bp</div>
+          <p class="plain"><strong>Inverted curve.</strong> A short interest rate is higher than a long one, so the usual order of rates is upside down.</p>
+          <p class="how"><strong>How to read it:</strong> the market expects rates to fall later. It does not by itself say a recession is coming; the desk treats that link as a hypothesis.</p>
+          <details>
+            <summary>Technical definition and provenance</summary>
+            <p class="tech">Long minus short spread below zero for a named pair. Label names the pair and both axes (rates rule 1).</p>
+            <p class="prov">US.S6.UST_10Y minus US.S6.UST_2Y · daily · Treasury yield curve CSV · observed · as of 23 Dec 2026 · transform: spread</p>
+          </details>
+        </div>
+        <p style="margin-top:10px;font-size:12.5px;color:var(--muted)">Value first, explanation second, technical line on demand. The example values are illustrative; the curve series are D41.</p>
+      </div>
+      <div>
+        <table>
+          <thead><tr><th>Line</th><th>Who it is for</th><th>Rule</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Plain</strong></td><td>A first-time reader</td><td>One or two short sentences, everyday words. No undefined jargon, no bare acronyms.</td></tr>
+            <tr><td><strong>How to read</strong></td><td>Someone looking at a chart</td><td>What a high, low, or move says, what it does not say, what would change the picture. Two sentences at most. Never a forecast.</td></tr>
+            <tr><td><strong>Technical</strong></td><td>Someone who wants the formula</td><td>Exact definition, formula, units, sign convention, pair or window, source. One click away.</td></tr>
+          </tbody>
+        </table>
+        <div class="band gold" style="margin-top:12px"><strong>Build test:</strong> every technical term a chart uses has an entry in <code>config/glossary.yaml</code>. A term without an entry fails the build. One file, same words everywhere, rendered also as a glossary page grouped by layer.</div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="kicker">Seed terms in config/glossary.yaml (27 entries, three lines each)</div>
+      <div class="gl">
+        <span>yield</span><span>yield curve</span><span>steepener</span><span>flattener</span><span>bull steepener</span><span>bear steepener</span><span>bull flattener</span><span>bear flattener</span><span>inverted curve</span><span>curve pair (2s10s)</span><span>real yield</span><span>breakeven inflation</span><span>term premium</span><span>policy rate</span><span>forward rate</span><span>cross-currency basis</span><span>covered interest parity</span><span>carry</span><span>DV01</span><span>duration risk</span><span>credit risk</span><span>stock-bond correlation</span><span>net liquidity</span><span>real policy gap</span><span>ragged edge</span><span>nowcast</span><span>core inflation</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="changes">
+    <div class="sec-head"><span class="sec-num">07</span><h2>What changes in the build, and one ask</h2></div>
+    <p class="sec-sub">Six rules join the desk. One decision needs the owner's nod.</p>
+    <div class="grid g3">
+      <div class="card teal"><span class="tag">Rates rule 1</span><h4>Two axes for every curve move</h4><p>Name the pair and both directions. One word is never enough.</p></div>
+      <div class="card teal"><span class="tag">Rates rule 2</span><h4>Attribution before interpretation</h4><p>Decompose nominal into real and breakeven before reading it.</p></div>
+      <div class="card teal"><span class="tag">Rates rule 3</span><h4>The long end is not a policy forecast</h4><p>Expected short rates plus term premium; name the model and vintage.</p></div>
+      <div class="card gold"><span class="tag">Rates rule 4</span><h4>Regime labels are descriptive</h4><p>Bull, bear, steep, flat say what happened. The reading is a hypothesis until tested.</p></div>
+      <div class="card gold"><span class="tag">Rates rule 5</span><h4>Risk translation is arithmetic</h4><p>State DV01 or key-rate exposure. A transmission to another asset is an association at best.</p></div>
+      <div class="card rust"><span class="tag">Rates rule 6</span><h4>A forward carries a basis</h4><p>Forward equals interest differential plus basis. The basis is a price of funding scarcity.</p></div>
+    </div>
+    <div class="split even" style="margin-top:14px">
+      <div class="panel">
+        <div class="kicker">In Stage 1 with no new data</div>
+        <ul>
+          <li>10y nominal attribution: 10y real plus 10y breakeven.</li>
+          <li>10y term premium change, with model and vintage named.</li>
+          <li>Slope read: 10y minus the effective policy rate.</li>
+          <li>Tooltip explanation layer from the glossary.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="kicker">D41 accepted: full curve set</div>
+        <ul>
+          <li>Add 3m, 2y, 5y, and 30y nominal Treasury yields: four series, 15 to 19.</li>
+          <li>Unlocks the ten curve pairs and the four regime labels from own data.</li>
+          <li>Accepted by the owner on 23 December 2026 (proceed).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px">
+      <h4>ROUND 4 SIGNED OFF · READY TO BUILD STAGE 1</h4>
+      <p>The stack, the method layer, the domain layer, the rates layer, and D39, D40, and D41 stand. Round 4 (docs/12) holds the five US state rules, the curve classifier thresholds, the five method items, the three domain items, and the glossary review, signed off on 23 December 2026. Stage 1 builds the US skeleton next.</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div>
+      <div class="mark">Macro Desk · Global Flows and Rates</div>
+      <p>Round 3.8 of Stage 0, 23 December 2026; Round 4 signed off. Stage 1 next. Full rules and sources in <code>docs/11_globalflows_adopted.md</code>; tooltip layer in <code>docs/03_visualization_and_provenance.md</code> section 4.2; glossary in <code>config/glossary.yaml</code>. Per-link outcomes in <code>research/globalflows_resolved.csv</code>. Sources: Capital Flows Interest Rates Primer and Bond Market primer; LearnBonds; BIS Quarterly Review September 2016 and December 2022; SSRN and IMF working papers through OpenAlex; NBS rebasing report; Giannone, Reichlin and Small (2008).</p>
+    </div>
+    <div>
+      <span class="pill teal">READY AFTER SIGN-OFF</span>
+      <span class="pill rust">STAGE 1 NEXT</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

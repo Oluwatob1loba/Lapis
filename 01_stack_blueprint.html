@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro Desk · Round 3 · Stack Blueprint</title>
+<style>
+  :root{
+    --paper:#f5f2ea;
+    --card:#fffdf8;
+    --ink:#14181c;
+    --muted:#5b6570;
+    --line:#d9d4c7;
+    --line-soft:#e8e3d7;
+    --teal:#0e625d;
+    --teal-soft:#dcecea;
+    --rust:#a94f1c;
+    --rust-soft:#f4e3d7;
+    --gold:#8a6a1f;
+    --gold-soft:#f1e9cf;
+    --mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(14,98,93,.07), transparent 34rem),
+      radial-gradient(circle at 88% 18%, rgba(169,79,28,.06), transparent 30rem),
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.62;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:44px 26px 80px}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--teal);
+    margin:0 0 14px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(38px,6vw,68px);
+    line-height:1.02;
+    letter-spacing:-.02em;
+    margin:0 0 16px;
+  }
+  h1 span{color:var(--teal)}
+  .lede{
+    font-size:clamp(17px,2.1vw,21px);
+    line-height:1.5;
+    color:#2b343c;
+    max-width:760px;
+    margin:0 0 26px;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+  .chip{
+    font-family:var(--mono);
+    font-size:11.5px;
+    padding:5px 10px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:rgba(255,253,248,.7);
+    color:#36414b;
+    white-space:nowrap;
+  }
+  .status{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:14px;
+    align-items:start;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:4px solid var(--teal);
+    border-radius:12px;
+    padding:16px 18px;
+    margin:0 0 46px;
+    box-shadow:0 1px 0 rgba(20,24,28,.03);
+  }
+  .status .dot{
+    width:10px;height:10px;border-radius:50%;background:var(--teal);margin-top:7px;
+    box-shadow:0 0 0 4px var(--teal-soft);
+  }
+  .status strong{display:block;font-size:14px;letter-spacing:.01em;margin-bottom:2px}
+  .status p{margin:0;font-size:14px;color:var(--muted)}
+
+  section{margin:0 0 62px;scroll-margin-top:24px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 8px}
+  .sec-num{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--teal);
+    letter-spacing:.08em;
+    padding-top:4px;
+  }
+  h2{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(26px,3.4vw,38px);
+    line-height:1.12;
+    letter-spacing:-.01em;
+    margin:0;
+  }
+  .sec-sub{color:var(--muted);font-size:15px;max-width:780px;margin:6px 0 24px 0}
+  h3{font-size:15px;letter-spacing:.01em;margin:0 0 10px}
+  p{margin:0 0 12px}
+  code,pre{font-family:var(--mono)}
+  code{font-size:.88em;background:#ece8dc;padding:1px 5px;border-radius:4px}
+  pre{
+    background:#151a1f;color:#e7e2d6;border-radius:12px;padding:16px 18px;
+    overflow:auto;font-size:12.5px;line-height:1.6;margin:0;
+    border:1px solid #262e36;
+  }
+  pre .c{color:#8ea0ad}
+  pre .k{color:#8fd3c7}
+  pre .s{color:#e3b07a}
+
+  /* architecture */
+  .arch{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:10px;
+    align-items:stretch;
+  }
+  .arch .node{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 13px;
+    position:relative;
+    min-height:168px;
+    display:flex;flex-direction:column;
+  }
+  .arch .node:not(:last-child)::after{
+    content:"";
+    position:absolute;right:-10px;top:50%;width:10px;height:1px;background:var(--line);
+  }
+  .arch .node:not(:last-child)::before{
+    content:"";
+    position:absolute;right:-10px;top:calc(50% - 3px);width:6px;height:6px;
+    border-top:1px solid var(--muted);border-right:1px solid var(--muted);
+    transform:rotate(45deg);
+  }
+  .arch .tag{
+    font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:7px;
+  }
+  .arch .node h4{font-size:14.5px;margin:0 0 6px;line-height:1.25}
+  .arch .node p{font-size:12.5px;color:var(--muted);line-height:1.45;margin:0 0 8px}
+  .arch .tool{
+    margin-top:auto;font-family:var(--mono);font-size:10.5px;color:var(--teal);
+    border-top:1px dashed var(--line);padding-top:8px;line-height:1.45;
+  }
+  .arch .node.store{border-color:#b9d4d0;background:linear-gradient(180deg,#fbfdfc,var(--card))}
+  .arch .node.site{border-color:#e0c9b8;background:linear-gradient(180deg,#fffbf7,var(--card))}
+
+  /* tables */
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.5}
+  th{
+    text-align:left;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--muted);font-weight:600;padding:12px 14px;background:#f1ede2;
+    border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  td{padding:12px 14px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td strong{font-weight:600}
+  .mono{font-family:var(--mono);font-size:11.5px;color:#2b343c}
+  .muted{color:var(--muted)}
+  .pill{
+    display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.04em;
+    padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:#f3efe4;color:#4c5762;
+    white-space:nowrap;
+  }
+  .pill.teal{background:var(--teal-soft);border-color:#b9d4d0;color:#0b4f4b}
+  .pill.rust{background:var(--rust-soft);border-color:#e0c9b8;color:#7c3a13}
+  .pill.gold{background:var(--gold-soft);border-color:#e0d3a8;color:#6c5216}
+
+  /* cards */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;
+  }
+  .card h3{display:flex;align-items:center;gap:8px}
+  .card p:last-child{margin-bottom:0}
+  .card .num{
+    font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);
+  }
+
+  /* three times */
+  .times{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+  .time{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px;
+    position:relative;
+  }
+  .time .field{font-family:var(--mono);font-size:11.5px;color:var(--teal);margin-bottom:4px}
+  .time .label{font-size:15px;font-weight:600;margin-bottom:4px}
+  .time p{font-size:12.5px;color:var(--muted);margin:0}
+  .example{
+    font-family:var(--mono);font-size:12px;background:#151a1f;color:#dcd6c9;
+    padding:12px 14px;border-radius:10px;overflow-x:auto;line-height:1.7;
+  }
+  .example b{color:#8fd3c7;font-weight:500}
+
+  /* board tiles */
+  .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .tile{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .tile h4{font-size:12.5px;margin:0;line-height:1.25;min-height:32px}
+  .tile ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .tile li{font-family:var(--mono);font-size:10.5px;line-height:1.35;color:#2b343c;
+    padding-bottom:6px;border-bottom:1px dashed var(--line-soft)}
+  .tile li:last-child{border-bottom:none;padding-bottom:0}
+  .tile li span{display:block;color:var(--muted);font-size:9.5px;letter-spacing:.02em}
+  .tile .chan{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--rust);
+    text-transform:uppercase;margin-top:auto;padding-top:6px;border-top:1px solid var(--line-soft)}
+
+  /* repo */
+  .repo{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+  .tree{
+    background:#151a1f;color:#dcd6c9;border-radius:12px;padding:16px 18px;
+    font-family:var(--mono);font-size:12px;line-height:1.65;overflow-x:auto;border:1px solid #262e36;
+  }
+  .tree .d{color:#8fd3c7}
+  .tree .n{color:#8ea0ad}
+  .tree .g{color:#e3b07a}
+
+  /* stages */
+  .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:stretch}
+  .stage:nth-child(4)::after{display:none}
+  .stage{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 10px;
+    display:flex;flex-direction:column;gap:6px;position:relative;
+  }
+  .stage:not(:last-child)::after{
+    content:"";position:absolute;right:-8px;top:50%;width:8px;height:1px;background:var(--line);
+  }
+  .stage .s-num{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.08em}
+  .stage h4{font-size:12px;line-height:1.25;margin:0}
+  .stage p{font-size:10.5px;color:var(--muted);line-height:1.4;margin:0}
+  .stage.active{border-color:#b9d4d0;background:linear-gradient(180deg,#f7fcfb,var(--card))}
+  .stage.active .s-num{color:var(--teal)}
+  .stage.next{border-color:#e0c9b8;background:linear-gradient(180deg,#fffaf6,var(--card))}
+  .stage.next .s-num{color:var(--rust)}
+  .gate{
+    margin-top:12px;font-size:12.5px;color:var(--muted);border-left:2px solid var(--teal);
+    padding:2px 0 2px 12px;
+  }
+
+  /* review */
+  .review td:first-child{width:28px;font-family:var(--mono);color:var(--muted)}
+  .review td:nth-child(2){width:28%}
+  .review td:nth-child(3){width:22%}
+  .res{font-family:var(--mono);font-size:10px;letter-spacing:.04em;padding:2px 7px;border-radius:999px;white-space:nowrap}
+  .res.a{background:var(--teal-soft);color:#0b4f4b;border:1px solid #b9d4d0}
+  .res.m{background:var(--gold-soft);color:#6c5216;border:1px solid #e0d3a8}
+  .res.d{background:var(--rust-soft);color:#7c3a13;border:1px solid #e0c9b8}
+
+  /* budget */
+  .budget{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .stat .v{font-family:var(--serif);font-size:26px;line-height:1.1;letter-spacing:-.01em}
+  .stat .k{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.35}
+
+  .decision-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .decision{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px}
+  .decision .id{font-family:var(--mono);font-size:11px;color:var(--teal);letter-spacing:.08em;margin-bottom:5px}
+  .decision h4{font-size:14px;margin:0 0 6px;line-height:1.3}
+  .decision p{font-size:12.5px;color:var(--muted);margin:0;line-height:1.5}
+
+  .foot{
+    border-top:1px solid var(--line);padding-top:20px;margin-top:54px;
+    display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start;
+    font-size:12px;color:var(--muted);
+  }
+  .foot .mark{font-family:var(--serif);font-size:15px;color:var(--ink)}
+  .foot p{max-width:640px;margin:0}
+
+  @media (max-width:920px){
+    .arch{grid-template-columns:repeat(2,1fr)}
+    .arch .node::before,.arch .node::after{display:none}
+    .tiles{grid-template-columns:repeat(2,1fr)}
+    .stages{grid-template-columns:repeat(2,1fr)}
+    .stage::after{display:none}
+    .grid-3,.decision-row,.budget{grid-template-columns:repeat(2,1fr)}
+    .repo,.grid-2,.times{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .wrap{padding:28px 16px 60px}
+    .arch,.tiles,.stages,.grid-3,.decision-row,.budget{grid-template-columns:1fr}
+    .status{grid-template-columns:1fr}
+    .status .dot{display:none}
+  }
+  @media print{
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    section{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Macro Desk · Round 3 · 22 December 2026</p>
+  <h1>Stack <span>Blueprint</span></h1>
+  <p class="lede">A local-first research desk: primary data in, an auditable state record out, and a static site that shows the shape of the data with its provenance attached.</p>
+  <div class="chips">
+    <span class="chip">built from scratch</span>
+    <span class="chip">United States first</span>
+    <span class="chip">then China, then Nigeria</span>
+    <span class="chip">state awareness, not asset lock-in</span>
+    <span class="chip">no server, no paid feed</span>
+  </div>
+
+  <div class="status">
+    <span class="dot"></span>
+    <div>
+      <strong>Status: READY TO BUILD the US skeleton after owner sign-off.</strong>
+      <p>Stack is decided. Adversarial review is resolved. The method layer (Round 3.5, see <a href="02_method_layer.html">02_method_layer.html</a>) adds guards on evidence, state kinds, forecasts, trials, and vintages without growing Stage 1. The domain layer (Round 3.6, see <a href="03_domain_sources.html">03_domain_sources.html</a>) adds an explicit edge promotion test, a Nigeria break register, a release ledger, and country and asset reading rules, also without growing Stage 1. The 23 December 2026 addendum (Round 3.7) indexed every shared source in <code>research/corpus_index.md</code> and the Global Flows link list in <code>research/globalflows_links.md</code>, settled the tooltip stack (D39), closed the carry-read question (D38), and set defaults for the open data items (D40). Round 3.8 (23 December 2026, see <a href="04_rates_and_explanations.html">04_rates_and_explanations.html</a>) read the NBS rebasing report and the nowcasting paper, opened every Global Flows link, adopted the rates layer and six rates rules in <code>docs/11_globalflows_adopted.md</code>, and added tooltip explanations through <code>config/glossary.yaml</code> (docs/03 section 4.2). D41 (full curve set, four more US series) was accepted by the owner on 23 December 2026 (proceed): the US count is 19, and D39 and D40 are confirmed. Round 4 is drafted in <code>docs/12_round4_us_state_rules.md</code> and <a href="05_round4_state_rules.html">05_round4_state_rules.html</a>: five US state rules with thresholds and label maps, the curve classifier, the five method items, the three domain items, and the scenario register. It is signed off by the owner (23 December 2026); Stage 1 builds the US module. China and Nigeria are NOT READY until their gates open.</p>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <section id="shape">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The whole system</h2></div>
+    <p class="sec-sub">Five steps from a public data release to a chart on screen. Each step can be rerun on its own. Nothing is hidden in a service you cannot read.</p>
+    <div class="arch">
+      <div class="node">
+        <div class="tag">Step 1</div>
+        <h4>Fetch</h4>
+        <p>Call primary agencies first. FRED and ALFRED are used for discovery and live vintage replay only, never stored.</p>
+        <div class="tool">httpx · adapters<br>fetch_budget</div>
+      </div>
+      <div class="node">
+        <div class="tag">Step 2</div>
+        <h4>Raw snapshots</h4>
+        <p>Exact response bytes kept as gzip files named by SHA-256. Re-fetching identical bytes is recorded, not rewritten.</p>
+        <div class="tool">data/raw/<br>content-addressed .gz</div>
+      </div>
+      <div class="node store">
+        <div class="tag">Step 3</div>
+        <h4>System of record</h4>
+        <p>One SQLite file. Bitemporal observations, snapshots, runs, rules, states, typed causal edges. Append-only.</p>
+        <div class="tool">SQLite STRICT<br>13 tables · 3 views</div>
+      </div>
+      <div class="node">
+        <div class="tag">Step 4</div>
+        <h4>Derive and label</h4>
+        <p>Transforms carry input hashes. State rules are versioned. Evidence is frozen into each state record.</p>
+        <div class="tool">Python · TOML · YAML<br>desk CLI</div>
+      </div>
+      <div class="node site">
+        <div class="tag">Step 5</div>
+        <h4>Export and view</h4>
+        <p>Small sorted JSON files feed a static site. Statistical charts with a provenance footer on every figure.</p>
+        <div class="tool">Svelte 5 · Observable Plot<br>GitHub Pages</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="stack">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Stack at a glance</h2></div>
+    <p class="sec-sub">Few moving parts, standard tools, one command to run. Versions observed 22 December 2026; exact pins happen at Stage 1 through lockfiles.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Layer</th><th>Choice</th><th>Why this one</th><th>Not chosen</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Runtime</strong></td><td class="mono">Python 3.14 + uv</td><td>One tool replaces pip, venv, and pip-tools. Lockfile gives the same build twice.</td><td class="muted">Python 3.12 or 3.13 (security-only), plain pip</td></tr>
+          <tr><td><strong>Storage</strong></td><td class="mono">SQLite, one file</td><td>Zero dependency, in the standard library. Append-only rows fit bitemporal data. No server.</td><td class="muted">DuckDB (forward-only file format, extra dependency), Postgres</td></tr>
+          <tr><td><strong>Raw data</strong></td><td class="mono">Content-addressed gzip</td><td>Bytes stay exact. Hash names the file. Curated tables rebuild from raw plus code.</td><td class="muted">Database blobs, overwriting raw with cleaned data</td></tr>
+          <tr><td><strong>Runner</strong></td><td class="mono">desk CLI + TOML DAG</td><td>About 200 lines. Every step logged. Failures are isolated and readable.</td><td class="muted">Airflow (needs WSL2), Prefect, Dagster</td></tr>
+          <tr><td><strong>Frontend</strong></td><td class="mono">Vite + Svelte 5</td><td>Declarative state for country to cockpit to variable. Static output. Testable.</td><td class="muted">SvelteKit, Astro, hand-rolled ES modules</td></tr>
+          <tr><td><strong>Charts</strong></td><td class="mono">Observable Plot</td><td>Grammar of graphics for every chart in the spec. SVG keeps the footer in the figure.</td><td class="muted">ECharts (fallback), Vega-Lite, hand-written D3</td></tr>
+          <tr><td><strong>Tooltips</strong></td><td class="mono">Svelte layer, HTML</td><td>One shared tooltip component: crosshair, pinning, keyboard and touch, linked highlighting. Shows the full provenance record. No three.js in v0 (D39).</td><td class="muted">three.js (3D engine, no gain for 2D charts), built-in library tooltips</td></tr>
+          <tr><td><strong>Tests</strong></td><td class="mono">pytest + Playwright</td><td>Recorded fixtures keep pipeline tests offline. Three browser smoke tests catch blank pages and broken links.</td><td class="muted">Vitest, live-API end-to-end suites</td></tr>
+          <tr><td><strong>Publish</strong></td><td class="mono">GitHub Pages</td><td>Static, free, versioned. Actions deploys committed artifacts and holds no keys.</td><td class="muted">Any backend host, Vercel, Netlify</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="gate"><strong>Deliberately absent:</strong> Docker, graph database, dbt, orchestration platform, cloud backend, local LLM, paid data, browser scraping in v0, three.js in v0.</p>
+  </section>
+
+  <!-- 3 -->
+  <section id="provenance">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Provenance is the product</h2></div>
+    <p class="sec-sub">Every value knows three dates. Revisions insert rows; nothing is overwritten. A state label is valid only when the rule and the frozen evidence travel with it.</p>
+    <div class="times">
+      <div class="time">
+        <div class="field">obs_date</div>
+        <div class="label">What period it describes</div>
+        <p>Valid time. The month, quarter, week, or day the number is about.</p>
+      </div>
+      <div class="time">
+        <div class="field">published_at</div>
+        <div class="label">When the public could know</div>
+        <p>Publication time. A revision is a new row for the same period with a later date.</p>
+      </div>
+      <div class="time">
+        <div class="field">retrieved_at</div>
+        <div class="label">When the desk learned it</div>
+        <p>Transaction time. For countries without an archive, the interface says "known since", not "released".</p>
+      </div>
+    </div>
+    <div class="example">
+      <b>US.S3.CPI_CORE</b> | 2024-11-01 | 2024-12-11 | 315.493 | ok | observed | snapshot s_7f3a... | run_2024-12-12<br>
+      <span style="color:#8ea0ad">-- as of 2024-12-31: take the latest published_at at or before that date --</span><br>
+      SELECT value FROM observation WHERE series_id = ? AND obs_date = ? AND published_at &lt;= :T ORDER BY published_at DESC LIMIT 1;
+    </div>
+    <div class="grid-3" style="margin-top:14px">
+      <div class="card">
+        <h3>Immutable raw</h3>
+        <p class="muted">Each fetch is a snapshot row with hash, redacted URL, request fingerprint, content type, and parser version. API keys never reach a log or fixture.</p>
+      </div>
+      <div class="card">
+        <h3>Revisions visible</h3>
+        <p class="muted">A view joins two publication slices and labels rows new, revised, or withdrawn. Snapshot-only series say "revisions not observable", never "never revised".</p>
+      </div>
+      <div class="card">
+        <h3>States frozen</h3>
+        <p class="muted">Rules are immutable versions. Each label stores its inputs hash, rule hash, and the numbers that fired. A threshold change creates a new version, not a rewrite.</p>
+      </div>
+    </div>
+    <p class="gate"><strong>Units and sanity checks are declared, not assumed.</strong> Each series names its canonical unit and check kind. Positive levels use a per-series ratio band (default 0.2 to 5.0) with a difference fallback near zero. Series that can cross zero, like net liquidity and spreads, use a robust change check (8 times the median absolute deviation of recent changes). The same validator runs at ingest and derive, and a reviewed level shift writes an override row with reason. That catches the NY Fed RRP dollar-versus-billion trap and real events like 2020 claims without firing on arithmetic.</p>
+  </section>
+
+  <!-- 4 -->
+  <section id="policy">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Persistence policy and licensing</h2></div>
+    <p class="sec-sub">FRED terms forbid storing or archiving FRED content. Primary agencies become the system of record. The store layer enforces the policy; no adapter is trusted to remember it.</p>
+    <div class="grid-3">
+      <div class="card">
+        <h3><span class="pill rust">ephemeral</span></h3>
+        <p class="muted"><strong>FRED and ALFRED.</strong> Fetch into memory, compute, discard. No raw file, no snapshot row, no observation row. The database writer raises if an ephemeral source tries to persist.</p>
+      </div>
+      <div class="card">
+        <h3><span class="pill teal">persist</span></h3>
+        <p class="muted"><strong>BLS, BEA, Treasury, DOL, NY Fed, Fed release files, EIA, DBnomics, World Bank.</strong> Raw snapshot, snapshot row, and bitemporal observation rows.</p>
+      </div>
+      <div class="card">
+        <h3><span class="pill gold">redistributable</span></h3>
+        <p class="muted"><strong>Public export gate.</strong> Separate from local persistence. True: level plus derived state. False (default): derived state only, never the level. Claims is always derived-only.</p>
+      </div>
+    </div>
+    <p class="gate"><strong>Public output:</strong> derived state, percentiles, z-scores, contributions, labels, and rule text, with attribution. Raw data and the database stay local and gitignored. The source table carries policy, terms URL, and attribution; the exporter gate reads it. <code>NOTICE.md</code> carries the required FRED string, no logo, no FRED hostname, and a no-AI-training statement.</p>
+  </section>
+
+  <!-- 5 -->
+  <section id="us">
+    <div class="sec-head"><span class="sec-num">05</span><h2>First US slice: 15 series, 5 tiles</h2></div>
+    <p class="sec-sub">The board is capped at five tiles. Every variable carries a channel tag. Context is allowed but labelled. Two derived measures sit underneath: net liquidity and real policy gap. The 10y breakeven is series 14.</p>
+    <div class="tiles">
+      <div class="tile">
+        <h4>Growth and slack</h4>
+        <ul>
+          <li>US.S1.GDP_REAL<span>BEA NIPA · q/q annualized</span></li>
+          <li>US.S1.PAYROLLS<span>BLS CES · m/m change</span></li>
+          <li>US.S1.UNRATE<span>BLS CPS</span></li>
+          <li>US.S2.CLAIMS<span>FRED ICSA · ephemeral · derived only</span></li>
+        </ul>
+        <div class="chan">channel: earnings</div>
+      </div>
+      <div class="tile">
+        <h4>Inflation</h4>
+        <ul>
+          <li>US.S3.CPI_CORE<span>BLS CPI · y/y, 3m ann.</span></li>
+          <li>US.S3.PCE_CORE<span>BEA PCE · y/y, 3m ann.</span></li>
+        </ul>
+        <div class="chan">channel: discount_rate</div>
+      </div>
+      <div class="tile">
+        <h4>Policy and liquidity</h4>
+        <ul>
+          <li>US.S4.EFFR<span>NY Fed markets API</span></li>
+          <li>US.S4.FED_ASSETS<span>Fed H.4.1 · weekly</span></li>
+          <li>US.S4.ON_RRP<span>NY Fed markets API</span></li>
+          <li>US.S4.TGA<span>Treasury Fiscal Data DTS</span></li>
+        </ul>
+        <div class="chan">discount_rate + risk_appetite</div>
+      </div>
+      <div class="tile">
+        <h4>External</h4>
+        <ul>
+          <li>US.S5.DOLLAR_BROAD<span>Fed H.10 · broad nominal</span></li>
+        </ul>
+        <div class="chan">channel: context</div>
+      </div>
+      <div class="tile">
+        <h4>Market pricing</h4>
+        <ul>
+          <li>US.S6.UST_10Y<span>Treasury yield CSV</span></li>
+          <li>US.S6.UST_10Y_REAL<span>Treasury real yield CSV</span></li>
+          <li>US.S6.BREAKEVEN_10Y<span>derived: nominal minus real</span></li>
+          <li>US.S6.TERM_PREM_10Y<span>NY Fed ACM Excel</span></li>
+        </ul>
+        <div class="chan">channel: discount_rate</div>
+      </div>
+    </div>
+    <p class="gate"><strong>Vintage reality, stated plainly:</strong> no free persistent source offers per-series vintage backfill. The desk's own vintage history starts on its first refresh, so pre-launch vintages cannot be replayed offline. ALFRED replay is an explicit online-only research view and is never stored. "What did the desk know in 2019" is impossible in v0, and the interface says so.</p>
+    <p class="gate"><strong>Zero FRED levels in the public repo:</strong> 14 of the 15 series have a primary-agency route (including the 10y breakeven derived from two Treasury files). Only the national seasonally adjusted claims headline lacks a clean keyless machine route, so v0 keeps it as an ephemeral FRED <code>convenience_readonly</code> series: derived state only (percentile of the 4-week change), never the weekly level. A percentile computed from FRED content is still a derivative, so this is disclosed as residual licence risk on one series of fifteen, not a clean exemption. A DOL release text or PDF parser can replace it later.</p>
+  </section>
+
+  <!-- 6 -->
+  <section id="repo">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Repository map</h2></div>
+    <p class="sec-sub">One repo. Config is readable by a non-programmer. Raw data and the database never enter git.</p>
+    <div class="repo">
+      <div class="tree">
+<span class="d">macro-desk/</span><br>
+├── README.md<br>
+├── pyproject.toml · uv.lock<br>
+├── .env.example · .gitignore · .gitattributes<br>
+├── NOTICE.md<br>
+├── <span class="d">config/</span><br>
+│&nbsp;&nbsp;&nbsp;├── sources.toml&nbsp;&nbsp;<span class="n"># URLs, auth, limits, attribution</span><br>
+│&nbsp;&nbsp;&nbsp;├── pipeline.toml&nbsp;<span class="n"># declared DAG</span><br>
+│&nbsp;&nbsp;&nbsp;├── series/US.toml&nbsp;<span class="n"># 15 series registry</span><br>
+│&nbsp;&nbsp;&nbsp;├── rules/US/*.yaml&nbsp;<span class="n"># versioned state rules</span><br>
+│&nbsp;&nbsp;&nbsp;├── graph/US.yaml&nbsp;<span class="n"># typed causal edges</span><br>
+│&nbsp;&nbsp;&nbsp;└── board/US.yaml&nbsp;<span class="n"># top-five layer, hashed into board.json</span><br>
+├── <span class="d">src/macrodesk/</span><br>
+│&nbsp;&nbsp;&nbsp;├── cli.py · doctor.py · serve.py<br>
+│&nbsp;&nbsp;&nbsp;├── fetch/ · store/ · derive/<br>
+│&nbsp;&nbsp;&nbsp;└── state/ · graph/ · export/<br>
+├── <span class="d">data/</span>&nbsp;&nbsp;<span class="g"># gitignored</span><br>
+│&nbsp;&nbsp;&nbsp;├── raw/&nbsp;&nbsp;<span class="n"># content-addressed .gz</span><br>
+│&nbsp;&nbsp;&nbsp;├── desk.db&nbsp;<span class="n"># SQLite system of record</span><br>
+│&nbsp;&nbsp;&nbsp;└── export/&nbsp;<span class="n"># staging</span><br>
+├── <span class="d">web/</span><br>
+│&nbsp;&nbsp;&nbsp;├── src/&nbsp;&nbsp;<span class="n"># Svelte 5 + Observable Plot</span><br>
+│&nbsp;&nbsp;&nbsp;├── public/data/&nbsp;<span class="n"># exported JSON, committed</span><br>
+│&nbsp;&nbsp;&nbsp;└── dist/&nbsp;&nbsp;<span class="n"># built site</span><br>
+├── <span class="d">tests/</span>&nbsp;&nbsp;<span class="n"># pytest fixtures + Playwright</span><br>
+├── <span class="d">docs/</span>&nbsp;&nbsp;<span class="n"># Stage 0 and build docs</span><br>
+├── <span class="d">research/</span><br>
+└── .github/workflows/pages.yml
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:12px">
+          <h3>Commands that matter</h3>
+          <pre><span class="c"># check the machine and dependencies</span>
+uv run desk doctor
+
+<span class="c"># fetch, validate, derive, state, export</span>
+uv run desk refresh
+
+<span class="c"># preview the built site offline</span>
+uv run desk serve   <span class="c"># 127.0.0.1:8765</span>
+
+<span class="c"># tests</span>
+uv run pytest -q
+cd web &amp;&amp; npm ci &amp;&amp; npm run build</pre>
+        </div>
+        <div class="card">
+          <h3>Windows guardrails</h3>
+          <p class="muted">Short repo path. Long paths enabled. UTF-8 mode on. LF line endings. Commit both lockfiles. Always <code>npm ci</code>, never <code>npm install</code>. <code>desk doctor</code> fails early with a plain message.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section id="stages">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Build stages and gates</h2></div>
+    <p class="sec-sub">No stage starts until the previous gate passes. The stop rule stays deferred; gates pause progress, they do not kill the project.</p>
+    <div class="stages">
+      <div class="stage">
+        <div class="s-num">STAGE 0</div>
+        <h4>Problem definition</h4>
+        <p>Scope, framework, visual spec, graph notes, review, stack.</p>
+      </div>
+      <div class="stage next">
+        <div class="s-num">ROUND 4</div>
+        <h4>US state rules</h4>
+        <p>Five tile rules, thresholds, label maps, top-five format.</p>
+      </div>
+      <div class="stage active">
+        <div class="s-num">STAGE 1</div>
+        <h4>US skeleton</h4>
+        <p>15 series, bitemporal store, five tiles, M0, one cockpit, Pages.</p>
+      </div>
+      <div class="stage">
+        <div class="s-num">STAGE 2</div>
+        <h4>China</h4>
+        <p>NBS, PBOC, SAFE. Cross-check proxies.</p>
+      </div>
+      <div class="stage">
+        <div class="s-num">STAGE 3</div>
+        <h4>Nigeria</h4>
+        <p>CBN, NBS, DMO, NGX. Parallel FX. Non-oil lens.</p>
+      </div>
+      <div class="stage">
+        <div class="s-num">STAGE 4</div>
+        <h4>Commodities</h4>
+        <p>Oil and cocoa as separate modules.</p>
+      </div>
+      <div class="stage">
+        <div class="s-num">STAGE 5</div>
+        <h4>Assets</h4>
+        <p>US and NGX equities, crypto registry, Asset Lens.</p>
+      </div>
+      <div class="stage">
+        <div class="s-num">STAGE 6</div>
+        <h4>Theses and models</h4>
+        <p>Thesis card, path-dependent scenarios, backtests. Not now.</p>
+      </div>
+    </div>
+    <p class="gate"><strong>Usable gate for any country:</strong> five tiles live with full provenance; missing and stale render; one historical episode is explained using only data available at the time, from ALFRED live replay or agency release dates, with each value labelled latest-vintage-only where applicable; the owner can explain the state in 60 seconds; every label opens its rule and evidence; tests pass offline.</p>
+  </section>
+
+  <!-- 8 -->
+  <section id="review">
+    <div class="sec-head"><span class="sec-num">08</span><h2>Adversarial review: 12 resolutions</h2></div>
+    <p class="sec-sub">Handled in Round 3. The original label is retired. The review now lives as a neutral red-team record in docs/06.</p>
+    <div class="table-wrap">
+      <table class="review">
+        <thead><tr><th>#</th><th>Finding</th><th>Resolution</th><th>What changes</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>No decision defined</td><td><span class="res a">ACCEPT, REFRAMED</span></td><td>Primary question: what state is the environment in, and what would change it? No asset lock-in.</td></tr>
+          <tr><td>2</td><td>Scope too wide</td><td><span class="res a">ACCEPT</span></td><td>Fixed US, China, Nigeria order. Usable gate per module. No fourth country, no third commodity.</td></tr>
+          <tr><td>3</td><td>Macro mostly noise for equities</td><td><span class="res m">ACCEPT, MODIFIED</span></td><td>Channel tag on every variable: earnings, discount rate, risk appetite, or context.</td></tr>
+          <tr><td>4</td><td>Complexity creates false confidence</td><td><span class="res a">ACCEPT</span></td><td>Board capped at five tiles. Top-five layer with written reasons and expiry.</td></tr>
+          <tr><td>5</td><td>Point-in-time is the crown jewel</td><td><span class="res a">ACCEPT</span></td><td>Bitemporal store. No archive means "latest vintage only" and no historical claims.</td></tr>
+          <tr><td>6</td><td>Oil corrected, cocoa caution</td><td><span class="res a">ACCEPT</span></td><td>Separate modules with explicit links. Cocoa is not a Nigeria macro driver.</td></tr>
+          <tr><td>7</td><td>Crypto fundamentals need a hard test</td><td><span class="res a">ACCEPT, LATER</span></td><td>Three questions per token. Float and unlocks next to market cap. Separate risk bucket.</td></tr>
+          <tr><td>8</td><td>Graph engineering as theater</td><td><span class="res a">ACCEPT</span></td><td>Typed edges: identity, causal, association, hypothesis, with promotion and demotion tests (docs/09, docs/10). Small ontology. No graph database.</td></tr>
+          <tr><td>9</td><td>Charts can mislead</td><td><span class="res a">ACCEPT</span></td><td>Shared provenance footer and QA checklist. Distributions, windows, no dual axes, neutral colour.</td></tr>
+          <tr><td>10</td><td>Data quality traps</td><td><span class="res a">ACCEPT</span></td><td>Breaks register in every series. No silent splice across definitions. Missing stored as missing.</td></tr>
+          <tr><td>11</td><td>Asset-level gaps</td><td><span class="res m">ACCEPT, DEFERRED</span></td><td>Asset Lens fields reserved. Macro does not pretend to fill them.</td></tr>
+          <tr><td>12</td><td>No stop rule</td><td><span class="res d">DEFERRED</span></td><td>Owner opens it later. Stage gates act as pause checks only. No kill criteria active.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section id="budget">
+    <div class="sec-head"><span class="sec-num">09</span><h2>Budget and risks</h2></div>
+    <p class="sec-sub">The desk should fit in the background of a 16 GB laptop. If it does not, the stack is wrong.</p>
+    <div class="budget">
+      <div class="stat"><div class="v">&lt;300 MB</div><div class="k">pipeline memory at peak</div></div>
+      <div class="stat"><div class="v">&lt;60 s</div><div class="k">refresh for 15 US series</div></div>
+      <div class="stat"><div class="v">&lt;50 MB</div><div class="k">SQLite database size</div></div>
+      <div class="stat"><div class="v">&lt;10 MB</div><div class="k">public repo without raw data</div></div>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Licensing</h3>
+        <p class="muted">Primary agencies are the system of record. FRED and ALFRED are never archived. The exporter is deny-by-default. Required notice, no logo, no FRED hostname, no AI training.</p>
+      </div>
+      <div class="card">
+        <h3>Toolchain drift</h3>
+        <p class="muted">Two lockfiles committed. <code>desk refresh</code> never touches Node. <code>desk doctor</code> reports both runtimes before anything runs.</p>
+      </div>
+      <div class="card">
+        <h3>False confidence</h3>
+        <p class="muted">Five tiles, top-five layer with expiry, channel tags, provenance tests. A chart without a footer or a state without evidence fails a test.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section id="decisions">
+    <div class="sec-head"><span class="sec-num">10</span><h2>Decisions recorded this round</h2></div>
+    <div class="decision-row">
+      <div class="decision">
+        <div class="id">D20 · STACK</div>
+        <h4>Python 3.14, SQLite, Svelte, Plot</h4>
+        <p>From scratch. uv-managed Python, SQLite system of record, raw gzip snapshots, own CLI, static Vite + Svelte 5 + Observable Plot, pytest and Playwright, GitHub Pages.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D21 · LICENSING</div>
+        <h4>Primary sources, FRED ephemeral</h4>
+        <p>FRED and ALFRED only for discovery and live replay, never stored. Public export is derived state with attribution; <code>redistributable</code> defaults to deny.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D22 · US SLICE</div>
+        <h4>15 series, 5 tiles, 2 derived</h4>
+        <p>Growth and slack, Inflation, Policy and liquidity, External, Market pricing. Derived: net liquidity, real policy gap. Breakeven is series 14.</p>
+      </div>
+    </div>
+    <div class="decision-row" style="margin-top:12px">
+      <div class="decision">
+        <div class="id">D23 · METHOD FOUNDATIONS</div>
+        <h4>Six sources adopted</h4>
+        <p>What If; Hamilton; Kim and Nelson; Hyndman and Athanasopoulos; Lopez de Prado ch 7, 11, 12; Croushore and Stark. Build rules in docs/09.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D24 · CAUSAL EDGES</div>
+        <h4>Four types, claim cards</h4>
+        <p>Identity, causal, association, hypothesis. Causal edges need a claim card. Graph is acyclic in time; feedback loops are lagged edges.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D25 · STATE KINDS</div>
+        <h4>Rule or estimated regime</h4>
+        <p>Rules stay deterministic. Regimes report filtered probabilities. Smoothed probabilities are hindsight and never state records. One growth pilot as a research view.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D26 · FORECASTS</div>
+        <h4>Benchmarks and intervals first</h4>
+        <p>Mean, naive, seasonal naive, drift. A complex model must beat them on rolling-origin evaluation at 3, 6, 12 months. Every forecast carries 80% and 95% intervals.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D27 · TRIAL LOG</div>
+        <h4>Log every test, freeze thresholds</h4>
+        <p>New <code>rule_trial</code> table, written before the result is seen. Failures stay. Overlapping outcomes purged and embargoed by the horizon.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D28 · VINTAGES</div>
+        <h4>US backfill, vintage-first replay</h4>
+        <p>RTDSM covers about five of the 15 US series from November 1965. Past state reads use only data published by that date. China and Nigeria keep own vintages.</p>
+      </div>
+    </div>
+    <div class="decision-row" style="margin-top:12px">
+      <div class="decision">
+        <div class="id">D29 · DOMAIN SOURCES</div>
+        <h4>Nineteen PDFs, three URLs</h4>
+        <p>China, the US and the dollar, Nigeria and EM external constraints, commodities, equities, crypto. Reading map in docs/10. Scope, sequence, and stack unchanged.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D30 · EVIDENCE LADDER</div>
+        <h4>Hypothesis to association to causal</h4>
+        <p>Explicit tests at each rung. Pre-registered trial, out-of-sample stability, multiplicity count for association; claim card and design tests for causal. Demotion is recorded.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D31 · NIGERIA BREAKS</div>
+        <h4>Break register, post-break scoring</h4>
+        <p>June 2023 FX unification, May 2023 fuel subsidy removal, 2025 GDP and CPI rebasing. Rules scored only on the post-break sample. Below 24 months, a state is provisional.</p>
+      </div>
+    </div>
+    <div class="decision-row" style="margin-top:12px">
+      <div class="decision">
+        <div class="id">D32 · CREDIT IS A FLOW</div>
+        <h4>Credit impulse and TSF mix</h4>
+        <p>Impulse is the change in the 12-month flow of credit divided by GDP. TSF composition shown. External balance read through saving minus investment. The impulse to demand edge is an association at best.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D33 · BREAK-EVEN</div>
+        <h4>Forwards are not forecasts</h4>
+        <p>Forward curves and FX forwards are break-even prices. UIP and the expectations hypothesis are hypotheses. Total return equals carry plus capital gains is an identity.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D34 · OIL SHOCKS</div>
+        <h4>Three shocks, not one price</h4>
+        <p>Supply, global aggregate demand, and oil-specific precautionary demand. Oil edges to growth and inflation split by shock type. Cocoa uses the same storage logic and the ICCO quarterly source.</p>
+      </div>
+    </div>
+    <div class="decision-row" style="margin-top:12px">
+      <div class="decision">
+        <div class="id">D35 · VALUATION</div>
+        <h4>Currency-consistent reads</h4>
+        <p>Risk-free rate in the same currency as the cash flows. No country risk premium on top of a default-risky yield. Normalised earnings. Peer-group multiples only. Crypto valuation as a scenario.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D36 · STABLECOINS</div>
+        <h4>Nigeria FX channel, separate class</h4>
+        <p>Stablecoins are a separate crypto class and a Nigeria FX context series. BIS scenarios are named tails. No stablecoin state input in Stage 1.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D37 · RELEASE LEDGER</div>
+        <h4>Ragged edge, no nowcast model</h4>
+        <p>Every state record states its ragged edge. Every release records first value, prior expectation, and surprise. No nowcasting model in v0.</p>
+      </div>
+    </div>
+    <div class="decision-row" style="margin-top:12px">
+      <div class="decision">
+        <div class="id">D38 · MARKET PRICING TILE</div>
+        <h4>No carry read in Stage 1</h4>
+        <p>The US Market pricing tile keeps its 15 series and two derived measures. No carry or earnings-yield read in Stage 1. Accepted by the owner, 23 December 2026.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D39 · TOOLTIP STACK</div>
+        <h4>Plot plus a Svelte tooltip layer</h4>
+        <p>Charts stay 2D SVG. Tooltips are HTML: crosshair, pinning, keyboard and touch, linked highlighting, full provenance record. Every tooltip carries a plain line and a how-to-read line from <code>config/glossary.yaml</code>, with the technical definition on demand. No three.js for v0 charts. One lazy 3D view may come later if a question truly needs it.</p>
+      </div>
+      <div class="decision">
+        <div class="id">D40 · NIGERIA AND LICENCE DEFAULTS</div>
+        <h4>Defaults where no source exists</h4>
+        <p>24-month provisional threshold stands as a design choice. P2P naira premium not collected in v0. ICCO citation-only until terms are known. CBN history from the statistics database.</p>
+      </div>
+    </div>
+    <div class="decision-row" style="margin-top:12px">
+      <div class="decision">
+        <div class="id">D41 · FULL CURVE SET (ACCEPTED)</div>
+        <h4>Four more US series: 15 to 19</h4>
+        <p>Add 3m, 2y, 5y, and 30y nominal Treasury yields so the ten curve pairs and the four regimes can be computed from own data. Accepted by the owner, 23 December 2026: the US count goes from 15 to 19.</p>
+      </div>
+      <div class="decision">
+        <div class="id">RATES RULES · DOCS/11</div>
+        <h4>Six rules for curve reads</h4>
+        <p>Two axes for every curve move. Attribution before interpretation. The long end is not a policy forecast. Regime labels are descriptive. Risk translation is arithmetic. A forward carries a basis.</p>
+      </div>
+      <div class="decision">
+        <div class="id">GLOSSARY · CONFIG/GLOSSARY.YAML</div>
+        <h4>Tooltips carry explanations</h4>
+        <p>39 terms, each with a plain line, a how-to-read line, and a technical line. One source, same words everywhere. A technical term without an entry fails the build.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div>
+      <div class="mark">Macro Desk · Stack Blueprint</div>
+      <p>Round 3 of Stage 0, with the Round 3.5 method layer, the Round 3.6 domain layer, and the 23 December 2026 addendum. No production code yet. Full detail in <code>docs/08_stack_and_build_plan.md</code>, method rules in <code>docs/09_method_foundations.md</code>, domain rules in <code>docs/10_domain_sources.md</code>, rates layer in <code>docs/11_globalflows_adopted.md</code>, Round 4 state rules in <code>docs/12_round4_us_state_rules.md</code>, tooltip rules in <code>docs/03_visualization_and_provenance.md</code>, glossary in <code>config/glossary.yaml</code>, every shared source in <code>research/corpus_index.md</code>, visual summaries in <code>02_method_layer.html</code>, <code>03_domain_sources.html</code>, <code>04_rates_and_explanations.html</code>, and <code>05_round4_state_rules.html</code>, review resolutions in <code>docs/06_adversarial_review.md</code>, verified source access in <code>research/source_access_verified.md</code>.</p>
+    </div>
+    <div>
+      <span class="pill teal">READY FOR OWNER SIGN-OFF</span>
+      <span class="pill rust">NOT READY FOR CHINA OR NIGERIA</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

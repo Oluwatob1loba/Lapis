@@ -1,0 +1,109 @@
+<script>
+  import { fmtDate, fmtDateTime, inputValue, featureSummary, shortName } from "../lib/format.js";
+
+  let { tile, rule = null, seriesMeta = {}, prov = null, annotate = (s) => s, onClose } = $props();
+
+  const TRIAL = {
+    "US.T1.GROWTH_SLACK": "RT-US-001",
+    "US.T2.INFLATION": "RT-US-002",
+    "US.T3.POLICY_LIQUIDITY": "RT-US-003",
+    "US.T4.EXTERNAL": "RT-US-004",
+    "US.T5.MARKET_PRICING": "RT-US-005",
+    "US.D1.CURVE_REGIME": "RT-US-006",
+  };
+
+  let ev = $derived(tile.evidence || {});
+  let inputs = $derived(ev.inputs || []);
+  let ragged = $derived(ev.ragged_edge || null);
+  let ruleText = $derived(rule ? rule.text : tile.text || "");
+
+  function onKey(e) {
+    if (e.key === "Escape") onClose && onClose();
+  }
+</script>
+
+<svelte:window onkeydown={onKey} />
+
+<div class="modal-back" role="presentation" onclick={(e) => e.target === e.currentTarget && onClose && onClose()}>
+  <div class="modal" role="dialog" aria-label="Rule and inputs">
+    <button class="modal-close" onclick={() => onClose && onClose()}>Close</button>
+    <div class="rid">{tile.rule_id} &middot; version {tile.rule_version} &middot; {tile.title}</div>
+    <h3>{tile.label}{#if tile.sublabel} <span style="font-weight:400; color:var(--ink-2)">/ {tile.sublabel}</span>{/if}</h3>
+    <div class="small">State date {tile.as_of}. Data cutoff {tile.data_cutoff}. Computed {fmtDateTime(tile.computed_at)}.</div>
+
+    <h3 class="sub">What the rule does</h3>
+    <p>{@html annotate(ruleText)}</p>
+    {#if ev.breadth}
+      <p class="small">{@html annotate("Breadth: " + ev.breadth + ".")}</p>
+    {/if}
+
+    <h3 class="sub">Inputs used in this record</h3>
+    <table>
+      <thead>
+        <tr><th>Input</th><th>Last obs</th><th class="r">Value</th><th>Feature</th></tr>
+      </thead>
+      <tbody>
+        {#each inputs as i}
+          <tr>
+            <td>{shortName(i.series_id, seriesMeta)}<br /><span class="small">{i.series_id}</span></td>
+            <td>{fmtDate(i.obs_date)}</td>
+            <td class="r">{inputValue(i, seriesMeta)}</td>
+            <td>{featureSummary(i.feature)}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+
+    {#if ev.missing && ev.missing.length}
+      <p class="small">Missing inputs: {ev.missing.map((m) => `${shortName(m, seriesMeta)} (${m})`).join(", ")}.</p>
+    {/if}
+    {#if ev.veto}
+      <p class="small">Veto active: the Sahm rule is at or above 0.50 pp.</p>
+    {/if}
+
+    {#if ragged}
+      <h3 class="sub">Ragged edge</h3>
+      <table>
+        <thead>
+          <tr><th>Input</th><th>Last obs</th><th class="r">Age, days</th><th>Freq</th><th>Stale</th></tr>
+        </thead>
+        <tbody>
+          {#each ragged.inputs as r}
+            <tr>
+              <td>{shortName(r.series_id, seriesMeta)}</td>
+              <td>{r.last_obs_date}</td>
+              <td class="r">{r.age_days}</td>
+              <td>{r.freq}</td>
+              <td>{r.stale ? "yes" : "no"}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+      <p class="small">Oldest input is {ragged.oldest_input_age_days} days old; {ragged.stale_count} stale at 1.5 times the typical release lag.</p>
+    {/if}
+
+    <h3 class="sub">Freeze and trial</h3>
+    <div class="kvline"><span class="k">Rule hash</span><span class="v">{tile.rule_sha256}</span></div>
+    <div class="kvline"><span class="k">Trial row</span><span class="v">{TRIAL[tile.rule_id] || "n/a"} (planned, not run)</span></div>
+    <div class="kvline"><span class="k">Definition</span><span class="v">docs/12_round4_us_state_rules.md</span></div>
+    <p class="small">A change to any threshold, window or label map creates a new rule version and a new trial row. The old version stays on the site.</p>
+
+    {#if prov && prov.inputs}
+      <h3 class="sub">Sources</h3>
+      <table>
+        <thead><tr><th>Series</th><th>Source</th><th>Units</th><th>Revision class</th><th>Vintage</th></tr></thead>
+        <tbody>
+          {#each prov.inputs as p}
+            <tr>
+              <td>{shortName(p.series_id, seriesMeta)}</td>
+              <td>{p.source || "n/a"}</td>
+              <td>{p.units || "n/a"}</td>
+              <td>{p.revision_class || "n/a"}</td>
+              <td>{p.vintage || "n/a"}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    {/if}
+  </div>
+</div>

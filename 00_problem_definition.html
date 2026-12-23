@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro Desk - Stage 0: Problem Definition v0.5</title>
+<style>
+  :root{
+    --paper:#f5f2ea; --paper-2:#efeade; --card:#fffdf8;
+    --ink:#17181a; --ink-2:#3c3f45; --muted:#6b6e75;
+    --line:#d8d2c4; --line-soft:#e7e2d6;
+    --teal:#0f4c5c; --teal-soft:#e0edf0;
+    --rust:#a94a2b; --rust-soft:#f6e6df;
+    --gold:#8a6a1f; --gold-soft:#f3ecd8;
+    --slate:#3b4a63; --slate-soft:#e3e8f0;
+    --green:#1f6b56; --green-soft:#e2f0ea;
+    --radius:12px; --maxw:1120px;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px 96px}
+  a{color:var(--teal);text-decoration:none;border-bottom:1px solid rgba(15,76,92,.25)}
+  a:hover{border-bottom-color:var(--teal)}
+  header.cover{padding:64px 0 36px;border-bottom:1px solid var(--line)}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:22px}
+  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);display:inline-block}
+  h1.display{font-family:var(--serif);font-weight:500;font-size:clamp(38px,6vw,66px);line-height:1.02;letter-spacing:-.015em;margin:0 0 18px}
+  h1.display em{font-style:italic;color:var(--teal)}
+  .lede{font-family:var(--serif);font-size:clamp(19px,2.3vw,24px);line-height:1.4;color:var(--ink-2);max-width:840px;margin:0 0 30px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:13px;color:var(--muted)}
+  .status-pill{display:inline-flex;align-items:center;gap:8px;background:var(--rust-soft);color:var(--rust);border:1px solid rgba(169,74,43,.25);padding:5px 12px;border-radius:999px;font-weight:600;font-size:12px}
+  .status-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--rust)}
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;padding:18px 0 0}
+  nav.toc a{font-size:12.5px;color:var(--ink-2);border:1px solid var(--line);background:var(--card);padding:5px 10px;border-radius:999px}
+  nav.toc a:hover{border-color:var(--teal);color:var(--teal)}
+  section{padding:56px 0 8px;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:none}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+  .sec-num{font-family:var(--serif);font-size:15px;color:var(--teal);font-variant-numeric:tabular-nums;min-width:26px}
+  h2{font-family:var(--serif);font-weight:500;font-size:clamp(26px,3.2vw,34px);line-height:1.12;letter-spacing:-.01em;margin:0}
+  h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:30px 0 12px}
+  p{margin:0 0 14px;max-width:880px}
+  .small{font-size:13px;color:var(--muted)}
+  .lead{font-family:var(--serif);font-size:19px;line-height:1.5;color:var(--ink-2);max-width:880px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+  .card h4{margin:0 0 6px;font-size:15px;font-weight:700;letter-spacing:-.005em}
+  .card p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-2)}
+  .card .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;display:block;margin-bottom:8px}
+  .card.teal{border-top:3px solid var(--teal)}
+  .card.rust{border-top:3px solid var(--rust)}
+  .card.gold{border-top:3px solid var(--gold)}
+  .card.slate{border-top:3px solid var(--slate)}
+  .isnot{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .list-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+  .list-card h4{margin:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  .list-card.is h4{color:var(--teal)}
+  .list-card.isnot-c h4{color:var(--rust)}
+  ul.clean{list-style:none;margin:0;padding:0}
+  ul.clean li{position:relative;padding:7px 0 7px 20px;font-size:14px;line-height:1.5;border-bottom:1px solid var(--line-soft);color:var(--ink-2)}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li::before{content:"";position:absolute;left:0;top:15px;width:7px;height:7px;border-radius:50%;background:var(--teal)}
+  .list-card.isnot-c ul.clean li::before{background:var(--rust)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card)}
+  th,td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line-soft)}
+  th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;background:var(--paper-2)}
+  tr:last-child td{border-bottom:none}
+  .tbl-wrap{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+  .tbl-wrap table{border:none}
+  .stack{display:flex;flex-direction:column;gap:0;margin:8px 0 6px;max-width:900px}
+  .layer{display:grid;grid-template-columns:70px 210px 1fr;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+  .layer .lnum{font-family:var(--serif);font-size:20px;color:var(--teal)}
+  .layer .lname{font-weight:700;font-size:14px}
+  .layer .ldesc{font-size:13px;color:var(--ink-2);line-height:1.45}
+  .layer.l1{border-left:4px solid var(--teal)}
+  .layer.l2{border-left:4px solid var(--slate)}
+  .layer.l3{border-left:4px solid var(--gold)}
+  .layer.l4{border-left:4px solid var(--rust)}
+  .layer.l5{border-left:4px solid #6b4f7a}
+  .layer.l6{border-left:4px solid #1f6b56}
+  .arrow-down{text-align:center;color:var(--muted);font-size:16px;line-height:1;padding:4px 0}
+  .identity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+  .identity{background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .identity .eq{font-family:var(--serif);font-size:16.5px;line-height:1.35;margin-bottom:5px}
+  .identity .note{font-size:12.5px;color:var(--muted);line-height:1.45}
+  .gaps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .gap{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:34px 1fr;gap:10px}
+  .gap .n{font-family:var(--serif);font-size:22px;color:var(--teal);line-height:1}
+  .gap h4{margin:0 0 4px;font-size:14.5px}
+  .gap p{margin:0;font-size:13.2px;line-height:1.5;color:var(--ink-2)}
+  .countries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .country{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 14px}
+  .country .flagline{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px}
+  .country h3{margin:0;font-size:19px;letter-spacing:-.01em;text-transform:none;color:var(--ink);font-family:var(--serif);font-weight:500}
+  .country .role{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .country .thesis{font-size:13px;color:var(--ink-2);margin:6px 0 12px;line-height:1.45;font-style:italic}
+  .group{padding:10px 0;border-top:1px solid var(--line-soft)}
+  .group .gname{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:3px}
+  .group .gitems{font-size:12.8px;line-height:1.5;color:var(--ink-2)}
+  .group .gq{font-size:12px;color:var(--muted);margin-top:3px}
+  .chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;font-size:13px}
+  .node{display:inline-flex;align-items:center;gap:6px;background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-weight:600;color:var(--ink)}
+  .node.up{border-color:rgba(31,107,86,.35);background:var(--green-soft)}
+  .node.down{border-color:rgba(169,74,43,.3);background:var(--rust-soft)}
+  .node.neutral{border-color:var(--line);background:var(--paper-2)}
+  .arrow{color:var(--muted);font-weight:700}
+  .sign{font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--paper-2);color:var(--muted);border:1px solid var(--line)}
+  .modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .module{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:56px 1fr;gap:12px}
+  .module .mid{font-family:var(--serif);font-size:22px;color:var(--teal);line-height:1}
+  .module h4{margin:0 0 4px;font-size:15px}
+  .module p{margin:0 0 4px;font-size:13.2px;line-height:1.5;color:var(--ink-2)}
+  .module .do{font-size:12px;color:var(--muted)}
+  .loop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 18px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600}
+  .step span{color:var(--teal);margin-right:6px;font-family:var(--serif)}
+  .decisions{display:grid;grid-template-columns:1fr;gap:8px}
+  .dec{display:grid;grid-template-columns:52px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 16px}
+  .dec .did{font-family:var(--serif);font-size:17px;color:var(--teal)}
+  .dec h4{margin:0 0 2px;font-size:14px}
+  .dec p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.5}
+  .callout{background:var(--teal-soft);border:1px solid rgba(15,76,92,.2);border-radius:var(--radius);padding:18px 20px;margin:16px 0}
+  .callout.rust{background:var(--rust-soft);border-color:rgba(169,74,43,.22)}
+  .callout.gold{background:var(--gold-soft);border-color:rgba(138,106,31,.22)}
+  .callout h4{margin:0 0 6px;font-size:14px}
+  .callout p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+  .charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+  .chartcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px}
+  .chartcard h4{margin:0 0 2px;font-size:13px}
+  .chartcard .csub{font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.4}
+  .chartcard svg{display:block;width:100%;height:auto}
+  .chartcard .cnote{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .footer{padding:40px 0 0;color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  @media (max-width:900px){
+    .g2,.g3,.isnot,.gaps,.countries,.modules,.identity-grid,.charts{grid-template-columns:1fr}
+    .layer{grid-template-columns:44px 1fr}
+    .layer .ldesc{grid-column:1 / -1}
+    .dec{grid-template-columns:40px 1fr}
+  }
+  @media print{body{background:#fff} nav.toc{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cover">
+  <div class="kicker"><span class="dot"></span> Algorithmic Macro Trading Desk &nbsp;·&nbsp; Working brief v0.5</div>
+  <h1 class="display">Stage 0:<br><em>Problem definition</em></h1>
+  <p class="lede">A local, interactive desk for state awareness: what is true in the macro system, what is changing, how it transmits to the assets you watch, and what you are missing. Country-separated macro first. Statistical visuals, not label pills. Not a signal machine. Not a build yet.</p>
+  <div class="meta-row">
+    <span class="status-pill"><span class="dot"></span> ROUND 3 + METHOD + DOMAIN · READY FOR SIGN-OFF</span>
+    <span>23 December 2026</span>
+    <span>Revision after Round 4</span>
+    <span>US · China · Nigeria · US/NGX equities · crypto fundamentals · oil and cocoa</span>
+  </div>
+  <nav class="toc">
+    <a href="#ask">1. The ask</a>
+    <a href="#problem">2. The problem</a>
+    <a href="#isnot">3. Is / is not</a>
+    <a href="#scope">4. Scope</a>
+    <a href="#stack">5. Causal stack</a>
+    <a href="#missing">6. What you're missing</a>
+    <a href="#map">7. Three-country map</a>
+    <a href="#crypto">8. Crypto layer</a>
+    <a href="#transmission">9. Transmission</a>
+    <a href="#dashboard">10. Dashboard concept</a>
+    <a href="#visual">11. Visual language</a>
+    <a href="#graph">12. Graph engineering</a>
+    <a href="#data">13. Data reality</a>
+    <a href="#worth">14. Worth trading</a>
+    <a href="#decisions">15. Decisions</a>
+    <a href="#status">16. Status</a>
+  </nav>
+</header>
+
+<!-- 1 -->
+<section id="ask">
+  <div class="sec-head"><span class="sec-num">01</span><h2>The ask, mirrored back</h2></div>
+  <p class="lead">You want to stop reading the market through social media and start reading it from mechanics. Before any trading, any model, any backtest: a desk that holds the state of the system for you, because you cannot hold it all in your head, and no one should be asked to.</p>
+  <p>It should feel like your portfolio site: local, plugged into free data sources, interactive, visual first. It should not hand you answers. It should show you the bones: the identities, the components, the release calendar, the delivery mechanics, the cross-market links, and the holes in the data. Then, when you form a path-dependent thesis, you are standing on a map instead of a vibe.</p>
+  <p>Country-separated macro first: the United States, China, and Nigeria, each as its own model. Then oil and cocoa as separate commodity workstreams. Then US and NGX equities. Then crypto through a portable fundamental layer.</p>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card teal"><span class="tag">Output</span><h4>State awareness</h4><p>Defined states, each backed by inspectable evidence, with direction, regime, as-of date, and provenance.</p></div>
+    <div class="card slate"><span class="tag">Method</span><h4>Mechanics, not narratives</h4><p>Identities and causal chains first. No sentiment, no hype, no price targets. Those can be layered on later, never underneath.</p></div>
+    <div class="card gold"><span class="tag">Boundary</span><h4>You decide, always</h4><p>The desk never says buy or sell. It gives you the state, the priced-in question, the asymmetry, and the invalidation.</p></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="problem">
+  <div class="sec-head"><span class="sec-num">02</span><h2>The problem, stated plainly</h2></div>
+  <p>The hard part is not data access. Free data is imperfect, especially for Nigeria, but it exists. The hard part is <strong>state</strong>.</p>
+  <p>Most retail macro dashboards are walls of indicators with no hierarchy, no definitions, no release timing, no causal links, and no honesty about revisions or gaps. They show numbers. They do not tell you what condition the system is in.</p>
+  <div class="callout">
+    <h4>One job</h4>
+    <p>Compress the macro system into a small number of defined states, each backed by evidence you can inspect, and each connected to the mechanisms that move the assets you care about.</p>
+  </div>
+  <h3>The loop the desk supports</h3>
+  <div class="loop">
+    <span class="step"><span>1</span>What state are we in?</span><span class="arrow">→</span>
+    <span class="step"><span>2</span>What is driving it, and what changed?</span><span class="arrow">→</span>
+    <span class="step"><span>3</span>How does it transmit to my assets?</span><span class="arrow">→</span>
+    <span class="step"><span>4</span>What would confirm or break this read?</span><span class="arrow">→</span>
+    <span class="step"><span>5</span>Is the asset worth committing money to?</span>
+  </div>
+  <p class="small">Step 5 is yours. The desk is built to make steps 1 to 4 honest, fast, and visual.</p>
+</section>
+
+<!-- 3 -->
+<section id="isnot">
+  <div class="sec-head"><span class="sec-num">03</span><h2>What the desk is, and is not</h2></div>
+  <div class="isnot">
+    <div class="list-card is">
+      <h4>It is</h4>
+      <ul class="clean">
+        <li><strong>A state board.</strong> Measured conditions, direction, regime, as-of date, and the distribution behind the number.</li>
+        <li><strong>A decomposition engine.</strong> Yields into real + breakeven + term premium; inflation into components; GDP into components; FX into official + parallel + spread.</li>
+        <li><strong>A causal map.</strong> Typed edges: identity, causal, association, hypothesis (updated by docs/09). Current state on each node.</li>
+        <li><strong>A calendar and changelog.</strong> What is due, what changed, what was revised, what forced flows are coming.</li>
+        <li><strong>A definition library.</strong> Every number has a formula, a source, a vintage, a timestamp.</li>
+        <li><strong>A local, resumable tool.</strong> Runs on the laptop, free public sources, local snapshots, no paid feeds.</li>
+      </ul>
+    </div>
+    <div class="list-card isnot-c">
+      <h4>It is not</h4>
+      <ul class="clean">
+        <li><strong>A signal service.</strong> No buy/sell calls. No forecasts presented as facts.</li>
+        <li><strong>A charting platform.</strong> No pattern recognition. That work stays with you.</li>
+        <li><strong>A sentiment scraper.</strong> No social feeds, no hot takes, no narrative firehose.</li>
+        <li><strong>An execution system.</strong> No orders, no backtester, no live trading in this stage.</li>
+        <li><strong>A firehose.</strong> Narrow on purpose. Three countries, not the world.</li>
+        <li><strong>A prediction machine.</strong> It maps conditions and conditional paths. It does not know the future.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="scope">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Scope: confirmed with corrections</h2></div>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:16%">Area</th><th style="width:40%">In</th><th>Out / rule</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Macro</strong></td><td>United States, China, Nigeria. Three separate country models.</td><td>Eurozone, Japan, rest of West Africa, global aggregates except as inputs. Country-separated macro first, not one blended global model.</td></tr>
+      <tr><td><strong>Equities</strong></td><td>US listed; Nigerian listed (NGX).</td><td>Other emerging markets; deep single-stock work in v0.</td></tr>
+      <tr><td><strong>Crypto</strong></td><td>A portable fundamental layer. Starts with BTC and ETH. Open to more coins through a registry.</td><td>Meme coins and assets without verifiable fundamentals. Not a fixed "majors" list.</td></tr>
+      <tr><td><strong>FX</strong></td><td>NGN only (official, parallel, spread), inside the Nigeria model.</td><td>G10, EM crosses, all other FX.</td></tr>
+      <tr><td><strong>Commodities</strong></td><td>Oil and cocoa. Both required. Separate workstreams.</td><td>A broad commodity book. Cocoa is not optional. Oil is not the lens for Nigeria.</td></tr>
+      <tr><td><strong>Sequence</strong></td><td>Country-separated macro, then commodities, then assets.</td><td>No asset layer before the country models are legible.</td></tr>
+      <tr><td><strong>Horizon</strong></td><td>3, 6, 12 months. Weekly macro cadence; daily market prices.</td><td>Intraday, tick data, HFT.</td></tr>
+      <tr><td><strong>Build</strong></td><td>Local interactive dashboard. Statistical visuals. Provenance on everything.</td><td>Charting platform, execution, social sentiment, paid feeds in v0.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout rust" style="margin-top:16px">
+    <h4>Nigeria rule: do not overweight oil</h4>
+    <p>Nigeria's GDP was rebased. Services, agriculture, trade, manufacturing, telecoms, and real estate carry most activity. Oil remains a major fiscal and export channel and matters through FX, reserves, and government revenue. It is one channel, not the whole model. Cocoa is required as a commodity workstream, but its direct weight in Nigeria's macro is small; tracking cocoa does not make it a primary driver of Nigeria.</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="stack">
+  <div class="sec-head"><span class="sec-num">05</span><h2>The causal stack</h2></div>
+  <p>Macro is not a list of indicators. It is a stack of flows and stocks. Each layer feeds the next, and markets feed back into policy and the real economy.</p>
+  <div class="stack">
+    <div class="layer l1"><span class="lnum">L1</span><span class="lname">Real economy</span><span class="ldesc">Output, labor, consumption, capex, inventories, trade. What is actually being produced and spent.</span></div>
+    <div class="arrow-down">↓</div>
+    <div class="layer l2"><span class="lnum">L2</span><span class="lname">Prices</span><span class="ldesc">Headline, core, food and energy, wages, producer prices, import prices. The signal policy reacts to.</span></div>
+    <div class="arrow-down">↓</div>
+    <div class="layer l3"><span class="lnum">L3</span><span class="lname">Policy</span><span class="ldesc">Policy rate, balance sheet, liquidity tools, fiscal stance, sovereign issuance. Who must act, and how.</span></div>
+    <div class="arrow-down">↓</div>
+    <div class="layer l4"><span class="lnum">L4</span><span class="lname">Rates and credit</span><span class="ldesc">Curve, real yields, breakevens, credit growth, credit impulse, financial conditions. The price of money and its quantity.</span></div>
+    <div class="arrow-down">↓</div>
+    <div class="layer l5"><span class="lnum">L5</span><span class="lname">External</span><span class="ldesc">Current account, trade, capital flows, reserves, FX, terms of trade. The open-economy constraint.</span></div>
+    <div class="arrow-down">↓</div>
+    <div class="layer l6"><span class="lnum">L6</span><span class="lname">Markets</span><span class="ldesc">Equity valuations, crypto liquidity, EM risk, NGX. Where the state gets priced, and where feedback starts.</span></div>
+  </div>
+  <p class="small" style="margin-top:10px">Feedback: markets change financial conditions (L6 to L3) and wealth and credit (L6 to L1). The loop is why path dependence exists.</p>
+
+  <h3>Identities to anchor every panel</h3>
+  <div class="identity-grid">
+    <div class="identity"><div class="eq">1 + r = (1 + i) / (1 + π<sup>e</sup>) &nbsp; ≈ &nbsp; r ≈ i - π<sup>e</sup></div><div class="note">Exact real rate relation (Blanchard ch. 6). Your 2-year example: nominal splits into real (TIPS) and breakeven inflation. Do not show the nominal alone.</div></div>
+    <div class="identity"><div class="eq">Y = C + I + G + (X - M)</div><div class="note">Growth is a composition, not a headline. Which component is carrying, which is dragging, and is it sustainable?</div></div>
+    <div class="identity"><div class="eq">Current account + financial account + Δreserves = 0</div><div class="note">The balance of payments identity. Reserves are the buffer; FX is the release valve.</div></div>
+    <div class="identity"><div class="eq">Headline inflation = food + energy + core goods + core services</div><div class="note">Weights differ by country. In Nigeria food and import pass-through dominate; in the US shelter and services do.</div></div>
+    <div class="identity"><div class="eq">Credit impulse = Δ(new credit) / GDP</div><div class="note">The flow of new credit moves activity, not the outstanding stock. This is the China panel's core.</div></div>
+    <div class="identity"><div class="eq">Equity price = earnings × multiple</div><div class="note">Earnings follow nominal growth and margins. The multiple follows real yields, growth expectations, and the risk premium.</div></div>
+    <div class="identity"><div class="eq">Debt / GDP dynamics depend on r - g and the primary balance</div><div class="note">Show r - g and the primary balance, not the debt level alone. Blanchard ch. 22.</div></div>
+    <div class="identity"><div class="eq">Crypto has no guaranteed cash flows</div><div class="note">Price follows liquidity, adoption and flows, the cost of capital, and reflexive leverage. Ask whether value reaches the token holder.</div></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="missing">
+  <div class="sec-head"><span class="sec-num">06</span><h2>What you're missing: the specificity layer</h2></div>
+  <p class="lead">You have the categories. The desk needs states, identities, timing, a map, and honest visuals. These are the gaps between "I know the words" and "I can read the system".</p>
+  <div class="gaps" style="margin-top:18px">
+    <div class="gap"><div class="n">1</div><div><h4>Categories are not states</h4><p>"Inflation" is a category. "Core falling, food sticky, currency weak" is a state. Each area needs a small set of defined state variables with direction and regime. Raw series sit underneath; states sit on top.</p></div></div>
+    <div class="gap"><div class="n">2</div><div><h4>Releases are a stream, not a snapshot</h4><p>Data arrives on a calendar and gets revised. You need point-in-time data (what was known then) beside the latest vintage, plus a changelog of revisions. Otherwise you back-fit a story to revised numbers.</p></div></div>
+    <div class="gap"><div class="n">3</div><div><h4>Decompositions must be explicit</h4><p>Never show "2y yield" alone: show real plus breakeven, and name the residual. Never show "inflation" alone: show components and weights. Never show "FX" alone: show official, parallel, and spread.</p></div></div>
+    <div class="gap"><div class="n">4</div><div><h4>The transmission map is the product</h4><p>US data, China data, and Nigeria data in isolation are three disconnected dashboards. The value is how US real yields move global liquidity, the dollar, crypto, and Nigeria's external buffer; how China credit moves global demand; how domestic Nigerian activity, remittances, and oil move FX, inflation, rates, and NGX.</p></div></div>
+    <div class="gap"><div class="n">5</div><div><h4>Delivery mechanics matter</h4><p>How price is actually formed and delivered. US: auctions, settlement, halts, earnings dates. NGX: hours, settlement, price limits, liquidity, foreign FX access. Crypto: 24/7, perps, funding, basis, stablecoins, liquidation cascades.</p></div></div>
+    <div class="gap"><div class="n">6</div><div><h4>Forced flows beat opinions</h4><p>Sovereign issuance calendars, debt maturities, fiscal funding needs, central bank operations, fund redemptions, margin, option expiry. These actors must act regardless of their view.</p></div></div>
+    <div class="gap"><div class="n">7</div><div><h4>Free data is uneven, especially Nigeria</h4><p>Every series needs provenance (source, URL, fetch time), a stale flag, a fallback, and a visible "missing" state. Never silently interpolate. Nigeria will have holes; the desk must show them as holes.</p></div></div>
+    <div class="gap"><div class="n">8</div><div><h4>Scope discipline is a feature</h4><p>Three countries, two equity markets, crypto through one portable schema, oil and cocoa. The failure mode is jumping across markets and holding nothing in your head. Make the narrow scope deep.</p></div></div>
+    <div class="gap"><div class="n">9</div><div><h4>"Worth trading" needs a definition</h4><p>The desk should not answer it. It should supply the inputs: state, what is already priced, asymmetry, invalidation, horizon. A thesis is a conditional path with a break condition, not a prediction.</p></div></div>
+    <div class="gap"><div class="n">10</div><div><h4>Visual means statistical, not decorative</h4><p>Not a label pill. Show the distribution, the composition, the history, the uncertainty, the missingness. A state label must sit on top of a chart that lets you disagree with it.</p></div></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section id="map">
+  <div class="sec-head"><span class="sec-num">07</span><h2>The three-country map: starter state variables</h2></div>
+  <p>This is a summary. The full variable framework is in docs/02_state_variable_framework.md, with definitions, transforms, sources, and visual forms.</p>
+  <div class="countries" style="margin-top:18px">
+
+    <div class="country">
+      <div class="flagline"><h3>United States</h3><span class="role">Price-setter</span></div>
+      <p class="thesis">Sets the global price of money. Real yields and liquidity are the first cause for almost everything else.</p>
+      <div class="group"><div class="gname">Rates &amp; real yields</div><div class="gitems">2y and 10y nominal; TIPS real; breakevens; curve slopes; ACM term premium; policy path; real rate vs r-star.</div><div class="gq">Is money tight or loose in real terms? Is the curve pricing stress or recovery?</div></div>
+      <div class="group"><div class="gname">Inflation</div><div class="gitems">CPI and PCE, headline and core; contributions; breadth; trimmed and sticky measures; PPI; expectations.</div><div class="gq">Is inflation decaying, sticky, or re-accelerating? Which component is doing the work?</div></div>
+      <div class="group"><div class="gname">Labor &amp; growth</div><div class="gitems">Payrolls, unemployment, participation, claims; JOLTS; wages; GDP components; retail sales; IP; PMI; output gap.</div><div class="gq">Is growth above or below trend? Is the consumer carrying it or capex?</div></div>
+      <div class="group"><div class="gname">Liquidity &amp; policy</div><div class="gitems">Fed balance sheet, reserves, ON RRP, TGA, M2; NFCI; bank credit; SLOOS; FOMC calendar.</div><div class="gq">Is liquidity expanding or draining? What is the Fed forced to do next?</div></div>
+      <div class="group"><div class="gname">Fiscal</div><div class="gitems">Deficit, primary deficit, debt/GDP, interest cost, issuance and refunding calendar, auctions, r - g.</div><div class="gq">How much duration must the market absorb, and when?</div></div>
+    </div>
+
+    <div class="country">
+      <div class="flagline"><h3>China</h3><span class="role">Credit cycle</span></div>
+      <p class="thesis">Sets the global credit and industrial cycle. Watch the flow of new credit and the property stock, not the headline GDP.</p>
+      <div class="group"><div class="gname">Credit</div><div class="gitems">TSF, new RMB loans, credit impulse, M1/M2, LPR, RRR, PBOC operations, shadow credit, local government bonds.</div><div class="gq">Is credit expanding or contracting? Is money moving or sitting still?</div></div>
+      <div class="group"><div class="gname">Activity</div><div class="gitems">Industrial production; retail sales; FAI; GDP; property prices, starts, sales, developer funding; trade; PMI; services.</div><div class="gq">Is property stabilizing? Is the external sector absorbing or exporting weakness?</div></div>
+      <div class="group"><div class="gname">Prices</div><div class="gitems">CPI; PPI; GDP deflator; deflation breadth; real rates; PPI minus CPI.</div><div class="gq">Is deflation pressure easing? Is PPI turning, which leads global goods inflation?</div></div>
+      <div class="group"><div class="gname">Policy &amp; external</div><div class="gitems">PBOC rates; CNY fixing, spot, CNH; FX reserves; SAFE flows; fiscal; policy calendar; current account.</div><div class="gq">Is policy easing through rates, liquidity, or credit? Is the currency managed or defended?</div></div>
+    </div>
+
+    <div class="country">
+      <div class="flagline"><h3>Nigeria</h3><span class="role">Home market</span></div>
+      <p class="thesis">A diversified, rebased economy with a managed currency and a fiscal engine that must fund itself. Oil is a major channel, not the whole model.</p>
+      <div class="group"><div class="gname">Prices</div><div class="gitems">CPI headline, core, food, non-food; energy and fuel; FX pass-through; expectations; real rates; breadth.</div><div class="gq">Is inflation decaying? Is food or FX pass-through doing the damage?</div></div>
+      <div class="group"><div class="gname">Policy &amp; rates</div><div class="gitems">MPR, corridor, CRR; T-bill and OMO yields; FGN bond curve; banking liquidity; money and credit; CBN balance sheet.</div><div class="gq">Are real rates positive or negative? Is the CBN tightening, holding, or tolerating liquidity?</div></div>
+      <div class="group"><div class="gname">FX &amp; external</div><div class="gitems">Official (NAFEM/NFEM), parallel, spread; reserves and import cover; FX turnover; current account; oil and non-oil exports; remittances; capital flows; Eurobond spreads.</div><div class="gq">Is FX scarcity easing or tightening? Is the external buffer strengthening or thinning?</div></div>
+      <div class="group"><div class="gname">Fiscal</div><div class="gitems">Deficit, primary balance; debt and debt service; oil vs non-oil revenue; FAAC; Ways &amp; Means; issuance calendar; r - g.</div><div class="gq">Is the fiscal need forcing issuance or money printing? When is the next wall?</div></div>
+      <div class="group"><div class="gname">Real economy &amp; NGX</div><div class="gitems">Real GDP and non-oil GDP; sector growth; PMI; credit to private sector; capacity utilisation; NGX index, valuation, turnover, foreign participation.</div><div class="gq">Is the non-oil economy carrying growth? Is the NGX cheap in real terms?</div></div>
+      <div class="group"><div class="gname">Commodity links</div><div class="gitems">Oil: production, exports, NNPC remittances, oil revenue. Cocoa: global price, Nigeria production and exports.</div><div class="gq">Which channel is moving: fiscal, FX, or neither?</div></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 8 -->
+<section id="crypto">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Crypto: a portable fundamental layer</h2></div>
+  <p>Not a "majors" list. A schema that starts with BTC and ETH and accepts more coins through a registry. Meme coins and assets without verifiable fundamentals are excluded. The schema must port across coin types: store of value, smart-contract platform, DeFi, exchange token, stablecoin, infrastructure.</p>
+  <div class="tbl-wrap" style="margin-top:16px">
+  <table>
+    <thead><tr><th style="width:22%">Dimension</th><th style="width:38%">What it asks</th><th>Example metrics</th></tr></thead>
+    <tbody>
+      <tr><td><strong>C1 Supply and issuance</strong></td><td>Is the supply schedule hard, transparent, and priced in?</td><td>Circulating and max supply; issuance; emission curve; next halving or unlock; burn; staking ratio; real staking yield.</td></tr>
+      <tr><td><strong>C2 Demand and adoption</strong></td><td>Are people using it, or only trading it?</td><td>Active and new addresses; transactions; adjusted transfer volume; fees paid; fee revenue; unique holders; developer activity; TVL where relevant; stablecoin supply; ETF and institutional flows; exchange net flows.</td></tr>
+      <tr><td><strong>C3 Value accrual</strong></td><td>Does protocol activity reach the token holder?</td><td>Fee revenue to holders; buybacks and burns; treasury; P/F and P/S; market cap / TVL; real yield; BTC fee revenue, miner revenue, hash rate, cost of production; stablecoin reserves and peg.</td></tr>
+      <tr><td><strong>C4 Liquidity and market structure</strong></td><td>Can size enter and exit without moving price? How much leverage?</td><td>Market cap; FDV; float; volume; volume / market cap; exchange concentration; depth and spread; perp open interest; funding; basis; term structure; liquidation data; CEX vs DEX.</td></tr>
+      <tr><td><strong>C5 Security and decentralisation</strong></td><td>Is the network secure and credibly neutral?</td><td>Hash rate; validator count; staking ratio; Nakamoto coefficient; client diversity; node count; governance concentration.</td></tr>
+      <tr><td><strong>C6 Token structure and risks</strong></td><td>Who gets what, when, and what can break?</td><td>Vesting and unlocks; team, foundation, insider allocations; treasury; utility; legal and regulatory status; smart contract, bridge, oracle, chain risk.</td></tr>
+      <tr><td><strong>C7 Macro and cross-asset</strong></td><td>What drives it beyond its own story?</td><td>Beta to BTC; correlation to real yields, dollar, equities, global liquidity; sensitivity to risk appetite.</td></tr>
+      <tr><td><strong>C8 Qualitative moat</strong></td><td>Does it have a durable reason to exist?</td><td>Network effects; switching costs; developer ecosystem; fee market sustainability; competition; regulation.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout gold" style="margin-top:16px">
+    <h4>Registry inclusion checklist</h4>
+    <p>Not a meme or copy without a distinct mechanism. At least two years of live history, or a labelled exception. Listed on at least two reputable venues with depth. Transparent supply schedule and verifiable contract. Documented team or credibly decentralised governance. A clear answer to: what does the token do, and who pays for it? No active enforcement action or unresolved fraud allegation. Exclusion is a state, not a deletion: history and reason stay in the registry.</p>
+  </div>
+</section>
+
+<!-- 9 -->
+<section id="transmission">
+  <div class="sec-head"><span class="sec-num">09</span><h2>How the blocs transmit to each other and to assets</h2></div>
+  <p>These are the chains the desk should make visible, with live states on each node and typed edges. If a chain is not on the screen, it does not exist in your head.</p>
+
+  <div class="chain">
+    <span class="node down">US real yields ↑</span><span class="arrow">→</span>
+    <span class="node down">USD &amp; global liquidity ↓</span><span class="arrow">→</span>
+    <span class="node down">Crypto &amp; EM risk ↓</span><span class="arrow">→</span>
+    <span class="node down">NGX foreign flows ↓</span>
+    <span class="sign">liquidity channel</span>
+  </div>
+  <div class="chain">
+    <span class="node down">US real yields ↑</span><span class="arrow">→</span>
+    <span class="node down">EM risk premium ↑</span><span class="arrow">→</span>
+    <span class="node down">Nigeria Eurobond yield ↑</span><span class="arrow">→</span>
+    <span class="node down">FX &amp; reserves pressure ↑</span>
+    <span class="sign">risk-premium channel</span>
+  </div>
+  <div class="chain">
+    <span class="node up">China credit ↑</span><span class="arrow">→</span>
+    <span class="node up">Global demand ↑</span><span class="arrow">→</span>
+    <span class="node up">Oil &amp; commodities ↑</span><span class="arrow">→</span>
+    <span class="node up">Nigeria FX inflow &amp; fiscal ↑</span>
+    <span class="sign">demand channel</span>
+  </div>
+  <div class="chain">
+    <span class="node down">Oil ↓</span><span class="arrow">→</span>
+    <span class="node down">Nigeria FX inflow ↓</span><span class="arrow">→</span>
+    <span class="node down">Reserves &amp; import cover ↓</span><span class="arrow">→</span>
+    <span class="node down">FX scarcity ↑</span><span class="arrow">→</span>
+    <span class="node down">Imported inflation ↑</span><span class="arrow">→</span>
+    <span class="node down">MPR ↑</span><span class="arrow">→</span>
+    <span class="node down">NGX discount rate ↑</span>
+    <span class="sign">oil channel</span>
+  </div>
+  <div class="chain">
+    <span class="node up">Nigeria non-oil activity ↑</span><span class="arrow">→</span>
+    <span class="node up">Domestic demand &amp; imports ↑</span><span class="arrow">→</span>
+    <span class="node up">FX demand ↑</span>
+    <span class="sign">domestic channel</span>
+  </div>
+  <div class="chain">
+    <span class="node up">Remittances &amp; non-oil exports ↑</span><span class="arrow">→</span>
+    <span class="node up">FX supply ↑</span><span class="arrow">→</span>
+    <span class="node down">Parallel spread ↓</span><span class="arrow">→</span>
+    <span class="node down">Imported inflation ↓</span>
+    <span class="sign">non-oil external channel</span>
+  </div>
+  <div class="chain">
+    <span class="node up">Fed liquidity ↑</span><span class="arrow">→</span>
+    <span class="node up">Reserves &amp; risk appetite ↑</span><span class="arrow">→</span>
+    <span class="node up">Crypto &amp; equities ↑</span>
+    <span class="sign">balance-sheet channel</span>
+  </div>
+  <div class="chain">
+    <span class="node up">Nigeria fiscal need ↑</span><span class="arrow">→</span>
+    <span class="node up">DMO / CBN issuance ↑</span><span class="arrow">→</span>
+    <span class="node up">Yields ↑ / liquidity drained</span><span class="arrow">→</span>
+    <span class="node down">NGX pressure ↑</span>
+    <span class="sign">forced-flow channel</span>
+  </div>
+  <div class="callout gold" style="margin-top:16px">
+    <h4>Forced flows to track as a separate band</h4>
+    <p>Treasury refunding and auctions, Fed RRP and TGA, PBOC operations, CBN OMO and T-bill issuance, DMO Eurobond issuance and maturities, FAAC distributions, stablecoin minting and redemption, options expiry, margin. These flows do not care about anyone's view. They belong on the calendar and on the transmission map.</p>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="dashboard">
+  <div class="sec-head"><span class="sec-num">10</span><h2>The macro dashboard: concept (not built)</h2></div>
+  <p>Modules, one grammar. Each panel uses the same card: series, latest, change, distribution, regime, as-of, source, definition, causal links. Start with M0 to M5. M6 to M8 come after the state layer is trusted.</p>
+  <div class="modules" style="margin-top:16px">
+    <div class="module"><div class="mid">M0</div><div><h4>Global State Board</h4><p>Three countries by five dimensions. Each tile shows a state label, the value and change, a sparkline with regime bands, and a small distribution with the current value marked. Not a pill.</p><div class="do">Do: scan the whole system in one screen. Click to drill.</div></div></div>
+    <div class="module"><div class="mid">M1</div><div><h4>US Cockpit</h4><p>Rates and real yields, inflation components, labor and growth, liquidity and policy, fiscal. Every panel is a decomposition.</p><div class="do">Do: find what is driving the price of money.</div></div></div>
+    <div class="module"><div class="mid">M2</div><div><h4>China Cockpit</h4><p>Credit and impulse, activity and property, prices, policy and external. The credit flow is the headline.</p><div class="do">Do: read whether credit is moving into activity or sitting idle.</div></div></div>
+    <div class="module"><div class="mid">M3</div><div><h4>Nigeria Cockpit</h4><p>Inflation, policy and rates, FX official/parallel/spread, external and oil, fiscal, real economy and NGX. Non-oil activity is a first-class panel.</p><div class="do">Do: read scarcity, fiscal pressure, and domestic growth together.</div></div></div>
+    <div class="module"><div class="mid">M4</div><div><h4>Transmission Map</h4><p>Typed graph of the chains. Node colour is state; edges are identity, causal, association, or hypothesis (docs/09). Click a node for inputs, outputs, history, and evidence.</p><div class="do">Do: see how a change in one bloc reaches your assets.</div></div></div>
+    <div class="module"><div class="mid">M5</div><div><h4>Calendar &amp; Changelog</h4><p>Upcoming releases and forced flows; "what changed this week" ranked by significance; revisions flagged separately.</p><div class="do">Do: know what is due and what just moved the state.</div></div></div>
+    <div class="module"><div class="mid">M6</div><div><h4>Crypto Fundamental Layer</h4><p>Registry of coins, each mapped to C1 to C8. Supply, adoption, value accrual, liquidity, security, unlocks, macro beta.</p><div class="do">Do: assess a coin on fundamentals, not price narrative.</div></div></div>
+    <div class="module"><div class="mid">M7</div><div><h4>Commodities: Oil &amp; Cocoa</h4><p>Two separate workstreams: price, curve, inventories, supply, demand, positioning, and country links.</p><div class="do">Do: read the commodity state and its channel into Nigeria.</div></div></div>
+    <div class="module"><div class="mid">M8</div><div><h4>Asset Lens (later)</h4><p>One stock or crypto asset read through the same state: rates, sector, earnings, liquidity, funding, basis, stablecoin supply.</p><div class="do">Do: connect the macro state to a single decision.</div></div></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section id="visual">
+  <div class="sec-head"><span class="sec-num">11</span><h2>Visual language: statistical, not decorative</h2></div>
+  <p class="lead">The owner's correction: visual does not mean a label on a screen. It means using the statistical tools that exist to represent data honestly. A tile is a compressed chart, not a badge.</p>
+  <div class="charts">
+    <div class="chartcard">
+      <h4>Histogram with current value</h4>
+      <div class="csub">Distribution of history, not just the latest point.</div>
+      <svg viewBox="0 0 260 130" role="img" aria-label="Histogram with current value marked">
+        <line x1="16" y1="112" x2="246" y2="112" stroke="#8b8f96" stroke-width="1"/>
+        <g fill="#9db8c0">
+          <rect x="22" y="102" width="16" height="10"/><rect x="40" y="94" width="16" height="18"/>
+          <rect x="58" y="82" width="16" height="30"/><rect x="76" y="66" width="16" height="46"/>
+          <rect x="94" y="52" width="16" height="60"/><rect x="112" y="44" width="16" height="68"/>
+          <rect x="130" y="48" width="16" height="64"/><rect x="148" y="60" width="16" height="52"/>
+          <rect x="166" y="76" width="16" height="36"/><rect x="184" y="90" width="16" height="22"/>
+          <rect x="202" y="100" width="16" height="12"/><rect x="220" y="106" width="16" height="6"/>
+        </g>
+        <line x1="156" y1="34" x2="156" y2="112" stroke="#a94a2b" stroke-width="2"/>
+        <circle cx="156" cy="34" r="3.5" fill="#a94a2b"/>
+        <text x="162" y="30" font-size="8" fill="#a94a2b" font-family="sans-serif">now</text>
+        <text x="16" y="124" font-size="8" fill="#6b6e75" font-family="sans-serif">low</text>
+        <text x="232" y="124" font-size="8" fill="#6b6e75" font-family="sans-serif">high</text>
+      </svg>
+      <div class="cnote">Shows the base rate. The percentile is visible, not asserted.</div>
+    </div>
+    <div class="chartcard">
+      <h4>Contribution bars</h4>
+      <div class="csub">Decompose a headline into parts, in percentage points.</div>
+      <svg viewBox="0 0 260 130" role="img" aria-label="Diverging contribution bars">
+        <line x1="128" y1="10" x2="128" y2="112" stroke="#8b8f96" stroke-width="1"/>
+        <g font-family="sans-serif" font-size="8" fill="#3c3f45">
+          <text x="8" y="24">Food</text><rect x="128" y="14" width="50" height="12" fill="#1f6b56"/><text x="182" y="24" fill="#1f6b56">+1.2</text>
+          <text x="8" y="44">Energy</text><rect x="104" y="34" width="24" height="12" fill="#a94a2b"/><text x="78" y="44" fill="#a94a2b">-0.4</text>
+          <text x="8" y="64">Core goods</text><rect x="128" y="54" width="18" height="12" fill="#1f6b56"/><text x="150" y="64" fill="#1f6b56">+0.3</text>
+          <text x="8" y="84">Shelter</text><rect x="128" y="74" width="60" height="12" fill="#1f6b56"/><text x="192" y="84" fill="#1f6b56">+1.5</text>
+          <text x="8" y="104">Services</text><rect x="128" y="94" width="44" height="12" fill="#1f6b56"/><text x="176" y="104" fill="#1f6b56">+1.1</text>
+        </g>
+      </svg>
+      <div class="cnote">Bars start at zero. Sign and size are visible.</div>
+    </div>
+    <div class="chartcard">
+      <h4>Line with percentile band</h4>
+      <div class="csub">Where the current level sits against history.</div>
+      <svg viewBox="0 0 260 130" role="img" aria-label="Line chart with percentile band">
+        <polygon points="18,84 48,74 78,80 108,58 138,64 168,44 198,52 228,36 246,40 246,74 18,104" fill="#e0edf0"/>
+        <polyline points="18,92 48,86 78,90 108,74 138,78 168,62 198,68 228,54 246,56" fill="none" stroke="#0f4c5c" stroke-width="2"/>
+        <line x1="18" y1="112" x2="246" y2="112" stroke="#8b8f96" stroke-width="1"/>
+        <text x="18" y="124" font-size="8" fill="#6b6e75" font-family="sans-serif">10y window</text>
+        <text x="190" y="124" font-size="8" fill="#6b6e75" font-family="sans-serif">band 10-90</text>
+      </svg>
+      <div class="cnote">Shows history and regime. No dual axis.</div>
+    </div>
+    <div class="chartcard">
+      <h4>Scatter</h4>
+      <div class="csub">Relationship between two states, with time encoded.</div>
+      <svg viewBox="0 0 260 130" role="img" aria-label="Scatter plot with trend line">
+        <line x1="18" y1="112" x2="246" y2="112" stroke="#8b8f96" stroke-width="1"/>
+        <line x1="18" y1="10" x2="18" y2="112" stroke="#8b8f96" stroke-width="1"/>
+        <line x1="28" y1="96" x2="238" y2="28" stroke="#a94a2b" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <g fill="#0f4c5c">
+          <circle cx="40" cy="94" r="3"/><circle cx="58" cy="86" r="3"/><circle cx="72" cy="92" r="3"/>
+          <circle cx="90" cy="76" r="3"/><circle cx="108" cy="80" r="3"/><circle cx="124" cy="64" r="3"/>
+          <circle cx="140" cy="70" r="3"/><circle cx="158" cy="54" r="3"/><circle cx="174" cy="58" r="3"/>
+          <circle cx="190" cy="44" r="3"/><circle cx="206" cy="48" r="3"/><circle cx="222" cy="34" r="3"/>
+        </g>
+        <text x="150" y="124" font-size="8" fill="#6b6e75" font-family="sans-serif">real yield</text>
+        <text x="22" y="20" font-size="8" fill="#6b6e75" font-family="sans-serif">valuation</text>
+      </svg>
+      <div class="cnote">Show sample period and point count.</div>
+    </div>
+    <div class="chartcard">
+      <h4>Heatmap</h4>
+      <div class="csub">Many series at once, or a regime matrix.</div>
+      <svg viewBox="0 0 260 130" role="img" aria-label="Heatmap grid">
+        <g>
+          <rect x="20" y="18" width="42" height="22" fill="#1f6b56" opacity=".85"/><rect x="64" y="18" width="42" height="22" fill="#6fa391" opacity=".7"/><rect x="108" y="18" width="42" height="22" fill="#c9d8d2"/><rect x="152" y="18" width="42" height="22" fill="#a94a2b" opacity=".65"/><rect x="196" y="18" width="42" height="22" fill="#a94a2b" opacity=".4"/>
+          <rect x="20" y="42" width="42" height="22" fill="#6fa391" opacity=".7"/><rect x="64" y="42" width="42" height="22" fill="#1f6b56" opacity=".85"/><rect x="108" y="42" width="42" height="22" fill="#c9d8d2"/><rect x="152" y="42" width="42" height="22" fill="#a94a2b" opacity=".4"/><rect x="196" y="42" width="42" height="22" fill="#a94a2b" opacity=".7"/>
+          <rect x="20" y="66" width="42" height="22" fill="#c9d8d2"/><rect x="64" y="66" width="42" height="22" fill="#6fa391" opacity=".7"/><rect x="108" y="66" width="42" height="22" fill="#1f6b56" opacity=".85"/><rect x="152" y="66" width="42" height="22" fill="#6fa391" opacity=".7"/><rect x="196" y="66" width="42" height="22" fill="#a94a2b" opacity=".5"/>
+          <rect x="20" y="90" width="42" height="22" fill="#a94a2b" opacity=".5"/><rect x="64" y="90" width="42" height="22" fill="#c9d8d2"/><rect x="108" y="90" width="42" height="22" fill="#6fa391" opacity=".7"/><rect x="152" y="90" width="42" height="22" fill="#1f6b56" opacity=".85"/><rect x="196" y="90" width="42" height="22" fill="#6fa391" opacity=".7"/>
+        </g>
+        <g font-family="sans-serif" font-size="8" fill="#3c3f45">
+          <text x="20" y="126">sector x quarter</text>
+        </g>
+      </svg>
+      <div class="cnote">Legend and neutral scale. Label what the colour means.</div>
+    </div>
+    <div class="chartcard">
+      <h4>Small multiples</h4>
+      <div class="csub">Same chart across many related series.</div>
+      <svg viewBox="0 0 260 130" role="img" aria-label="Small multiples of line charts">
+        <g fill="none" stroke="#0f4c5c" stroke-width="1.5">
+          <polyline points="12,42 32,36 52,40 72,30"/><polyline points="92,38 112,44 132,34 152,40"/>
+          <polyline points="172,32 192,36 212,28 232,34"/><polyline points="12,96 32,88 52,92 72,82"/>
+          <polyline points="92,90 112,84 132,92 152,80"/><polyline points="172,88 192,96 212,84 232,90"/>
+        </g>
+        <g stroke="#d8d2c4" stroke-width="1">
+          <line x1="12" y1="56" x2="72" y2="56"/><line x1="92" y1="56" x2="152" y2="56"/><line x1="172" y1="56" x2="232" y2="56"/>
+          <line x1="12" y1="110" x2="72" y2="110"/><line x1="92" y1="110" x2="152" y2="110"/><line x1="172" y1="110" x2="232" y2="110"/>
+        </g>
+        <g font-family="sans-serif" font-size="7" fill="#6b6e75">
+          <text x="12" y="70">CPI components</text><text x="12" y="124">one scale, many panels</text>
+        </g>
+      </svg>
+      <div class="cnote">Reveals breadth. Prefer over one crowded chart.</div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:16px">
+    <h4>Provenance on every chart</h4>
+    <p>Source, series ID, as-of date, vintage, units, transformation, and status (observed, derived, estimated, missing, stale). Missing data is shown as a gap, not dropped. Revisions are visible. A derived value opens its inputs. A state label opens the rule behind it.</p>
+  </div>
+</section>
+
+<!-- 12 -->
+<section id="graph">
+  <div class="sec-head"><span class="sec-num">12</span><h2>Graph engineering: an undercurrent</h2></div>
+  <p>Borrow what ports. Do not force the rest. Two graphs, kept separate:</p>
+  <div class="grid g2">
+    <div class="card teal"><span class="tag">Data graph</span><h4>Pipeline DAG</h4><p>Fetch, validate, transform, derive, store, state. Acyclic. Every node records inputs, code version, and output hash. Lineage, incremental recompute, failure isolation, stale propagation. Raw data is never overwritten.</p></div>
+    <div class="card gold"><span class="tag">Causal graph</span><h4>State map</h4><p>Nodes are variables and states. Edges are typed: identity or accounting, causal, association, or hypothesis. Sign, lag, confidence, evidence. Causal edges need a claim card. The graph is acyclic in time; feedback loops are lagged edges in a time-unrolled graph (docs/09). The transmission map is a view of this graph.</p></div>
+  </div>
+  <p style="margin-top:14px">Rules: do not draw an edge you cannot type. Separate hard identities from soft claims visually. The graph is a map of claims, not proof. Keep the ontology small. Use SQLite as the system of record with content-addressed raw snapshots; no graph database, no orchestration platform. Stack detail is in docs/08 and the Round 3 blueprint; no production code yet.</p>
+</section>
+
+<!-- 13 -->
+<section id="data">
+  <div class="sec-head"><span class="sec-num">13</span><h2>Data reality and candidate sources</h2></div>
+  <p>Free, public, official sources first. No paid feeds in v0. Free API keys only, kept in a local <code>.env</code>. Every source is recorded with URL, fetch time, and licence or terms note. Where a site forbids automated access, we use an official alternative or a manual update, not a workaround.</p>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:14%">Bloc</th><th style="width:46%">Candidate sources (free, to verify)</th><th>Main risks</th></tr></thead>
+    <tbody>
+      <tr><td><strong>United States</strong></td><td>FRED and ALFRED (vintages), US Treasury, BLS, BEA, Federal Reserve (H.4.1, H.8), NY Fed (ACM, RRP, r-star), Chicago Fed (NFCI), CBO, Census, DOL, CFTC.</td><td>Revisions; definition changes; some releases are PDFs or web tables.</td></tr>
+      <tr><td><strong>China</strong></td><td>National Bureau of Statistics, PBOC, SAFE, China Customs, Ministry of Finance, ChinaBond, plus FRED, DBnomics, IMF IFS for mirrors.</td><td>Language and access; release timing; definition changes; some series only in official releases.</td></tr>
+      <tr><td><strong>Nigeria</strong></td><td>CBN statistics database, NBS, DMO, NGX, FMDQ, OAGF, FIRS, NNPC, Africa API (free tier, verify), World Bank and IMF IFS, EIA and OPEC for oil, ICCO and ICE for cocoa.</td><td>Patchy history; PDFs; inconsistent frequency; parallel FX is informal; rebasing breaks.</td></tr>
+      <tr><td><strong>Crypto</strong></td><td>CoinGecko (free tier), exchange public market data (Binance, Coinbase, Bybit), DefiLlama (stablecoins, TVL), blockchain explorers, public funding and open-interest endpoints, issuer disclosures.</td><td>Rate limits and terms; exchange quirks; shallow funding history; metric gaming.</td></tr>
+      <tr><td><strong>Commodities</strong></td><td>EIA, OPEC, IEA reports, CFTC, ICE cocoa, ICCO, World Bank Pink Sheet, FRED.</td><td>Licensing for ICE and ICCO; lag; contract specifics.</td></tr>
+      <tr><td><strong>Cross-check</strong></td><td>DBnomics, IMF IFS, World Bank WDI, BIS, OECD.</td><td>Lag and aggregation differences; good for sanity checks.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout" style="margin-top:16px">
+    <h4>On bending the line</h4>
+    <p>I will not build on sources that forbid automated access. There are enough public and official ones, and where access is genuinely blocked I will flag it plainly. The line that matters is provenance: you must always know where a number came from and when it was true.</p>
+  </div>
+</section>
+
+<!-- 14 -->
+<section id="worth">
+  <div class="sec-head"><span class="sec-num">14</span><h2>What "worth trading" means: the layer after state</h2></div>
+  <p>Not a prediction. A structured judgment made by you, fed by the desk.</p>
+  <div class="grid g3">
+    <div class="card teal"><span class="tag">1</span><h4>State</h4><p>What regime are we in? Is the macro wind at your back, in your face, or irrelevant to this asset?</p></div>
+    <div class="card slate"><span class="tag">2</span><h4>Priced in?</h4><p>What is already reflected in valuation, real yields, funding, positioning proxies? The state only pays if it is not fully priced.</p></div>
+    <div class="card gold"><span class="tag">3</span><h4>Asymmetry</h4><p>What is the payoff if right versus wrong? Where is the downside bounded and the upside open, or the reverse?</p></div>
+    <div class="card rust"><span class="tag">4</span><h4>Invalidation</h4><p>What would prove the thesis wrong, and which desk state would show it first? Write the break before the entry.</p></div>
+    <div class="card teal"><span class="tag">5</span><h4>Horizon</h4><p>3, 6, or 12 months. What catalyst path must unfold in that window, and what is the cost of waiting?</p></div>
+    <div class="card slate"><span class="tag">6</span><h4>Thesis format</h4><p>"If A persists and B confirms, then path C. Invalidated by D." The desk holds A, B, and D as live states, so you see the break as it happens.</p></div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section id="decisions">
+  <div class="sec-head"><span class="sec-num">15</span><h2>Decisions answered, and what is still open</h2></div>
+  <div class="decisions" style="margin-top:16px">
+    <div class="dec"><div class="did">D1</div><div><h4>Scope</h4><p>Confirmed with corrections: US, China, Nigeria macro; US and NGX equities; crypto fundamental layer open to more coins, starting BTC and ETH, no meme coins; NGN FX only; oil and cocoa both required.</p></div></div>
+    <div class="dec"><div class="did">D2</div><div><h4>Sequence</h4><p>Country-separated macro first, then commodities, then assets. Not one blended global macro layer.</p></div></div>
+    <div class="dec"><div class="did">D3</div><div><h4>Horizon and cadence</h4><p>3, 6, 12 months; weekly macro refresh; daily market prices.</p></div></div>
+    <div class="dec"><div class="did">D4</div><div><h4>Data line</h4><p>Free public and official sources; terms respected; Nigeria allowed to be patchy with visible missing states.</p></div></div>
+    <div class="dec"><div class="did">D5</div><div><h4>Build stack</h4><p>Superseded by D14 and D20: build from scratch. Python 3.14 + uv, SQLite system of record, Svelte 5 + Observable Plot, static site on GitHub Pages. Detail in docs/08.</p></div></div>
+    <div class="dec"><div class="did">D6</div><div><h4>Books</h4><p>Three foundation books received (Blanchard; Cartoon Economics Vol 1 and 2). Extended on 22 Dec 2026 with six method sources (What If; Hamilton; Kim and Nelson; Hyndman and Athanasopoulos; Lopez de Prado; Croushore and Stark; rules in docs/09, visual summary 02_method_layer.html) and nineteen domain sources plus three official URLs (Naughton; Pettis; Ilmanen; Biggs, Mayer and Pick; Reinhart and Rogoff; Obstfeld and Rogoff; Eichengreen; Pozsar; Geman; Kilian; Damodaran; Burniske and Tatar; Narayanan et al.; BIS 2026; World Bank NDU; CBN MPC; ICCO; rules in docs/10, visual summary 03_domain_sources.html).</p></div></div>
+    <div class="dec"><div class="did">D7</div><div><h4>State variables</h4><p>v0.1 rejected as insufficient. v1 framework in docs/02. Still R&D.</p></div></div>
+    <div class="dec"><div class="did">D8</div><div><h4>Stage 0 done-test</h4><p>Closed for the US module by D16. Review resolved, stack decided. Round 4 locks the five US state rules, then Stage 1 builds the US skeleton.</p></div></div>
+    <div class="dec"><div class="did">D9</div><div><h4>Colour and notation</h4><p>Neutral state labels. No buy or sell colours. Asset price colour convention decided later.</p></div></div>
+    <div class="dec"><div class="did">D10</div><div><h4>Visual meaning</h4><p>Statistical visualization, not label pills. Distributions, contributions, histograms, bands, scatter, heatmaps, small multiples, provenance.</p></div></div>
+    <div class="dec"><div class="did">D11</div><div><h4>Nigeria and commodities</h4><p>Do not overweight oil. Cocoa is required. Start with both oil and cocoa as separate commodities.</p></div></div>
+    <div class="dec"><div class="did">D12</div><div><h4>Crypto</h4><p>Fundamental and portable layer, not a fixed majors list. Exclude meme and non-legit coins.</p></div></div>
+  </div>
+  <h3>Still open</h3>
+  <div class="grid g2">
+    <div class="card"><h4>Stack, method, and domain sign-off</h4><p>Approve docs/08, docs/09, docs/10, the method layer summary (02_method_layer.html), and the domain layer summary (03_domain_sources.html). Then Round 4 locks the five US state rules plus five method items (state kind per tile, revision class and vintage source per series, freeze list, first claim cards, benchmark set and evaluation window) and three domain items (edge rungs and promotion test, release ledger format, scenario register).</p></div>
+    <div class="card"><h4>Crypto registry</h4><p>Which coins after BTC and ETH, and what "legit" requires in practice.</p></div>
+    <div class="card"><h4>Cocoa and oil sources</h4><p>World Bank Pink Sheet first; ICCO and ICE terms to verify at the commodities stage.</p></div>
+    <div class="card"><h4>First module</h4><p>United States, then China, then Nigeria. Each passes a usable gate before the next.</p></div>
+    <div class="card"><h4>Stop rule</h4><p>Deferred by the owner. Stage gates pause progress; no kill criteria are active.</p></div>
+    <div class="card"><h4>Public repo</h4><p>Choose the repo name and public URL. Vite base must match the project subpath.</p></div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section id="status">
+  <div class="sec-head"><span class="sec-num">16</span><h2>Status and next step</h2></div>
+  <div class="callout">
+    <h4>ROUND 4 SIGNED OFF · READY TO BUILD STAGE 1 (US SKELETON)</h4>
+    <p>Problem definition is closed for the United States module. The stack is decided in docs/08 and the Round 3 blueprint: Python 3.14 + uv, SQLite system of record, content-addressed raw snapshots, Svelte 5 + Observable Plot static site, GitHub Pages. Adversarial review is resolved in docs/06. Round 3.5 added the method layer in docs/09: earned causal edges, rule versus latent state, benchmark and interval discipline, a trial log, and US vintage replay via RTDSM. Round 3.6 added the domain layer in docs/10: an explicit promotion test for edges, China credit as a flow, a Nigeria structural break register, a release ledger, break-even rules, oil as three shocks, currency-consistent valuation, and stablecoins as a Nigeria FX channel. Round 3.7 (23 December 2026) indexed every shared source in research/corpus_index.md and the Global Flows link list in research/globalflows_links.md, settled the tooltip stack (D39: Plot plus a Svelte layer, no three.js), closed the carry-read question (D38), and gave defaults for the open data items (D40). Round 3.8 (23 December 2026) read the NBS GDP rebasing report (figures verified in docs/10 section 4) and the nowcasting paper (docs/10 section 8.1), opened every Global Flows link, adopted the rates layer and six rates rules in docs/11 (see 04_rates_and_explanations.html), and added tooltip explanations through config/glossary.yaml (docs/03 section 4.2). D41 (full curve set, four more US series) was accepted by the owner on 23 December 2026 (proceed), taking the US count to 19; D39 and D40 are confirmed. Round 4 is drafted in docs/12 and 05_round4_state_rules.html and signed off by the owner on 23 December 2026: five US state rules with thresholds and label maps, the curve classifier, the five method items, the three domain items, and the scenario register. Scope and Stage 1 do not grow beyond the four accepted curve series. No production code yet.</p>
+  </div>
+  <p><strong>Next action:</strong> Stage 1 builds the US skeleton with the 19 series and the five rule versions (signed off 23 December 2026). China and Nigeria wait for the US usable gate.</p>
+  <div class="footer">
+    <span>Macro Desk · Stage 0 working brief · v0.5</span>
+    <span>Not investment advice. No live trades. Local only.</span>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

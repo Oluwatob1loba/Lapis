@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro Desk · Domain Layer</title>
+<style>
+  :root{
+    --paper:#f5f2ea;
+    --card:#fffdf8;
+    --ink:#14181c;
+    --ink-2:#2b343c;
+    --muted:#5b6570;
+    --line:#d9d4c7;
+    --line-soft:#e8e3d7;
+    --teal:#0e625d;
+    --teal-soft:#dcecea;
+    --rust:#a94f1c;
+    --rust-soft:#f4e3d7;
+    --gold:#8a6a1f;
+    --gold-soft:#f1e9cf;
+    --slate:#3d4a57;
+    --slate-soft:#e4e8ec;
+    --mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(14,98,93,.07), transparent 34rem),
+      radial-gradient(circle at 88% 18%, rgba(169,79,28,.06), transparent 30rem),
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.62;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:44px 26px 80px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);margin:0 0 14px}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,6vw,66px);line-height:1.02;letter-spacing:-.02em;margin:0 0 16px}
+  h1 span{color:var(--teal)}
+  .lede{font-size:clamp(17px,2.1vw,21px);line-height:1.5;color:var(--ink-2);max-width:800px;margin:0 0 24px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+  .chip{font-family:var(--mono);font-size:11.5px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,253,248,.7);color:#36414b;white-space:nowrap}
+  .status{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;padding:16px 18px;margin:0 0 46px}
+  .status .dot{width:10px;height:10px;border-radius:50%;background:var(--teal);margin-top:7px;box-shadow:0 0 0 4px var(--teal-soft)}
+  .status strong{display:block;font-size:14px;letter-spacing:.01em;margin-bottom:2px}
+  .status p{margin:0;font-size:14px;color:var(--muted)}
+  section{margin:0 0 58px;scroll-margin-top:24px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 8px}
+  .sec-num{font-family:var(--mono);font-size:12px;color:var(--teal);letter-spacing:.08em;padding-top:4px}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(26px,3.4vw,36px);line-height:1.12;letter-spacing:-.01em;margin:0}
+  .sec-sub{color:var(--muted);font-size:15px;max-width:840px;margin:6px 0 22px}
+  h3{font-size:15px;letter-spacing:.01em;margin:0 0 8px}
+  p{margin:0 0 12px}
+  code{font-family:var(--mono);font-size:.86em;background:#ece8dc;padding:1px 5px;border-radius:4px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .card h4{margin:0 0 6px;font-size:15px;font-weight:700;letter-spacing:-.005em}
+  .card p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-2)}
+  .card .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;display:block;margin-bottom:8px}
+  .card.teal{border-top:3px solid var(--teal)}
+  .card.rust{border-top:3px solid var(--rust)}
+  .card.gold{border-top:3px solid var(--gold)}
+  .card.slate{border-top:3px solid var(--slate)}
+  .card.wide{grid-column:1 / -1; display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:start}
+  .card.wide .num{margin:0;font-size:34px}
+  .card.wide .body{display:flex;flex-direction:column;gap:4px}
+  .num{font-family:var(--serif);font-size:26px;line-height:1;color:var(--teal);display:block;margin-bottom:10px}
+  .src{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line-soft);padding-top:8px;width:100%}
+  .ladder{display:grid;gap:10px}
+  .rung{display:grid;grid-template-columns:200px 1fr 190px;gap:16px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .rung .name{font-weight:700;font-size:14px;display:flex;align-items:center;gap:10px}
+  .rung .need{font-size:13.5px;color:var(--ink-2);line-height:1.5}
+  .rung .draw{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right}
+  .line{display:inline-block;width:54px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:6px}
+  .line.solid-heavy{border-top:5px solid var(--teal)}
+  .line.solid{border-top:4px solid var(--teal)}
+  .line.dotted{border-top:3px dotted var(--slate)}
+  .line.dashed{border-top:3px dashed var(--rust)}
+  .tests{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+  .test{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--ink-2);line-height:1.45}
+  .test b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);margin-bottom:3px}
+  .band{border-left:4px solid var(--teal);background:var(--teal-soft);border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--ink-2);margin-top:14px}
+  .band.rust{border-left-color:var(--rust);background:var(--rust-soft)}
+  .band.gold{border-left-color:var(--gold);background:var(--gold-soft)}
+  .split{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+  .split.even{grid-template-columns:1fr 1fr}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .panel h4{margin:0 0 4px;font-size:15px}
+  .panel .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .panel ul{margin:8px 0 0 18px;padding:0;font-size:13.5px;color:var(--ink-2)}
+  .panel li{margin:0 0 5px}
+  .panel p{font-size:13.5px;color:var(--ink-2)}
+  .chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 10px;margin:0 0 14px}
+  .chart svg{width:100%;height:auto;display:block}
+  .chart .cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:#faf7ef}
+  tr:last-child td{border-bottom:0}
+  td code{white-space:nowrap}
+  .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .stage .s-num{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+  .stage h4{margin:0 0 8px;font-size:14px}
+  .stage ul{margin:0 0 0 16px;padding:0;font-size:13px;color:var(--ink-2)}
+  .stage li{margin:0 0 5px}
+  .stage.later{opacity:.82}
+  .checklist{counter-reset:c;list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .checklist li{counter-increment:c;display:grid;grid-template-columns:34px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink-2)}
+  .checklist li::before{content:counter(c,decimal-leading-zero);font-family:var(--serif);font-size:18px;color:var(--teal);line-height:1.2}
+  .checklist strong{color:var(--ink)}
+  .callout{background:var(--teal-soft);border:1px solid rgba(15,76,92,.2);border-radius:14px;padding:18px 20px;margin:16px 0}
+  .callout.rust{background:var(--rust-soft);border-color:rgba(169,74,43,.22)}
+  .callout h4{margin:0 0 6px;font-size:14px}
+  .callout p{margin:0;font-size:13.5px;color:var(--ink-2)}
+  .foot{display:flex;justify-content:space-between;gap:24px;border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:12.5px;color:var(--muted)}
+  .foot .mark{font-family:var(--serif);font-size:15px;color:var(--ink);margin-bottom:4px}
+  .pill{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:1px solid var(--line);margin-left:6px;white-space:nowrap}
+  .pill.teal{background:var(--teal-soft);border-color:rgba(14,98,93,.25);color:var(--teal)}
+  .pill.rust{background:var(--rust-soft);border-color:rgba(169,74,43,.25);color:var(--rust)}
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--ink-2)}
+  .step b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .risk{display:flex;align-items:center;gap:6px;margin-top:10px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .dots{display:inline-flex;gap:4px}
+  .dots i{width:9px;height:9px;border-radius:50%;display:inline-block;background:#e4dfd2}
+  .dots i.on{background:var(--rust)}
+  .dots i.on.mid{background:var(--gold)}
+  .dots i.on.low{background:var(--teal)}
+  @media (max-width:860px){
+    .g3,.g4,.stages{grid-template-columns:1fr 1fr}
+    .rung{grid-template-columns:1fr;gap:6px}
+    .rung .draw{text-align:left}
+    .split,.split.even{grid-template-columns:1fr}
+    .flow{grid-template-columns:1fr}
+  }
+  @media (max-width:760px){
+    .chart{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .chart svg{min-width:720px}
+    .chart .cap{position:sticky;left:0}
+    .chart .cap::after{content:" · Scroll sideways for the full diagram."}
+  }
+  @media (max-width:560px){
+    .g2,.g3,.g4,.stages{grid-template-columns:1fr}
+    .foot{flex-direction:column}
+    .card.wide{grid-template-columns:1fr;gap:8px}
+    .tests{grid-template-columns:1fr}
+    table{font-size:12.5px;table-layout:fixed}
+    th,td{padding:8px 9px}
+    td code{white-space:normal;word-break:break-word}
+    .rung .draw{font-size:10px}
+  }
+  @media print{
+    body{background:#fff}
+    .wrap{padding:0}
+    section{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Macro Desk · Domain Layer · 22 December 2026</p>
+  <h1>Nineteen sources. <span>Nine changes.</span> Same scope.</h1>
+  <p class="lede">The rest of Claude's reading list, turned into build rules. China, the dollar, Nigeria's external constraints, oil and cocoa, valuation, crypto and stablecoins. It does not change the countries, the sequence, or the stack. It changes what the desk reads inside each one, and adds the missing test for promoting an edge from a hypothesis to an association to a causal claim.</p>
+  <div class="chips">
+    <span class="chip">Naughton</span>
+    <span class="chip">Pettis</span>
+    <span class="chip">Ilmanen</span>
+    <span class="chip">Biggs, Mayer and Pick</span>
+    <span class="chip">Reinhart and Rogoff</span>
+    <span class="chip">Obstfeld and Rogoff</span>
+    <span class="chip">Eichengreen</span>
+    <span class="chip">Geman</span>
+    <span class="chip">Kilian</span>
+    <span class="chip">Damodaran</span>
+    <span class="chip">Burniske and Tatar</span>
+    <span class="chip">Narayanan et al.</span>
+    <span class="chip">BIS 2026</span>
+    <span class="chip">13 tables</span>
+    <span class="chip">No code yet</span>
+  </div>
+
+  <div class="status">
+    <div class="dot"></div>
+    <div>
+      <strong>ROUND 3.6 COMPLETE · READY FOR OWNER SIGN-OFF</strong>
+      <p>The Round 3 stack and the Round 3.5 method layer stand. The domain layer is now in docs/10 and amends docs 01, 02, 04, 05, 07 and 08. Next: sign-off, then Round 4 locks the five US state rules plus five method items and three domain items below. China and Nigeria are not ready until the US gate passes. The 23 December 2026 addendum followed (Rounds 3.7 and 3.8): the two PDFs were read (the NBS rebasing figures in section 4 are now verified; the nowcasting paper is noted in docs/10 section 8.1), and every Global Flows link was opened and adopted in docs/11, visualised in <a href="04_rates_and_explanations.html">04_rates_and_explanations.html</a>.</p>
+    </div>
+  </div>
+
+  <section id="changes">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The nine changes</h2></div>
+    <p class="sec-sub">Most of these sources are domain references, not new methods. They matter because they stop the desk from reading a stock as a flow, a break as a trend, a forward price as a forecast, or a price as a cause.</p>
+    <div class="grid g3">
+      <div class="card teal">
+        <span class="num">1</span>
+        <h4>Edges climb a ladder with tests</h4>
+        <p>Hypothesis, association, causal. Written tests at each rung. Demotion is allowed and recorded. Failed tests stay in the trial log.</p>
+        <span class="src">What If · docs/10 section 8.3</span>
+      </div>
+      <div class="card gold">
+        <span class="num">2</span>
+        <h4>China: credit is a flow</h4>
+        <p>The credit impulse is the change in the 12-month flow of credit over GDP. TSF is read by composition. The external balance is saving minus investment.</p>
+        <span class="src">Biggs, Mayer and Pick · Pettis · Naughton</span>
+      </div>
+      <div class="card rust">
+        <span class="num">3</span>
+        <h4>Nigeria has a break register</h4>
+        <p>June 2023 FX unification, May 2023 fuel subsidy removal, 2025 GDP and CPI rebasing. Rules scored only after the break. Short windows are provisional.</p>
+        <span class="src">Hamilton · NBS · CBN</span>
+      </div>
+      <div class="card slate">
+        <span class="num">4</span>
+        <h4>Release reads carry a ragged edge</h4>
+        <p>Every state read lists which series are observed through which date. Every release records first value and surprise. No nowcasting model in v0.</p>
+        <span class="src">Giannone, Reichlin and Small</span>
+      </div>
+      <div class="card teal">
+        <span class="num">5</span>
+        <h4>Break-even is not a forecast</h4>
+        <p>Forward curves and FX forwards are break-even prices. UIP and the pure expectations hypothesis are hypotheses, not identities.</p>
+        <span class="src">Ilmanen</span>
+      </div>
+      <div class="card gold">
+        <span class="num">6</span>
+        <h4>Oil is three shocks, not one price</h4>
+        <p>Supply, global aggregate demand, oil-specific precautionary demand. Oil edges to growth and inflation are split by shock type.</p>
+        <span class="src">Kilian · Geman</span>
+      </div>
+      <div class="card slate">
+        <span class="num">7</span>
+        <h4>Valuation is currency-consistent</h4>
+        <p>Risk-free rate in the same currency as the cash flows. No double-counted country risk. Normalised earnings. Crypto valuation is a scenario.</p>
+        <span class="src">Damodaran · Burniske and Tatar</span>
+      </div>
+      <div class="card rust">
+        <span class="num">8</span>
+        <h4>Stablecoins are a Nigeria FX channel</h4>
+        <p>A separate crypto class and a context series for naira leakage. Named tail scenarios. No stablecoin state input in Stage 1.</p>
+        <span class="src">BIS Papers 170 · BIS AER 2026</span>
+      </div>
+      <div class="card teal">
+        <span class="num">9</span>
+        <h4>Stage 1 does not grow</h4>
+        <p>Still 15 series, five tiles, rules first. China, Nigeria, commodities, equities, and crypto changes land in their own stages.</p>
+        <span class="src">Scope guard</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="ladder">
+    <div class="sec-head"><span class="sec-num">02</span><h2>The upgrade test: hypothesis to association to causal</h2></div>
+    <p class="sec-sub">This is the explicit test Claude asked for. "Empirical" was one label hiding two different claims. Now an edge has to pass written tests to climb, and it can be sent back down.</p>
+    <div class="band"><strong>Why causal is last.</strong> The rungs rank claims by what they can support, not the order in which ideas arrive. A causal story enters at the bottom rung as a hypothesis. It climbs only when a measured association survives the six tests, and then when a design rules out the alternatives. Causal is the strongest claim and the easiest to get wrong: an association is what the data shows, a causal claim is a licence to act, and it contains an association plus a design. Skipping the middle rung does not reach causality faster. It produces an untested story with a causal label.</div>
+    <div class="ladder">
+      <div class="rung">
+        <div class="name"><span class="line dashed"></span>hypothesis</div>
+        <div class="need">A one-sentence mechanism; a falsifiable prediction (if X moves by this much, Y should do that within h months); the observation that would count against it; the date range when it can be tested; the source. No numbers that look like an estimate.</div>
+        <div class="draw">dashed, rust</div>
+      </div>
+      <div class="rung">
+        <div class="name"><span class="line dotted"></span>association</div>
+        <div class="need">A stable, measured relationship. Six tests, all recorded.</div>
+        <div class="draw">dotted, slate</div>
+      </div>
+      <div class="rung">
+        <div class="name"><span class="line solid"></span>causal</div>
+        <div class="need">A well-defined intervention with a design. All of the association tests, plus a claim card and the design tests.</div>
+        <div class="draw">solid, weighted</div>
+      </div>
+    </div>
+    <div class="tests">
+      <div class="test"><b>A · Pre-registration</b>A <code>rule_trial</code> row exists before the result is seen: estimand, sample, vintage policy, break policy, metric.</div>
+      <div class="test"><b>B · Estimand and out-of-sample</b>Sign and size on vintage data; beats a no-relationship benchmark (and naive for forecast-type edges) on rolling origins at 3, 6, 12 months.</div>
+      <div class="test"><b>C · Stability</b>Sign and size hold in two sub-samples and after leaving out the most influential episode. A sign flip fails.</div>
+      <div class="test"><b>D · Multiplicity</b>The number of tests in the family is reported; a deflated threshold or a Bonferroni-type adjustment is applied. One p-value is not enough.</div>
+      <div class="test"><b>E · Confounders</b>A written list of plausible common causes, and a note on why the edge is not causal. An empty list is a red flag.</div>
+      <div class="test"><b>F · Language</b>No "drives", "causes", "leads to" in the label or the text.</div>
+      <div class="test"><b>Causal · Consistency and time zero</b>The treatment is a specific intervention; time zero is set with <code>published_at</code>, not <code>obs_date</code>.</div>
+      <div class="test"><b>Causal · Exchangeability and positivity</b>Adjustment set blocks every backdoor path, pre-treatment only; both treatment and comparison observed in each stratum.</div>
+      <div class="test"><b>Causal · Selection and interference</b>No conditioning on a common effect; selection nodes shown; interference stated or ruled out.</div>
+      <div class="test"><b>Causal · Falsification</b>Placebo date, negative control outcome, pre-trend check, and sensitivity to an unmeasured confounder.</div>
+    </div>
+    <div class="band"><strong>Demotion.</strong> If the out-of-sample sign flips, stability fails on new data, or the design assumption is contradicted, the edge moves down one rung. <code>promoted_at</code>, <code>promotion_ref</code>, and <code>demotion_note</code> record it. A demoted edge is not deleted, and the trial row stays.</div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card teal"><span class="tag">Association after a trial</span><h4>Credit impulse to Chinese demand</h4><p>The source paper says it does not identify causality. The edge is dotted. A design could later lift it.</p></div>
+      <div class="card rust"><span class="tag">Hypothesis</span><h4>Reserve accumulation to US yields</h4><p>Pettis and Eichengreen disagree on the mechanism and the sign. Two credible sources, one dashed edge.</p></div>
+      <div class="card slate"><span class="tag">Causal only with a design</span><h4>Oil supply shock to US CPI</h4><p>Needs the identified shock and a claim card. A raw correlation of oil and CPI is an association at best.</p></div>
+    </div>
+  </section>
+
+  <section id="china">
+    <div class="sec-head"><span class="sec-num">03</span><h2>China: credit is a flow, and saving minus investment</h2></div>
+    <p class="sec-sub">A recovery can look credit-less when GDP is compared with the stock of credit. Spending is financed by new borrowing, a flow. The change in that flow is the credit impulse.</p>
+    <div class="chart">
+      <svg viewBox="0 0 980 240" role="img" aria-label="Schematic: credit stock keeps rising, the flow of credit falls and then turns up, and the impulse turns positive first">
+        <line x1="20" y1="210" x2="960" y2="210" stroke="#d9d4c7" stroke-width="1"/>
+        <!-- panel 1 stock -->
+        <text x="30" y="26" font-family="Cascadia Code, Consolas, monospace" font-size="11" fill="#5b6570">CREDIT STOCK</text>
+        <path d="M40 180 C 120 165, 180 130, 250 100 S 360 55, 430 40" fill="none" stroke="#3d4a57" stroke-width="3" stroke-linecap="round"/>
+        <text x="40" y="232" font-family="Segoe UI, sans-serif" font-size="12" fill="#2b343c">Rising through the downturn</text>
+        <!-- panel 2 flow -->
+        <text x="350" y="26" font-family="Cascadia Code, Consolas, monospace" font-size="11" fill="#5b6570">FLOW: 12-MONTH CHANGE IN CREDIT</text>
+        <path d="M360 80 C 420 95, 450 150, 520 165 S 620 170, 700 120 S 740 90, 760 85" fill="none" stroke="#0e625d" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="700" cy="120" r="4" fill="#0e625d"/>
+        <text x="360" y="232" font-family="Segoe UI, sans-serif" font-size="12" fill="#2b343c">Falls, then turns up while the stock is still high</text>
+        <!-- panel 3 impulse -->
+        <text x="680" y="26" font-family="Cascadia Code, Consolas, monospace" font-size="11" fill="#5b6570">IMPULSE: CHANGE IN THE FLOW OVER GDP</text>
+        <line x1="690" y1="140" x2="950" y2="140" stroke="#d9d4c7" stroke-width="1" stroke-dasharray="3 3"/>
+        <path d="M700 140 C 730 150, 760 190, 800 190 S 850 150, 880 110 S 920 80, 940 70" fill="none" stroke="#a94f1c" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="800" cy="190" r="4" fill="#a94f1c"/>
+        <text x="690" y="232" font-family="Segoe UI, sans-serif" font-size="12" fill="#2b343c">Turns positive first: the impulse leads the recovery</text>
+      </svg>
+      <div class="cap">Schematic only, not data. Shape from Biggs, Mayer and Pick (2010), pp.2-7.</div>
+    </div>
+    <div class="grid g2">
+      <div class="panel">
+        <div class="kicker">One exact definition</div>
+        <h4>Credit impulse</h4>
+        <p><code>((C_t - C_t-12) - (C_t-12 - C_t-24)) / Y_t-12</code></p>
+        <ul>
+          <li>Second difference of the nominal credit stock, scaled by GDP. An identity, not an estimate.</li>
+          <li>Stock growth is shown for context, not used as a state input.</li>
+          <li>The impulse to demand edge is an association at best. The paper does not identify causality (p.4).</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="kicker">Two more readings</div>
+        <h4>Composition and the external balance</h4>
+        <ul>
+          <li>Total social financing split into bank loans, shadow credit, and government bonds. The same total with a different mix has different risk.</li>
+          <li>Current account equals saving minus investment. A surplus that shrinks because investment collapsed is not a rebalancing.</li>
+          <li>Fiscal stance uses an augmented deficit: off-budget funds and policy bank lending sit outside the headline (Naughton 2018, pp.460-461).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="band gold"><strong>Why it matters.</strong> LGFV debt doubled from 4.5 to 9 trillion RMB between 2007 and 2009, over 80 percent from banks. The National Audit Office put direct local debt at 18.5 percent of GDP and all categories at 30 percent at June 2013. About half of LGFVs hoped to repay through land sales. In 2015 and 2016, 8 trillion RMB, more than 10 percent of GDP, was converted into local bonds (Naughton 2018, pp.533-534).</div>
+  </section>
+
+  <section id="nigeria">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Nigeria: the break register</h2></div>
+    <p class="sec-sub">Nigeria's recent history crosses known breaks. A rule that pools across them is measuring two different economies. The desk splits on the break and says when a state is only provisional.</p>
+    <div class="chart">
+      <svg viewBox="0 0 1000 220" role="img" aria-label="Timeline of Nigeria structural breaks: May 2023 fuel subsidy removal, June 2023 FX unification, 2025 GDP and CPI rebasing">
+        <rect x="309" y="78" width="631" height="70" fill="#dcecea"/>
+        <line x1="60" y1="150" x2="940" y2="150" stroke="#14181c" stroke-width="1.5"/>
+        <!-- year ticks -->
+        <g font-family="Cascadia Code, Consolas, monospace" font-size="11" fill="#5b6570" text-anchor="middle">
+          <line x1="60" y1="150" x2="60" y2="158" stroke="#5b6570"/><text x="60" y="176">2022</text>
+          <line x1="236" y1="150" x2="236" y2="158" stroke="#5b6570"/><text x="236" y="176">2023</text>
+          <line x1="412" y1="150" x2="412" y2="158" stroke="#5b6570"/><text x="412" y="176">2024</text>
+          <line x1="588" y1="150" x2="588" y2="158" stroke="#5b6570"/><text x="588" y="176">2025</text>
+          <line x1="764" y1="150" x2="764" y2="158" stroke="#5b6570"/><text x="764" y="176">2026</text>
+          <line x1="940" y1="150" x2="940" y2="158" stroke="#5b6570"/>
+        </g>
+        <!-- fuel subsidy May 2023 -->
+        <line x1="295" y1="60" x2="295" y2="150" stroke="#a94f1c" stroke-width="2" stroke-dasharray="4 3"/>
+        <circle cx="295" cy="150" r="4" fill="#a94f1c"/>
+        <text x="288" y="48" font-family="Segoe UI, sans-serif" font-size="12" fill="#a94f1c" text-anchor="end">May 2023 fuel subsidy</text>
+        <!-- FX unification Jun 2023 -->
+        <line x1="312" y1="60" x2="312" y2="150" stroke="#0e625d" stroke-width="2" stroke-dasharray="4 3"/>
+        <circle cx="312" cy="150" r="4" fill="#0e625d"/>
+        <text x="322" y="48" font-family="Segoe UI, sans-serif" font-size="12" fill="#0e625d">Jun 2023 FX unification</text>
+        <!-- 24 month marker -->
+        <line x1="573" y1="78" x2="573" y2="150" stroke="#8a6a1f" stroke-width="1.5" stroke-dasharray="2 3"/>
+        <text x="573" y="190" font-family="Cascadia Code, Consolas, monospace" font-size="10.5" fill="#8a6a1f" text-anchor="middle">24 months after unification (Jun 2025)</text>
+        <!-- GDP rebase -->
+        <line x1="676" y1="60" x2="676" y2="150" stroke="#3d4a57" stroke-width="2" stroke-dasharray="4 3"/>
+        <circle cx="676" cy="150" r="4" fill="#3d4a57"/>
+        <text x="676" y="48" font-family="Segoe UI, sans-serif" font-size="12" fill="#3d4a57" text-anchor="middle">2025 GDP rebasing</text>
+        <!-- CPI rebase -->
+        <line x1="736" y1="60" x2="736" y2="150" stroke="#3d4a57" stroke-width="2" stroke-dasharray="4 3"/>
+        <circle cx="736" cy="150" r="4" fill="#3d4a57"/>
+        <text x="748" y="48" font-family="Segoe UI, sans-serif" font-size="12" fill="#3d4a57">2025 CPI rebasing</text>
+        <text x="318" y="100" font-family="Cascadia Code, Consolas, monospace" font-size="10.5" fill="#0e625d">post-break sample starts here</text>
+        <text x="318" y="118" font-family="Cascadia Code, Consolas, monospace" font-size="10.5" fill="#0e625d">pre-break history shown in grey, never pooled</text>
+      </svg>
+      <div class="cap">Break dates from CBN, World Bank NDU and NBS. Exact rebasing release months to verify. Post-June-2023 is about 42 months to December 2026.</div>
+    </div>
+    <div class="grid g3">
+      <div class="card rust"><span class="tag">Rule 1</span><h4>Split, do not search</h4><p>A break with a known institutional date is split on. A contested date is estimated with a scan and logged as a trial.</p></div>
+      <div class="card gold"><span class="tag">Rule 2</span><h4>Post-break sample only</h4><p>Percentiles, z-scores, and thresholds are computed after the latest break. A claim in text cannot span a break without saying so.</p></div>
+      <div class="card teal"><span class="tag">Rule 3</span><h4>Provisional below 24 months</h4><p>A rule is scored with at least 24 monthly observations after its latest break. Below that, the state is labelled provisional.</p></div>
+    </div>
+    <div class="band"><strong>Prior, not a state input.</strong> Nigeria has defaulted five times since independence in 1960, more often than any other country in the same period (Reinhart and Rogoff, p.92). Prior defaults raise later borrowing costs (Obstfeld and Rogoff, p.378). The stress thresholds for reserves and spreads are set lower, and the prior is written into the rule version.</div>
+  </section>
+
+  <section id="oil">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Oil is three shocks. Cocoa is storage.</h2></div>
+    <p class="sec-sub">An oil price rise caused by global demand and one caused by a supply disruption have different effects on growth and inflation. Averaging them is what makes the relationship look unstable.</p>
+    <div class="grid g3">
+      <div class="card teal"><span class="tag">Shock 1 · supply</span><h4>Physical supply</h4><p>Small and transitory effect on the price within the first year. Historically a minor driver of major price surges.</p></div>
+      <div class="card gold"><span class="tag">Shock 2 · aggregate demand</span><h4>Global demand</h4><p>Delayed but sustained price effect. The main driver of the 2003 to 2008 surge. Short run: supports US growth.</p></div>
+      <div class="card rust"><span class="tag">Shock 3 · oil-specific</span><h4>Precautionary demand</h4><p>Immediate, persistent, large price effect. Driven by fears about future supply shortfalls, not current barrels.</p></div>
+    </div>
+    <div class="flow">
+      <div class="step"><b>Oil tile</b>Shock mix reading, curve, inventories, volatility. Curve shape is convenience yield against financing and storage cost.</div>
+      <div class="step"><b>Graph</b>No single oil to CPI edge. Three edges, one per shock, each association or hypothesis.</div>
+      <div class="step"><b>Cocoa tile</b>Same storage logic. ICCO Quarterly Bulletin (February, May, August, November; data from 1960) is the primary source.</div>
+    </div>
+    <div class="band gold"><strong>Storage logic.</strong> Inventories and volatility move inversely. Price and volatility are positively correlated for commodities. Forward volatility falls with maturity (Geman, ch 2).</div>
+  </section>
+
+  <section id="pricing">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Break-even is not a forecast. Valuation stays in one currency.</h2></div>
+    <p class="sec-sub">Two rules that stop the desk from reading a price as an expectation or double-counting a risk.</p>
+    <div class="split even">
+      <div class="panel">
+        <div class="kicker">From Ilmanen</div>
+        <h4>Carry, value, and break-even</h4>
+        <ul>
+          <li>Total return equals carry plus capital gains. That is an identity.</li>
+          <li>Carry is the return if conditions stay unchanged: rate differential for FX, yield income for bonds, dividend yield for equities, roll for futures.</li>
+          <li>A forward rate equals the expected future rate only if the risk premium is zero. UIP and the pure expectations hypothesis are hypotheses.</li>
+          <li>Value indicators have pitfalls: operating versus reported earnings, trailing versus smoothed, financing costs, quotation conventions.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="kicker">From Damodaran</div>
+        <h4>Currency-consistent valuation</h4>
+        <ul>
+          <li>Risk-free rate in the same currency as the cash flows: dollars with US Treasuries, naira with FGN bonds.</li>
+          <li>Never add a country risk premium on top of a yield that already contains default risk.</li>
+          <li>Normalise earnings for cyclicals. Use reported earnings where available.</li>
+          <li>Multiples only within peer groups, with outlier sensitivity shown. No target prices.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="band"><strong>Graph rule.</strong> A forward rate, forward curve, or FX forward is a break-even price. Do not draw an edge from "market expectations" unless a separate expectations measure exists.</div>
+  </section>
+
+  <section id="crypto">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Stablecoins: a Nigeria FX channel and a separate crypto class</h2></div>
+    <p class="sec-sub">About 98 percent of stablecoin value is dollar-denominated. In economies with weak fundamentals, dollar stablecoins are a low-friction way out of the local currency. The BIS names three scenarios.</p>
+    <div class="grid g3">
+      <div class="card teal">
+        <span class="tag">Scenario 1</span>
+        <h4>Niche adoption</h4>
+        <p>Stablecoins stay inside crypto trading. Capital flow leakage is small relative to the balance of payments. Policy autonomy is retained.</p>
+        <div class="risk"><span class="dots"><i class="on low"></i><i></i><i></i></span> risk to naira: low</div>
+      </div>
+      <div class="card rust">
+        <span class="tag">Scenario 2</span>
+        <h4>Digital dollarisation</h4>
+        <p>Dollar stablecoins become the de facto cross-border payment rail in many emerging markets. Rapid currency substitution erodes monetary sovereignty.</p>
+        <div class="risk"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i></span> risk to naira: high</div>
+      </div>
+      <div class="card gold">
+        <span class="tag">Scenario 3</span>
+        <h4>Domestic integration</h4>
+        <p>Regulated local-currency stablecoins interoperate with national payment systems. Efficiency gains with policy autonomy, if regulatory capacity exists.</p>
+        <div class="risk"><span class="dots"><i class="on mid"></i><i class="on mid"></i><i></i></span> risk to naira: medium</div>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="panel">
+        <div class="kicker">Nigeria FX tile</div>
+        <h4>Leakage context series</h4>
+        <p>Dollar stablecoin supply and, where measurable, the peer-to-peer naira premium over the official rate. Context only, not a state input in Stage 1. Source to verify.</p>
+      </div>
+      <div class="panel">
+        <div class="kicker">Crypto layer</div>
+        <h4>Valuation is a scenario</h4>
+        <p>Equation of exchange with every assumption shown. NVT as a context metric. Supply schedule and halving are identities. Mining cost is not a price floor. No target prices.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="schema">
+    <div class="sec-head"><span class="sec-num">08</span><h2>What changes in the stack</h2></div>
+    <p class="sec-sub">Small additions. Thirteen tables, three views. The break register and the scenario list are config, not tables.</p>
+    <table>
+      <thead><tr><th>Object</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td><code>causal_edge</code></td><td>Add <code>promoted_at</code>, <code>promotion_ref</code>, and <code>demotion_note</code>. An edge records the last move up or down the ladder.</td></tr>
+        <tr><td><code>series</code></td><td><code>breaks</code> now references the ids in <code>config/breaks/</code>. No new column.</td></tr>
+        <tr><td><code>rule_trial</code></td><td>Add <code>break_policy</code>: which breaks were split on or excluded.</td></tr>
+        <tr><td><code>state_record</code></td><td>Evidence carries <code>ragged_edge</code> for every record, and <code>post_break_months</code> plus a <code>provisional</code> flag where a break applies.</td></tr>
+        <tr><td>Config</td><td><code>config/breaks/</code> one file per break; <code>config/scenarios.toml</code> named tail scenarios.</td></tr>
+        <tr><td>Validation</td><td>No association without a trial row. No rule scored across a break. No Nigeria record under 24 post-break months without <code>provisional</code>. No credit impulse unscaled by GDP. No forward curve without the break-even label.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="stages">
+    <div class="sec-head"><span class="sec-num">09</span><h2>Adopt now, adopt later, never in v0</h2></div>
+    <p class="sec-sub">The domain layer does not pull later work forward. It puts reading rules on the work already planned.</p>
+    <div class="stages">
+      <div class="stage">
+        <div class="s-num">Round 4 · now</div>
+        <h4>Lock the rules</h4>
+        <ul>
+          <li>Freeze the promotion test.</li>
+          <li>Assign a rung to the first 12 US edges.</li>
+          <li>Release ledger and ragged-edge fields.</li>
+          <li>Confirm the scenario register.</li>
+        </ul>
+      </div>
+      <div class="stage">
+        <div class="s-num">Stage 1 · US skeleton</div>
+        <h4>Build with guards</h4>
+        <ul>
+          <li>Release ledger fields; ragged edge shown.</li>
+          <li>Edge promotion columns.</li>
+          <li>No new series: still 15.</li>
+        </ul>
+      </div>
+      <div class="stage later">
+        <div class="s-num">Stages 2 to 4</div>
+        <h4>China, Nigeria, commodities</h4>
+        <ul>
+          <li>China: impulse, TSF mix, S minus I.</li>
+          <li>Nigeria: break register, provisional states, stablecoin context.</li>
+          <li>Oil shock mix; cocoa storage; ICCO source.</li>
+        </ul>
+      </div>
+      <div class="stage later">
+        <div class="s-num">Stage 5 and later</div>
+        <h4>Assets and models</h4>
+        <ul>
+          <li>Currency-consistent valuation.</li>
+          <li>Crypto NVT and stablecoin class.</li>
+          <li>Optional DFM nowcast pilot, Stage 2 at the earliest.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="band rust" style="margin-top:14px"><strong>Never in v0:</strong> a nowcasting engine, a causal estimation engine, target prices, stablecoin state inputs, or return backtests in Stage 1.</div>
+  </section>
+
+  <section id="next">
+    <div class="sec-head"><span class="sec-num">10</span><h2>Round 4 checklist and next step</h2></div>
+    <p class="sec-sub">Round 4 was already going to lock the five US state rules. These are the additions from the method layer and the domain layer.</p>
+    <ol class="checklist">
+      <li><span><strong>State kind per tile.</strong> Proposal: all five tiles are rule-based in Stage 1. The growth regime model is a research pilot only.</span></li>
+      <li><span><strong>Revision class and vintage source per US series.</strong> Use the RTDSM mapping in docs/09 section 6. Verify terms, format, and series definitions first.</span></li>
+      <li><span><strong>Freeze list.</strong> Rule version, thresholds, evaluation window, and trial rows for each rule. No silent change after the first test.</span></li>
+      <li><span><strong>First claim cards and edge rungs.</strong> Label the v0 US graph edges identity, causal, association, or hypothesis. Freeze the promotion test and assign a rung to the first 12 edges.</span></li>
+      <li><span><strong>Benchmark set and evaluation window.</strong> Default benchmarks by frequency, minimum span, horizons 3, 6, 12 months, vintage policy per evaluation.</span></li>
+      <li><span><strong>Release ledger format.</strong> Fields for first value, prior expectation, surprise, and ragged edge. Which series feed it in Stage 1.</span></li>
+      <li><span><strong>Scenario register.</strong> Confirm the named tail scenarios and their triggers for the US module: dollar crash, oil supply shock, and others as needed.</span></li>
+    </ol>
+    <div class="callout" style="margin-top:18px">
+      <h4>READY FOR SIGN-OFF · NOT READY TO BUILD YET</h4>
+      <p>Sign off on the Round 3 stack, the Round 3.5 method layer, and the Round 3.6 domain layer. Then Round 4 locks the five state rules, the five method items, and the three domain items above. Stage 1 starts only after that. China and Nigeria stay closed until the US usable gate passes.</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div>
+      <div class="mark">Macro Desk · Domain Layer</div>
+      <p>Round 3.6 of Stage 0, with the 23 December 2026 addendum (Round 3.7 index, Round 3.8 read). No production code yet. Full rules and citations in <code>docs/10_domain_sources.md</code>; the Global Flows rates layer is in <code>docs/11_globalflows_adopted.md</code>; the Round 4 state rules are in <code>docs/12_round4_us_state_rules.md</code> and <a href="05_round4_state_rules.html">05_round4_state_rules.html</a>. Every shared source is listed in <code>research/corpus_index.md</code>; the Global Flows link list is mapped in <code>research/globalflows_links.md</code> with per-link outcomes in <code>research/globalflows_resolved.csv</code>. Sources: Naughton; Pettis; Ilmanen; Biggs, Mayer and Pick; Reinhart and Rogoff; Obstfeld and Rogoff; Eichengreen; Pozsar; Geman; Kilian; Damodaran; Burniske and Tatar; Narayanan et al.; BIS Annual Economic Report 2026; BIS WP 1363; BIS Papers 170; World Bank Nigeria Development Update; CBN Monetary Policy Communiques; ICCO Quarterly Bulletin; NBS GDP rebasing report; Giannone, Reichlin and Small (2008). Pages checked live 22 December 2026, and two of them again on 23 December 2026.</p>
+    </div>
+    <div>
+      <span class="pill teal">READY FOR OWNER SIGN-OFF</span>
+      <span class="pill rust">NOT READY FOR CHINA OR NIGERIA</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

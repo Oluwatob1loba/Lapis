@@ -1,0 +1,423 @@
+"""US state rules v1.0 (docs/12) and the curve classifier."""
+from __future__ import annotations
+
+import calendar
+import hashlib
+import json
+import sqlite3
+from datetime import date
+
+from .config import canonical, utcnow
+from .derive import pct_rank
+
+RULE_VERSION = "1.0"
+LAGS = {"D": 3, "W": 10, "M": 45, "Q": 120}
+
+# ---------------------------------------------------------------- data access
+
+
+class Book:
+    """All observations by series: list of (obs_date, published_at, value)."""
+
+    def __init__(self, conn: sqlite3.Connection):
+        self.rows: dict[str, list[tuple[str, str, float]]] = {}
+        for r in conn.execute(
+            "SELECT series_id, obs_date, published_at, value FROM observation ORDER BY series_id, obs_date, published_at"
+        ):
+            self.rows.setdefault(r["series_id"], []).append((r["obs_date"], r["published_at"], r["value"]))
+
+    def upto(self, series_id: str, as_of: str) -> list[tuple[str, float]]:
+        out: dict[str, float] = {}
+        for d, p, v in self.rows.get(series_id, []):
+            if d <= as_of and p <= as_of:
+                out[d] = v  # later published_at wins (sorted)
+        return sorted(out.items())
+
+    def latest_pub(self, series_id: str, as_of: str) -> str | None:
+        best = None
+        for d, p, v in self.rows.get(series_id, []):
+            if d <= as_of and p <= as_of and (best is None or p > best):
+                best = p
+        return best
+
+
+def last(obs):
+    return obs[-1][1] if obs else None
+
+
+def ago(obs, n):
+    return obs[-1 - n][1] if len(obs) > n else None
+
+
+def mean(xs):
+    xs = [x for x in xs if x is not None]
+    return sum(xs) / len(xs) if xs else None
+
+
+def score_ge(x, hi, lo):
+    if x is None:
+        return None
+    if x >= hi:
+        return 1
+    if x < lo:
+        return -1
+    return 0
+
+
+# ---------------------------------------------------------------- tile rules
+
+
+def _input(series_id, obs, value, feature, score):
+    return {"series_id": series_id, "obs_date": obs[-1][0] if obs else None, "value": value,
+            "feature": feature, "score": score}
+
+
+def t1_growth(book: Book, as_of: str) -> dict:
+    inputs, missing = [], []
+    gdp = book.upto("US.S1.GDP_REAL", as_of)
+    if len(gdp) >= 2:
+        f = mean([gdp[-1][1], gdp[-2][1]])
+        s = score_ge(f, 2.0, 1.0)
+        inputs.append(_input("US.S1.GDP_REAL", gdp, gdp[-1][1], {"two_quarter_avg_saar": round(f, 3)}, s))
+    else:
+        missing.append("US.S1.GDP_REAL")
+    pay = book.upto("US.S1.PAYROLLS", as_of)
+    if len(pay) >= 4:
+        diffs = [pay[i][1] - pay[i - 1][1] for i in range(len(pay) - 3, len(pay))]
+        f = mean(diffs)
+        s = score_ge(f, 100.0, 50.0)
+        inputs.append(_input("US.S1.PAYROLLS", pay, pay[-1][1], {"three_month_avg_change_k": round(f, 1)}, s))
+    else:
+        missing.append("US.S1.PAYROLLS")
+    un = book.upto("US.S1.UNRATE", as_of)
+    sahm = None
+    if len(un) >= 16:
+        chg = un[-1][1] - un[-4][1]
+        s = None
+        if chg <= 0.0:
+            s = 1
+        elif chg >= 0.3:
+            s = -1
+        else:
+            s = 0
+        ma = [mean([un[i - 2][1], un[i - 1][1], un[i][1]]) for i in range(2, len(un))]
+        sahm = ma[-1] - min(ma[-13:-1])
+        inputs.append(_input("US.S1.UNRATE", un, un[-1][1], {"three_month_change_pp": round(chg, 2), "sahm": round(sahm, 2)}, s))
+    else:
+        missing.append("US.S1.UNRATE")
+    cl = book.upto("US.S2.CLAIMS", as_of)
+    if cl:
+        p = cl[-1][1]
+        s = 1 if p <= 40 else (-1 if p >= 80 else 0)
+        inputs.append(_input("US.S2.CLAIMS", cl, round(p, 1), {"percentile_4wk_avg": round(p, 1)}, s))
+    else:
+        missing.append("US.S2.CLAIMS")
+
+    present = len(inputs)
+    total = 4
+    if present < total / 2:
+        label, total_score, breadth = "insufficient", None, f"{present} of {total} present"
+    else:
+        total_score = sum(i["score"] for i in inputs)
+        if sahm is not None and sahm >= 0.5:
+            label = "Contracting"
+        elif total_score >= 2:
+            label = "Expanding"
+        elif total_score <= -2:
+            label = "Contracting"
+        else:
+            label = "Neutral"
+        n_up = sum(1 for i in inputs if i["score"] == 1)
+        n_dn = sum(1 for i in inputs if i["score"] == -1)
+        breadth = f"{max(n_up, n_dn)} of {total} " + ("expanding" if n_up >= n_dn else "contracting")
+    return {"label": label, "sublabel": None, "inputs": inputs, "missing": missing,
+            "features": {"score_sum": total_score, "sahm": None if sahm is None else round(sahm, 3)},
+            "breadth": breadth, "veto": bool(sahm is not None and sahm >= 0.5)}
+
+
+def t2_inflation(book: Book, as_of: str) -> dict:
+    inputs, missing, hot, cool = [], [], 0, 0
+    for sid, name in (("US.S3.CPI_CORE", "core CPI"), ("US.S3.PCE_CORE", "core PCE")):
+        obs = book.upto(sid, as_of)
+        if len(obs) >= 13:
+            ann3 = ((obs[-1][1] / obs[-4][1]) ** 4 - 1.0) * 100.0
+            yoy = (obs[-1][1] / obs[-13][1] - 1.0) * 100.0
+            h = ann3 >= 2.5
+            c = ann3 <= 2.0
+            hot += int(h)
+            cool += int(c)
+            inputs.append(_input(sid, obs, round(obs[-1][1], 3),
+                                 {"ann3m": round(ann3, 2), "yoy": round(yoy, 2), "hot": h, "cool": c}, None))
+        else:
+            missing.append(sid)
+    be = book.upto("US.S6.BREAKEVEN_10Y", as_of)
+    if len(be) >= 70:
+        chg = be[-1][1] - be[-64][1]
+        window = [v for _, v in be[max(0, len(be) - 2521):-1]]
+        pct = pct_rank(window, be[-1][1])
+        h = (chg >= 0.20) or (pct >= 80)
+        c = pct <= 40
+        hot += int(h)
+        cool += int(c)
+        inputs.append(_input("US.S6.BREAKEVEN_10Y", be, round(be[-1][1], 3),
+                             {"chg3m_pp": round(chg, 3), "percentile": round(pct, 1), "hot": h, "cool": c}, None))
+    else:
+        missing.append("US.S6.BREAKEVEN_10Y")
+    present = len(inputs)
+    if present < 1.5:
+        label, breadth = "insufficient", f"{present} of 3 present"
+    else:
+        if hot >= 2:
+            label = "Rising"
+        elif cool >= 2:
+            label = "Easing"
+        else:
+            label = "Sticky"
+        breadth = f"{max(hot, cool)} of 3 " + ("hot" if hot >= cool else "cool")
+    return {"label": label, "sublabel": None, "inputs": inputs, "missing": missing,
+            "features": {"hot": hot, "cool": cool}, "breadth": breadth, "veto": False}
+
+
+def t3_policy(book: Book, as_of: str) -> dict:
+    inputs, missing = [], []
+    ctx = {}
+    effr = book.upto("US.S4.EFFR", as_of)
+    if len(effr) >= 64:
+        chg_bp = (effr[-1][1] - effr[-64][1]) * 100.0
+        label = "Tightening" if chg_bp >= 25 else ("Easing" if chg_bp <= -25 else "On hold")
+        inputs.append(_input("US.S4.EFFR", effr, round(effr[-1][1], 3), {"chg3m_bp": round(chg_bp, 1)}, None))
+    else:
+        label = "insufficient"
+        missing.append("US.S4.EFFR")
+    nl = book.upto("US.S4.NET_LIQ", as_of)
+    sub = "insufficient"
+    if len(nl) >= 80:
+        chg13 = [nl[i][1] - nl[i - 13][1] for i in range(13, len(nl))]
+        window = chg13[max(0, len(chg13) - 521):-1]
+        pct = pct_rank(window, chg13[-1])
+        sub = "Ample" if pct >= 60 else ("Tight" if pct <= 30 else "Neutral")
+        inputs.append(_input("US.S4.NET_LIQ", nl, round(nl[-1][1], 1),
+                             {"chg13w_bn": round(chg13[-1], 1), "percentile": round(pct, 1)}, None))
+    else:
+        missing.append("US.S4.NET_LIQ")
+    pce = book.upto("US.S3.PCE_CORE", as_of)
+    if effr and len(pce) >= 13:
+        ctx["real_policy_gap_pp"] = round(effr[-1][1] - (pce[-1][1] / pce[-13][1] - 1.0) * 100.0, 2)
+    y2 = book.upto("US.S6.UST_2Y", as_of)
+    if effr and y2:
+        ctx["priced_path_2y_minus_effr_bp"] = round((y2[-1][1] - effr[-1][1]) * 100.0, 1)
+    return {"label": label, "sublabel": sub, "inputs": inputs, "missing": missing,
+            "features": ctx, "breadth": f"{len(inputs)} of 2 present", "veto": False}
+
+
+def t4_external(book: Book, as_of: str) -> dict:
+    inputs, missing = [], []
+    chg = book.upto("US.S5.DOLLAR_BROAD_CHG3M", as_of)
+    pct = book.upto("US.S5.DOLLAR_BROAD_PCT", as_of)
+    label, sub = "insufficient", "insufficient"
+    if chg:
+        c = chg[-1][1]
+        label = "Strengthening" if c >= 1.5 else ("Weakening" if c <= -1.5 else "Steady")
+        inputs.append(_input("US.S5.DOLLAR_BROAD", chg, round(c, 2), {"chg3m_pct": round(c, 2)}, None))
+    else:
+        missing.append("US.S5.DOLLAR_BROAD")
+    if pct:
+        p = pct[-1][1]
+        sub = "High" if p >= 80 else ("Low" if p <= 20 else "Mid")
+        inputs.append(_input("US.S5.DOLLAR_BROAD", pct, round(p, 1), {"percentile": round(p, 1)}, None))
+    return {"label": label, "sublabel": sub, "inputs": inputs, "missing": missing,
+            "features": {}, "breadth": f"{len(inputs)} of 2 present", "veto": False}
+
+
+PAIRS = [("3m2s", "US.S6.UST_3M", "US.S6.UST_2Y"), ("3m5s", "US.S6.UST_3M", "US.S6.UST_5Y"),
+         ("3m10s", "US.S6.UST_3M", "US.S6.UST_10Y"), ("3m30s", "US.S6.UST_3M", "US.S6.UST_30Y"),
+         ("2s5s", "US.S6.UST_2Y", "US.S6.UST_5Y"), ("2s10s", "US.S6.UST_2Y", "US.S6.UST_10Y"),
+         ("2s30s", "US.S6.UST_2Y", "US.S6.UST_30Y"), ("5s10s", "US.S6.UST_5Y", "US.S6.UST_10Y"),
+         ("5s30s", "US.S6.UST_5Y", "US.S6.UST_30Y"), ("10s30s", "US.S6.UST_10Y", "US.S6.UST_30Y")]
+
+
+def curve_regimes(book: Book, as_of: str) -> list[dict]:
+    out = []
+    for name, s_id, l_id in PAIRS:
+        s = book.upto(s_id, as_of)
+        l = book.upto(l_id, as_of)
+        if len(s) < 64 or len(l) < 64:
+            out.append({"pair": name, "label": "insufficient", "spread_chg_bp": None})
+            continue
+        ds = (s[-1][1] - s[-64][1]) * 100.0
+        dl = (l[-1][1] - l[-64][1]) * 100.0
+        mean_chg = (ds + dl) / 2.0
+        spread_chg = dl - ds
+        direction = "bear" if mean_chg >= 10 else ("bull" if mean_chg <= -10 else "unchanged")
+        spread = "steepener" if spread_chg >= 10 else ("flattener" if spread_chg <= -10 else "flat")
+        if spread == "flat":
+            label = f"{name} little changed"
+        elif direction == "unchanged":
+            label = f"{name} {'steeper' if spread == 'steepener' else 'flatter'}, direction mixed"
+        else:
+            label = f"{name} {direction} {spread}"
+        out.append({"pair": name, "label": label, "direction": direction, "spread": spread,
+                    "spread_chg_bp": round(spread_chg, 1), "mean_leg_chg_bp": round(mean_chg, 1),
+                    "short": s_id.split(".")[-1].replace("UST_", "").lower(),
+                    "long": l_id.split(".")[-1].replace("UST_", "").lower()})
+    return out
+
+
+def t5_market(book: Book, as_of: str) -> dict:
+    inputs, missing, ctx = [], [], {}
+    y10 = book.upto("US.S6.UST_10Y", as_of)
+    label, driver = "insufficient", None
+    if len(y10) >= 64:
+        chg_bp = (y10[-1][1] - y10[-64][1]) * 100.0
+        label = "Rising" if chg_bp >= 15 else ("Falling" if chg_bp <= -15 else "Range-bound")
+        inputs.append(_input("US.S6.UST_10Y", y10, round(y10[-1][1], 3), {"chg63_bp": round(chg_bp, 1)}, None))
+        ctx["chg63_bp"] = round(chg_bp, 1)
+    else:
+        missing.append("US.S6.UST_10Y")
+    real = book.upto("US.S6.UST_10Y_REAL", as_of)
+    be = book.upto("US.S6.BREAKEVEN_10Y", as_of)
+    if len(real) >= 64 and len(be) >= 64 and label in ("Rising", "Falling"):
+        dr = (real[-1][1] - real[-64][1]) * 100.0
+        db = (be[-1][1] - be[-64][1]) * 100.0
+        driver = "real-led" if abs(dr) >= abs(db) else "breakeven-led"
+        ctx["real_chg63_bp"] = round(dr, 1)
+        ctx["breakeven_chg63_bp"] = round(db, 1)
+        inputs.append(_input("US.S6.UST_10Y_REAL", real, round(real[-1][1], 3), {"chg63_bp": round(dr, 1)}, None))
+        inputs.append(_input("US.S6.BREAKEVEN_10Y", be, round(be[-1][1], 3), {"chg63_bp": round(db, 1)}, None))
+    effr = book.upto("US.S4.EFFR", as_of)
+    y2 = book.upto("US.S6.UST_2Y", as_of)
+    if effr and y2:
+        ctx["priced_path_2y_minus_effr_bp"] = round((y2[-1][1] - effr[-1][1]) * 100.0, 1)
+    if effr and y10:
+        ctx["slope_10y_minus_effr_bp"] = round((y10[-1][1] - effr[-1][1]) * 100.0, 1)
+    if real:
+        window = [v for _, v in real[max(0, len(real) - 2521):-1]]
+        ctx["real_10y_percentile"] = round(pct_rank(window, real[-1][1]), 1)
+    tp = book.upto("US.S6.TERM_PREM_10Y", as_of)
+    if len(tp) >= 64:
+        ctx["term_premium_chg63_bp"] = round((tp[-1][1] - tp[-64][1]) * 100.0, 1)
+        inputs.append(_input("US.S6.TERM_PREM_10Y", tp, round(tp[-1][1], 3), {}, None))
+    else:
+        missing.append("US.S6.TERM_PREM_10Y")
+    regimes = curve_regimes(book, as_of)
+    ctx["curve_regimes"] = regimes
+    return {"label": label, "sublabel": driver, "inputs": inputs, "missing": missing,
+            "features": ctx, "breadth": f"{len(inputs)} of {len(inputs) + len(missing)} present", "veto": False}
+
+
+RULES = [
+    {"id": "US.T1.GROWTH_SLACK", "tile": "growth_slack", "title": "Growth and slack", "fn": t1_growth,
+     "inputs": ["US.S1.GDP_REAL", "US.S1.PAYROLLS", "US.S1.UNRATE", "US.S2.CLAIMS"],
+     "text": "Expanding when at least two of four gauges are strong (GDP 2q average at least 2.0 percent, payrolls 3-month average at least 100k, unemployment 3-month change at most 0.0 pp, claims 4-week average percentile at most 40). Contracting when at least two are weak (GDP below 1.0, payrolls below 50k, unemployment at least +0.3 pp, claims at least 80th) or when the Sahm rule is at least 0.50 pp. Otherwise Neutral."},
+    {"id": "US.T2.INFLATION", "tile": "inflation", "title": "Inflation", "fn": t2_inflation,
+     "inputs": ["US.S3.CPI_CORE", "US.S3.PCE_CORE", "US.S6.BREAKEVEN_10Y"],
+     "text": "Rising when at least two of three gauges are hot: core CPI or core PCE 3-month annualized at least 2.5 percent; 10y breakeven up at least 0.20 pp in 3 months or at the 80th percentile. Easing when at least two are cool: cores at or below 2.0 percent; breakeven at or below the 40th percentile. Otherwise Sticky."},
+    {"id": "US.T3.POLICY_LIQUIDITY", "tile": "policy_liquidity", "title": "Policy and liquidity", "fn": t3_policy,
+     "inputs": ["US.S4.EFFR", "US.S4.NET_LIQ"],
+     "text": "Policy: Tightening when EFFR 3-month change is at least +25 bp, Easing at most -25 bp, else On hold. Liquidity: Ample when the 13-week change in net liquidity is at the 60th percentile or above, Tight at the 30th or below, else Neutral."},
+    {"id": "US.T4.EXTERNAL", "tile": "external", "title": "External", "fn": t4_external,
+     "inputs": ["US.S5.DOLLAR_BROAD_CHG3M", "US.S5.DOLLAR_BROAD_PCT"],
+     "text": "Strengthening when the broad dollar is up at least 1.5 percent over 3 months, Weakening at most -1.5 percent, else Steady. Position: High at the 80th percentile or above, Low at the 20th or below, else Mid."},
+    {"id": "US.T5.MARKET_PRICING", "tile": "market_pricing", "title": "Market pricing", "fn": t5_market,
+     "inputs": ["US.S6.UST_10Y", "US.S6.UST_10Y_REAL", "US.S6.BREAKEVEN_10Y", "US.S6.TERM_PREM_10Y"],
+     "text": "Rising when the 10y nominal is up at least 15 bp over 63 trading days, Falling at most -15 bp, else Range-bound. Driver: real-led or breakeven-led by the larger absolute change. Curve panel labels all ten pairs on two axes with 10 bp cutoffs."},
+]
+
+
+def rule_hash(rule: dict) -> str:
+    return hashlib.sha256(canonical({"id": rule["id"], "version": RULE_VERSION, "text": rule["text"],
+                                     "inputs": rule["inputs"]}).encode("utf-8")).hexdigest()
+
+
+def month_ends(start: str, end: str) -> list[str]:
+    y, m = int(start[:4]), int(start[5:7])
+    ey, em = int(end[:4]), int(end[5:7])
+    out = []
+    while (y, m) <= (ey, em):
+        d = calendar.monthrange(y, m)[1]
+        out.append(f"{y}-{m:02d}-{d:02d}")
+        m += 1
+        if m == 13:
+            y, m = y + 1, 1
+    return out
+
+
+def evaluate(conn: sqlite3.Connection, history_start: str = "2022-01-01") -> list[dict]:
+    book = Book(conn)
+    latest = max((r[0] for rows in book.rows.values() for r in rows), default=None)
+    if not latest:
+        return []
+    as_ofs = month_ends(history_start, latest[:7] + "-01")
+    as_ofs = sorted(set(d for d in as_ofs if d <= latest) | {latest})
+    computed_at = utcnow()
+    records = []
+    for rule in RULES:
+        rh = rule_hash(rule)
+        prev = conn.execute(
+            "SELECT definition_sha256 FROM state_rule WHERE rule_id=? AND version=?",
+            (rule["id"], RULE_VERSION),
+        ).fetchone()
+        if prev and prev["definition_sha256"] != rh:
+            trial = conn.execute(
+                "SELECT 1 FROM rule_trial WHERE rule_id=? AND rule_version=? AND outcome <> 'planned'",
+                (rule["id"], RULE_VERSION),
+            ).fetchone()
+            if not trial:
+                raise RuntimeError(
+                    f"Rule {rule['id']} v{RULE_VERSION} changed without a new trial row. "
+                    "Bump the version and add a rule_trial row first (docs/12 section 9.3)."
+                )
+        conn.execute(
+            """INSERT OR REPLACE INTO state_rule (rule_id, version, definition_sha256, state_kind,
+                 inputs, formula, thresholds, window, label_map, effective_from, notes)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+            (rule["id"], RULE_VERSION, rh, "rule", json.dumps(rule["inputs"]), rule["text"],
+             "docs/12", "10y percentile window; 3m change; 63 trading days", "", "2026-12-23", ""),
+        )
+        for as_of in as_ofs:
+            res = rule["fn"](book, as_of)
+            if res["label"] == "insufficient":
+                continue
+            used = [book.latest_pub(i["series_id"], as_of) for i in res["inputs"]]
+            used = [p for p in used if p]
+            data_cutoff = max(used) if used else as_of
+            ev = {"features": res["features"], "sublabel": res["sublabel"], "inputs": res["inputs"],
+                  "breadth": res["breadth"], "missing": res["missing"], "veto": res["veto"]}
+            # ragged edge and staleness
+            ragged = []
+            for i in res["inputs"]:
+                sid = i["series_id"]
+                meta_freq = "D"
+                try:
+                    fr = conn.execute("SELECT freq FROM series WHERE series_id=?", (sid,)).fetchone()
+                    if fr and fr["freq"]:
+                        meta_freq = fr["freq"]
+                except Exception:
+                    pass
+                age = (date.fromisoformat(as_of) - date.fromisoformat(i["obs_date"])).days if i["obs_date"] else None
+                lag = LAGS.get(meta_freq, 30)
+                ragged.append({"series_id": sid, "last_obs_date": i["obs_date"], "age_days": age,
+                               "freq": meta_freq, "stale": bool(age is not None and age > 1.5 * lag)})
+            ev["ragged_edge"] = {"as_of": as_of, "data_cutoff": data_cutoff, "inputs": ragged,
+                                 "oldest_input_age_days": max((r["age_days"] or 0) for r in ragged) if ragged else None,
+                                 "stale_count": sum(1 for r in ragged if r["stale"])}
+            hard_stale = bool(ragged) and all(r["stale"] for r in ragged)
+            ev["stale"] = hard_stale
+            label = "stale" if hard_stale else res["label"]
+            sublabel = None if hard_stale else res["sublabel"]
+            rec = {"rule_id": rule["id"], "rule_version": RULE_VERSION, "entity": "US", "as_of": as_of,
+                   "data_cutoff": data_cutoff, "computed_at": computed_at, "record_kind": "rule",
+                   "label": label, "sublabel": sublabel,
+                   "inputs_hash": hashlib.sha256(canonical(ev["inputs"]).encode()).hexdigest()[:16],
+                   "evidence": ev, "rule_sha256": rh, "tile": rule["tile"], "title": rule["title"]}
+            records.append(rec)
+            conn.execute(
+                """INSERT OR REPLACE INTO state_record (rule_id, rule_version, entity, as_of, data_cutoff,
+                     computed_at, record_kind, label, inputs_hash, evidence, rule_sha256)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                (rec["rule_id"], rec["rule_version"], rec["entity"], rec["as_of"], rec["data_cutoff"],
+                 rec["computed_at"], rec["record_kind"], rec["label"], rec["inputs_hash"],
+                 json.dumps(ev, ensure_ascii=False), rec["rule_sha256"]),
+            )
+        conn.commit()
+    return records

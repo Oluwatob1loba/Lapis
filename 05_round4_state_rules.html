@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro Desk · Round 4 State Rules</title>
+<style>
+  :root{
+    --paper:#f5f2ea;
+    --card:#fffdf8;
+    --ink:#14181c;
+    --ink-2:#2b343c;
+    --muted:#5b6570;
+    --line:#d9d4c7;
+    --line-soft:#e8e3d7;
+    --teal:#0e625d;
+    --teal-soft:#dcecea;
+    --rust:#a94f1c;
+    --rust-soft:#f4e3d7;
+    --gold:#8a6a1f;
+    --gold-soft:#f1e9cf;
+    --slate:#3d4a57;
+    --slate-soft:#e4e8ec;
+    --mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(14,98,93,.07), transparent 34rem),
+      radial-gradient(circle at 88% 18%, rgba(169,79,28,.06), transparent 30rem),
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.62;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:44px 26px 80px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);margin:0 0 14px}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,6vw,66px);line-height:1.02;letter-spacing:-.02em;margin:0 0 16px}
+  h1 span{color:var(--teal)}
+  .lede{font-size:clamp(17px,2.1vw,21px);line-height:1.5;color:var(--ink-2);max-width:800px;margin:0 0 24px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+  .chip{font-family:var(--mono);font-size:11.5px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,253,248,.7);color:#36414b;white-space:nowrap}
+  .status{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;padding:16px 18px;margin:0 0 46px}
+  .status .dot{width:10px;height:10px;border-radius:50%;background:var(--teal);margin-top:7px;box-shadow:0 0 0 4px var(--teal-soft)}
+  .status strong{display:block;font-size:14px;letter-spacing:.01em;margin-bottom:2px}
+  .status p{margin:0;font-size:14px;color:var(--muted)}
+  section{margin:0 0 58px;scroll-margin-top:24px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 8px}
+  .sec-num{font-family:var(--mono);font-size:12px;color:var(--teal);letter-spacing:.08em;padding-top:4px}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(26px,3.4vw,36px);line-height:1.12;letter-spacing:-.01em;margin:0}
+  .sec-sub{color:var(--muted);font-size:15px;max-width:840px;margin:6px 0 22px}
+  h3{font-size:15px;letter-spacing:.01em;margin:0 0 8px}
+  p{margin:0 0 12px}
+  code{font-family:var(--mono);font-size:.86em;background:#ece8dc;padding:1px 5px;border-radius:4px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .card h4{margin:0 0 6px;font-size:15px;font-weight:700;letter-spacing:-.005em}
+  .card p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-2)}
+  .card .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;display:block;margin-bottom:8px}
+  .card.teal{border-top:3px solid var(--teal)}
+  .card.rust{border-top:3px solid var(--rust)}
+  .card.gold{border-top:3px solid var(--gold)}
+  .card.slate{border-top:3px solid var(--slate)}
+  .card.wide{grid-column:1 / -1; display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:start}
+  .card.wide .num{margin:0;font-size:34px}
+  .card.wide .body{display:flex;flex-direction:column;gap:4px}
+  .num{font-family:var(--serif);font-size:26px;line-height:1;color:var(--teal);display:block;margin-bottom:10px}
+  .src{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line-soft);padding-top:8px;width:100%}
+  .ladder{display:grid;gap:10px}
+  .rung{display:grid;grid-template-columns:200px 1fr 190px;gap:16px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .rung .name{font-weight:700;font-size:14px;display:flex;align-items:center;gap:10px}
+  .rung .need{font-size:13.5px;color:var(--ink-2);line-height:1.5}
+  .rung .draw{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right}
+  .line{display:inline-block;width:54px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:6px}
+  .line.solid-heavy{border-top:5px solid var(--teal)}
+  .line.solid{border-top:4px solid var(--teal)}
+  .line.dotted{border-top:3px dotted var(--slate)}
+  .line.dashed{border-top:3px dashed var(--rust)}
+  .tests{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+  .test{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--ink-2);line-height:1.45}
+  .test b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);margin-bottom:3px}
+  .band{border-left:4px solid var(--teal);background:var(--teal-soft);border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--ink-2);margin-top:14px}
+  .band.rust{border-left-color:var(--rust);background:var(--rust-soft)}
+  .band.gold{border-left-color:var(--gold);background:var(--gold-soft)}
+  .split{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+  .split.even{grid-template-columns:1fr 1fr}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .panel h4{margin:0 0 4px;font-size:15px}
+  .panel .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .panel ul{margin:8px 0 0 18px;padding:0;font-size:13.5px;color:var(--ink-2)}
+  .panel li{margin:0 0 5px}
+  .panel p{font-size:13.5px;color:var(--ink-2)}
+  .chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 10px;margin:0 0 14px}
+  .chart svg{width:100%;height:auto;display:block}
+  .chart .cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:#faf7ef}
+  tr:last-child td{border-bottom:0}
+  td code{white-space:nowrap}
+  .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .stage .s-num{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+  .stage h4{margin:0 0 8px;font-size:14px}
+  .stage ul{margin:0 0 0 16px;padding:0;font-size:13px;color:var(--ink-2)}
+  .stage li{margin:0 0 5px}
+  .stage.later{opacity:.82}
+  .checklist{counter-reset:c;list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .checklist li{counter-increment:c;display:grid;grid-template-columns:34px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink-2)}
+  .checklist li::before{content:counter(c,decimal-leading-zero);font-family:var(--serif);font-size:18px;color:var(--teal);line-height:1.2}
+  .checklist strong{color:var(--ink)}
+  .callout{background:var(--teal-soft);border:1px solid rgba(15,76,92,.2);border-radius:14px;padding:18px 20px;margin:16px 0}
+  .callout.rust{background:var(--rust-soft);border-color:rgba(169,74,43,.22)}
+  .callout h4{margin:0 0 6px;font-size:14px}
+  .callout p{margin:0;font-size:13.5px;color:var(--ink-2)}
+  .foot{display:flex;justify-content:space-between;gap:24px;border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:12.5px;color:var(--muted)}
+  .foot .mark{font-family:var(--serif);font-size:15px;color:var(--ink);margin-bottom:4px}
+  .pill{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:1px solid var(--line);margin-left:6px;white-space:nowrap}
+  .pill.teal{background:var(--teal-soft);border-color:rgba(14,98,93,.25);color:var(--teal)}
+  .pill.rust{background:var(--rust-soft);border-color:rgba(169,74,43,.25);color:var(--rust)}
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--ink-2)}
+  .step b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .risk{display:flex;align-items:center;gap:6px;margin-top:10px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .dots{display:inline-flex;gap:4px}
+  .dots i{width:9px;height:9px;border-radius:50%;display:inline-block;background:#e4dfd2}
+  .dots i.on{background:var(--rust)}
+  .dots i.on.mid{background:var(--gold)}
+  .dots i.on.low{background:var(--teal)}
+  @media (max-width:860px){
+    .g3,.g4,.stages{grid-template-columns:1fr 1fr}
+    .rung{grid-template-columns:1fr;gap:6px}
+    .rung .draw{text-align:left}
+    .split,.split.even{grid-template-columns:1fr}
+    .flow{grid-template-columns:1fr}
+  }
+  @media (max-width:760px){
+    .chart{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .chart svg{min-width:720px}
+    .chart .cap{position:sticky;left:0}
+    .chart .cap::after{content:" · Scroll sideways for the full diagram."}
+  }
+  @media (max-width:560px){
+    .g2,.g3,.g4,.stages{grid-template-columns:1fr}
+    .foot{flex-direction:column}
+    .card.wide{grid-template-columns:1fr;gap:8px}
+    .tests{grid-template-columns:1fr}
+    table{font-size:12.5px;table-layout:fixed}
+    th,td{padding:8px 9px}
+    td code{white-space:normal;word-break:break-word}
+    .rung .draw{font-size:10px}
+  }
+  @media print{
+    body{background:#fff}
+    .wrap{padding:0}
+    section{break-inside:avoid}
+  }
+
+  .quad{display:grid;grid-template-columns:150px 1fr 1fr;gap:8px;align-items:stretch}
+  .quad .h{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;justify-content:center;text-align:center;padding:4px}
+  .quad .reg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .quad .reg h4{margin:0 0 4px;font-size:14px}
+  .quad .reg p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.45}
+  .quad .reg .axes{font-family:var(--mono);font-size:10px;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+  @media (max-width:760px){
+    .quad{grid-template-columns:1fr}
+    .quad .h{justify-content:flex-start;text-align:left}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Macro Desk · Round 4 · 23 December 2026</p>
+  <h1>Five tiles. <span>Five rules.</span> Nineteen series.</h1>
+  <p class="lede">Round 4 locks the US state rules: the inputs, the features, the thresholds, the label maps, and the plain-English rule text for each of the five board tiles. Every rule is a small scorecard with published thresholds. No rule is a forecast. Every label opens its inputs and its rule version.</p>
+  <div class="chips">
+    <span class="chip">5 rules, v1.0</span>
+    <span class="chip">19 series</span>
+    <span class="chip">12 edges</span>
+    <span class="chip">6 scenarios</span>
+    <span class="chip">39 glossary terms</span>
+    <span class="chip">D39, D40, D41 confirmed</span>
+  </div>
+
+  <div class="status">
+    <div class="dot"></div>
+    <div>
+      <strong>ROUND 4 SIGNED OFF · READY TO BUILD STAGE 1 (US SKELETON)</strong>
+      <p>The owner's proceed confirmed D39, D40, and D41 and opened Round 4. This page summarises docs/12: five US tile rules, the curve classifier, the five method items, the three domain items, and the rates items. Signed off by the owner on 23 December 2026. Stage 1 builds the US skeleton with these rule versions. China and Nigeria stay NOT READY.</p>
+    </div>
+  </div>
+
+  <section id="rules">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The five rules at a glance</h2></div>
+    <p class="sec-sub">Each tile: a scorecard over its inputs, a sum, a label map. Neutral labels only. No buy or sell words.</p>
+    <div class="grid g3">
+      <div class="card teal"><span class="tag">Tile 1 · US.T1.GROWTH_SLACK v1.0</span><h4>Growth and slack</h4><p>Four gauges: GDP 2-quarter average, payrolls 3-month average, U3 3-month change, claims percentile. Each scores +1, 0, or -1. Sum at least +2 is Expanding, at most -2 is Contracting, else Neutral. Sahm rule at 0.50 pp is a veto for Contracting.</p></div>
+      <div class="card teal"><span class="tag">Tile 2 · US.T2.INFLATION v1.0</span><h4>Inflation</h4><p>Three gauges: core CPI 3-month annualized, core PCE 3-month annualized, 10y breakeven change and percentile. At least two hot gives Rising; at least two cool gives Easing; otherwise Sticky.</p></div>
+      <div class="card gold"><span class="tag">Tile 3 · US.T3.POLICY_LIQUIDITY v1.0</span><h4>Policy and liquidity</h4><p>Policy label from the EFFR 3-month change: +25 bp Tightening, -25 bp Easing, else On hold. Liquidity sub-label from the net liquidity 13-week change percentile: 60 Ample, 30 Tight, else Neutral. Real policy gap and priced path as context.</p></div>
+      <div class="card gold"><span class="tag">Tile 4 · US.T4.EXTERNAL v1.0</span><h4>External</h4><p>Broad dollar 3-month change: +1.5 percent Strengthening, -1.5 percent Weakening, else Steady. Position sub-label from the 10-year percentile. One series in v0, and the record says so.</p></div>
+      <div class="card rust"><span class="tag">Tile 5 · US.T5.MARKET_PRICING v1.0</span><h4>Market pricing</h4><p>10y nominal 3-month change: +15 bp Rising, -15 bp Falling, else Range-bound. Driver tag: real-led or breakeven-led by the larger absolute change. Curve panel labels all ten pairs on two axes.</p></div>
+      <div class="card slate"><span class="tag">Derived · US.D1.CURVE_REGIME v1.0</span><h4>Curve regime classifier</h4><p>63 trading days. Direction cutoff +10 and -10 bp on the mean leg change. Spread cutoff +10 and -10 bp. Labels always name the pair, the two axes, and the spread change in bp.</p></div>
+    </div>
+    <div class="band"><strong>Every record stores:</strong> the label, rule id and version, rule hash, as_of, data_cutoff, the inputs hash, the evidence (value, feature, score per input), and the ragged edge. Missing inputs are shown; fewer than half present is labelled insufficient. A revision that changes the label marks the record revision_sensitive and shows both.</div>
+  </section>
+
+  <section id="thresholds">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Thresholds</h2></div>
+    <p class="sec-sub">Thresholds are design choices written into the rule version before the first run. A change makes a new version and a new trial row.</p>
+    <div class="split even">
+      <div class="panel">
+        <div class="kicker">Tile 1 · Growth and slack scorecard</div>
+        <table>
+          <thead><tr><th>Input</th><th>+1</th><th>-1</th></tr></thead>
+          <tbody>
+            <tr><td>Real GDP, 2q avg SAAR</td><td>at least 2.0%</td><td>below 1.0%</td></tr>
+            <tr><td>Payrolls, 3m avg</td><td>at least 100k</td><td>below 50k</td></tr>
+            <tr><td>U3, 3m change</td><td>at most 0.0 pp</td><td>at least +0.3 pp</td></tr>
+            <tr><td>Claims, 4wk avg percentile</td><td>at most 40th</td><td>at least 80th</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:8px;font-size:12.5px;color:var(--muted)">Sum at least +2: Expanding. Sum at most -2: Contracting. Sahm rule at least 0.50 pp: Contracting (veto).</p>
+      </div>
+      <div class="panel">
+        <div class="kicker">Tile 2 · Inflation scorecard</div>
+        <table>
+          <thead><tr><th>Gauge</th><th>Hot</th><th>Cool</th></tr></thead>
+          <tbody>
+            <tr><td>Core CPI, 3m annualized</td><td>at least 2.5%</td><td>at most 2.0%</td></tr>
+            <tr><td>Core PCE, 3m annualized</td><td>at least 2.5%</td><td>at most 2.0%</td></tr>
+            <tr><td>10y breakeven</td><td>+0.20 pp in 3m, or 80th pct</td><td>at most 40th pct</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:8px;font-size:12.5px;color:var(--muted)">At least two hot: Rising. At least two cool: Easing. Otherwise, including a 1 to 1 split: Sticky.</p>
+      </div>
+    </div>
+    <div class="split even" style="margin-top:14px">
+      <div class="panel">
+        <div class="kicker">Tile 3 · Policy and liquidity</div>
+        <ul>
+          <li><strong>Policy:</strong> EFFR 3m change at least +25 bp: Tightening. At most -25 bp: Easing. Else On hold.</li>
+          <li><strong>Liquidity:</strong> net liquidity 13-week change percentile at least 60: Ample. At most 30: Tight. Else Neutral.</li>
+          <li><strong>Context:</strong> real policy gap (EFFR minus core PCE y/y), tight at +1.0 pp, loose at 0.0. Priced path: 2y minus EFFR.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="kicker">Tile 4 · External and Tile 5 · Market pricing</div>
+        <ul>
+          <li><strong>External:</strong> dollar 3m change at least +1.5% Strengthening, at most -1.5% Weakening. Position: 80th and 20th percentile.</li>
+          <li><strong>Market pricing:</strong> 10y nominal 63-day change at least +15 bp Rising, at most -15 bp Falling. Driver: larger absolute change of real or breakeven.</li>
+          <li><strong>Context:</strong> term premium change with model and vintage named; real 10y percentile; 10y minus EFFR slope.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="classifier">
+    <div class="sec-head"><span class="sec-num">03</span><h2>The curve classifier, on two axes</h2></div>
+    <p class="sec-sub">Window: 63 trading days. Direction axis: mean change of the two legs, cutoffs +10 and -10 bp. Spread axis: change in long minus short, cutoffs +10 and -10 bp. Ten pairs, 3m2s to 10s30s.</p>
+    <div class="quad">
+      <div class="h"></div>
+      <div class="h">Spread at least +10 bp</div>
+      <div class="h">Spread at most -10 bp</div>
+      <div class="h">Mean leg at least +10 bp</div>
+      <div class="reg"><div class="axes">Bear</div><h4>Bear steepener</h4><p>Yields up, long end up more. Label: pair plus regime plus spread change in bp.</p></div>
+      <div class="reg"><div class="axes">Bear</div><h4>Bear flattener</h4><p>Yields up, short end up more.</p></div>
+      <div class="h">Mean leg at most -10 bp</div>
+      <div class="reg"><div class="axes">Bull</div><h4>Bull steepener</h4><p>Yields down, short end down more.</p></div>
+      <div class="reg"><div class="axes">Bull</div><h4>Bull flattener</h4><p>Yields down, long end down more.</p></div>
+    </div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card teal"><span class="tag">Fallback 1</span><h4>Direction mixed</h4><p>Spread clears its cutoff but the mean leg change is inside plus or minus 10 bp: "2s10s steeper, direction mixed".</p></div>
+      <div class="card gold"><span class="tag">Fallback 2</span><h4>Little changed</h4><p>Spread change inside plus or minus 10 bp: "2s10s little changed", whatever the direction axis says.</p></div>
+      <div class="card rust"><span class="tag">Rates rule 1 and 4</span><h4>Pair, both axes, descriptive</h4><p>The label names the pair and both directions. Different pairs can carry different labels on the same date. Regime labels describe what happened.</p></div>
+    </div>
+  </section>
+
+  <section id="edges">
+    <div class="sec-head"><span class="sec-num">04</span><h2>First twelve edges and their rungs</h2></div>
+    <p class="sec-sub">No trial has run yet. Identity edges need neither trial nor claim card. Hypothesis edges have a planned trial row. No edge has a claim card in v0: causal needs a design.</p>
+    <table>
+      <thead><tr><th>Edge</th><th>From to</th><th>Type now</th><th>Target after trial</th><th>Trial row</th></tr></thead>
+      <tbody>
+        <tr><td>E01</td><td>EFFR and core PCE y/y to real policy gap</td><td>identity</td><td>identity</td><td>none</td></tr>
+        <tr><td>E02</td><td>Fed assets, ON RRP, TGA to net liquidity</td><td>identity</td><td>identity</td><td>none</td></tr>
+        <tr><td>E03</td><td>10y real and 10y breakeven to 10y nominal</td><td>identity</td><td>identity</td><td>none</td></tr>
+        <tr><td>E04</td><td>2y and 10y to 2s10s spread</td><td>identity</td><td>identity</td><td>none</td></tr>
+        <tr><td>E05</td><td>3m and 2y to 3m2s spread</td><td>identity</td><td>identity</td><td>none</td></tr>
+        <tr><td>E06</td><td>10y and EFFR to slope vs policy</td><td>identity</td><td>identity</td><td>none</td></tr>
+        <tr><td>E07</td><td>EFFR to 2y</td><td>hypothesis</td><td>association</td><td>RT-E01</td></tr>
+        <tr><td>E08</td><td>2y to 10y</td><td>hypothesis</td><td>association</td><td>RT-E02</td></tr>
+        <tr><td>E09</td><td>Payrolls and real GDP to core PCE</td><td>hypothesis</td><td>association</td><td>RT-E03</td></tr>
+        <tr><td>E10</td><td>Net liquidity to 10y real yield</td><td>hypothesis</td><td>association</td><td>RT-E04</td></tr>
+        <tr><td>E11</td><td>Core PCE to 10y breakeven</td><td>hypothesis</td><td>association</td><td>RT-E05</td></tr>
+        <tr><td>E12</td><td>2s10s slope to recession</td><td>hypothesis</td><td>hypothesis only</td><td>RT-E06</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="checklist">
+    <div class="sec-head"><span class="sec-num">05</span><h2>The checklist: method, domain, rates</h2></div>
+    <p class="sec-sub">Five method items from docs/09 section 8, three domain items from docs/10 section 10, two rates items from docs/11.</p>
+    <div class="grid g2">
+      <div class="card teal"><span class="tag">Method 1</span><h4>State kind per tile</h4><p>All five tiles are rule-based. No latent regime feeds a board tile. The growth regime pilot is a research view only, Stage 2 at the earliest.</p></div>
+      <div class="card teal"><span class="tag">Method 2</span><h4>Revision class and vintage source</h4><p>All 19 series classified: never, routine, or benchmark; archive (RTDSM for about five) or snapshot_only; published_at from the agency release date.</p></div>
+      <div class="card gold"><span class="tag">Method 3</span><h4>Freeze list</h4><p>Five rules plus the curve classifier, version 1.0, with thresholds, evaluation window, and trial ids RT-US-001 to 006. Any change is a new version and a new trial row.</p></div>
+      <div class="card gold"><span class="tag">Method 4</span><h4>First claim cards and rungs</h4><p>12 edges: 6 identity, 6 hypothesis. No claim card in v0. Each hypothesis edge has a planned trial row. Demotion is recorded and never deletes an edge.</p></div>
+      <div class="card rust"><span class="tag">Method 5</span><h4>Benchmarks and evaluation</h4><p>Four forecast benchmarks; state-rule benchmarks are persistence and always-Neutral. Window 2010-01 to 2026-11, extended to 1995-01 where RTDSM covers. Embargo 12, 6, or 3 months. Vintage-first replay.</p></div>
+      <div class="card slate"><span class="tag">Domain 1 and 2</span><h4>Promotion test and release ledger</h4><p>Six-test promotion test frozen as written. Release ledger row: first value, prior expectation from the benchmark, surprise, state dimensions, revision link. Ragged edge: last observed period per input, age, stale flag.</p></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="kicker">Domain 3 · Scenario register (US module, six named scenarios)</div>
+      <table>
+        <thead><tr><th>Scenario</th><th>Trigger</th></tr></thead>
+        <tbody>
+          <tr><td><strong>S1 Inflation re-acceleration</strong></td><td>Core PCE 3m annualized at least 2.5% for two prints, and 10y breakeven up at least 0.30 pp in 3m.</td></tr>
+          <tr><td><strong>S2 Hard landing</strong></td><td>Sahm rule at least 0.50 pp, and payrolls 3m average below 50k.</td></tr>
+          <tr><td><strong>S3 Soft landing</strong></td><td>Core PCE 3m annualized at most 2.0%, and payrolls 3m average at least 100k for three months.</td></tr>
+          <tr><td><strong>S4 Term premium shock</strong></td><td>10y term premium up at least 0.50 pp in 3m, and 30y yield up at least 50 bp in 3m.</td></tr>
+          <tr><td><strong>S5 Dollar shock (two tails)</strong></td><td>Squeeze: dollar +5% in 3m and 10y real +0.40 pp. Crash: dollar -5% in 3m and 10y breakeven +0.50 pp.</td></tr>
+          <tr><td><strong>S6 Oil supply shock</strong></td><td>Brent +30% in 3m with a Kilian supply-shock reading. Trigger deferred to Stage 4; named now, not armed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="next">
+    <div class="sec-head"><span class="sec-num">06</span><h2>What happens after sign-off</h2></div>
+    <div class="split even">
+      <div class="panel">
+        <div class="kicker">Stage 1 builds</div>
+        <ul>
+          <li>The 19 series, bitemporal store, raw snapshots.</li>
+          <li>The five rule versions plus the curve classifier in state_rule.</li>
+          <li>Daily and monthly pipeline, release ledger, ragged edge.</li>
+          <li>M0 board with five tiles, Inflation cockpit, top-five block.</li>
+          <li>Glossary components and provenance footer on every chart.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="kicker">The usable gate</div>
+        <ul>
+          <li>Every tile renders from real data with provenance.</li>
+          <li>Every label opens its rule and inputs.</li>
+          <li>Missing and stale states are shown, not hidden.</li>
+          <li>No rule version changes without a new trial row.</li>
+          <li>China and Nigeria stay closed until this gate passes.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px">
+      <h4>ROUND 4 SIGNED OFF · STAGE 1 NEXT</h4>
+      <p>The five tile rules, the curve classifier, the five method items, the three domain items, and the rates items in docs/12 are signed off. Stage 1 starts. China and Nigeria are NOT READY.</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div>
+      <div class="mark">Macro Desk · Round 4</div>
+      <p>Round 4 of Stage 0, signed off 23 December 2026. Stage 1 next. Full rules and thresholds in <code>docs/12_round4_us_state_rules.md</code>. Decisions in <code>docs/01_scope_and_decisions.md</code>; series table in <code>docs/08_stack_and_build_plan.md</code> section 7.2; glossary in <code>config/glossary.yaml</code> (39 terms). Sources: BEA, BLS, DOL, Federal Reserve, NY Fed, US Treasury, Philadelphia Fed RTDSM; method sources in docs/09; domain sources in docs/10; rates layer in docs/11.</p>
+    </div>
+    <div>
+      <span class="pill teal">ROUND 4 SIGNED OFF</span>
+      <span class="pill rust">STAGE 1 NEXT</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

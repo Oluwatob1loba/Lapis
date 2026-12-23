@@ -1,0 +1,168 @@
+# R&D Backlog and Open Questions
+
+Status: living document. Stage 0 is closed for the US module. Build starts after owner sign-off and Round 4 state rules.
+
+---
+
+## Completed
+
+### Round 1 (22 December 2026, morning)
+
+- Stage 0 brief v0.1: scope, causal stack, gaps, dashboard concept, decisions D1 to D9.
+
+### Round 2 (22 December 2026, later)
+
+- Owner corrections recorded: statistical visualization, crypto fundamental layer, Nigeria oil correction, cocoa required, country-separated macro sequence, graph engineering undercurrent, documentation, neutral labels.
+- State Variable Framework v1: docs/02.
+- Visualization and provenance spec: docs/03.
+- Graph engineering notes: docs/04.
+- Book foundations: docs/05.
+- Adversarial review: docs/06.
+- Decisions log D1 to D13: docs/01.
+
+### Round 3 (22 December 2026, evening)
+
+- Owner directives: build from scratch; publish online; no literal review label; US -> China -> Nigeria; stop rule deferred; state awareness, not asset lock-in.
+- Adversarial review resolved (12 findings): docs/06. Stop rule deferred. Primary question fixed: what state is the environment in, and what would change it?
+- Stack decided: Python 3.14 + uv; SQLite system of record; raw gzip snapshots; own `desk` CLI; Vite + Svelte 5 + Observable Plot; pytest + Playwright; GitHub Pages. Docs/08.
+- Data model: 12 tables, 3 views; bitemporal observations; frozen state evidence; typed causal edges; deterministic JSON export.
+- Licensing: primary agencies as system of record; FRED and ALFRED ephemeral only; DBnomics per-provider licence gate; zero FRED levels in public repo; NOTICE.md.
+- Verified source access for US, China, Nigeria, cocoa, oil, crypto: research/source_access_verified.md.
+- First US slice: 15 series, 5 board tiles, 2 derived measures (net liquidity, real policy gap); the 10y breakeven is series 14. Claims uses FRED ICSA as `convenience_readonly` (ephemeral, derived state only); a DOL PDF parser is optional later.
+- Decisions D14 to D22 recorded in docs/01.
+
+### Round 3.5: Method layer (22 December 2026, night)
+
+- Owner supplied six method sources on Claude's recommendation: Hernan and Robins (What If); Hamilton; Kim and Nelson; Hyndman and Athanasopoulos; Lopez de Prado (ch 7, 11, 12); Croushore and Stark (four real-time data papers). Instruction: do these first, they change how you build.
+- Method foundations written: docs/09. Seven changes: earned causal edges, acyclic time-unrolled graph, rule versus latent state, benchmark and interval discipline, trial log and purge/embargo, US vintage backfill via RTDSM, no Stage 1 scope growth.
+- Schema amended: 13th table `rule_trial`; four edge types; state kind and record kind; data cutoff; revision class; vintage source. Docs 01, 02, 04, 05, 08 updated.
+- Decisions D23 to D28 recorded in docs/01.
+- Visual summary: 02_method_layer.html.
+
+### Round 3.6: Domain sources (22 December 2026, night)
+
+- Owner supplied the rest of Claude's reading list: 19 PDFs and 3 official URLs covering China, the US and the dollar, Nigeria and emerging-market external constraints, commodities, equities, and crypto. Files: Naughton 2007 and 2018; Pettis; Ilmanen; Biggs, Mayer and Pick; Reinhart and Rogoff; Obstfeld and Rogoff; Eichengreen; Pozsar Global Money Notes; Geman; three Kilian papers; Damodaran; Burniske and Tatar; Narayanan et al.; BIS Annual Economic Report 2026; BIS WP 1363; BIS Papers 170; World Bank NDU; CBN MPC; ICCO Quarterly Bulletin.
+- Domain foundations written: docs/10. Nine changes: evidence ladder with promotion and demotion tests; China credit as a flow plus saving-investment identity; Nigeria structural break register; release ledger and ragged edge; break-even is not a forecast; oil is three shocks; currency-consistent valuation; stablecoins as a Nigeria FX channel; Stage 1 does not grow.
+- The three gaps Claude named are answered in docs/10 section 8: nowcasting (Giannone, Reichlin and Small), Nigeria structural breaks (Hamilton ch 22 and ch 13.7-13.8), and the upgrade test from hypothesis to association to causal (Hernan and Robins).
+- Schema amended: edge promotion columns; series break ids; trial break policy; provisional flag in state evidence; break and scenario config. Still 13 tables, 3 views.
+- Decisions D29 to D37 recorded in docs/01.
+- Verified live: World Bank NDU (biannual, latest 8 October 2026), CBN MPC (304th to 308th meeting in 2026), ICCO Quarterly Bulletin (February, May, August, November; data from 1960), NBS home page (GDP and CPI rebasing completed 2025; CPI base 2024 = 100).
+- Visual summary: 03_domain_sources.html.
+
+### Round 3.7: Corpus index and open items (23 December 2026)
+
+- Corpus index created: research/corpus_index.md lists every shared source with status and destination.
+- Global Flows link list parsed from the docx: 474 entries, 394 unique links, 19 sections. Map in research/globalflows_links.md and .csv.
+- Evidence ladder clarified: causal enters at rung 0 as hypothesis; the ladder ranks what a claim can support, not the order of discovery.
+- Kilian and Hamilton joint paper: list error, not a gap. Image-only sources deferred until OCR.
+- D38 (no carry read on the US Market pricing tile), D39 (tooltip stack, no three.js in v0), D40 (Nigeria and licence defaults) recorded.
+- Tooltip stack table added: docs/03 section 4.1.
+
+### Round 3.8: Global Flows read and rates layer (23 December 2026)
+
+- Both PDFs read in full: NBS GDP rebasing (figures verified, docs/10 section 4) and Giannone, Reichlin and Small, JME 55 (2008) (notes in docs/10 section 8.1).
+- Every Global Flows link attempted: 127 HTML and 21 PDF captured; 233 blocked; 191 resolved through OpenAlex; 339 of 394 identified. Per-link outcome in research/globalflows_resolved.csv.
+- Rates layer adopted in docs/11: four blocks, ten curve pairs, four curve regimes, risk curve map, cross-currency basis. Six rates rules added.
+- Tooltip explanations added: docs/03 section 4.2 and config/glossary.yaml (27 seed terms, three lines each).
+- D41 proposed: full curve set on the US Market pricing tile (3m, 2y, 5y, 30y; 15 to 19 series).
+
+---
+
+## Round 4: US state rules (signed off 23 December 2026)
+
+Drafted in docs/12 (visual summary 05_round4_state_rules.html): five tile rules with thresholds and label maps, the curve classifier, the five method items, the three domain items, and the rates items. The items below are the scope it answers.
+
+1. Five board tile definitions: Growth and slack, Inflation, Policy and liquidity, External, Market pricing.
+2. For each tile: inputs, features (level, 1m and 3m change, 3m annualized momentum, percentile, z-score, breadth), window, thresholds, label mapping, plain-English rule text, and state kind (rule or latent; proposal: all rules in Stage 1).
+3. Top-five "what matters now" format: fields, who writes it, expiry, refresh cadence.
+4. First cockpit choice (proposed: Inflation) and its chart set.
+5. Confirm the claims adapter: FRED ICSA as `convenience_readonly` (derived state only). The DOL PDF parser stays an optional later replacement.
+6. Method items from docs/09 section 8: revision class and vintage source per US series; freeze list (rule version, thresholds, evaluation window, trial rows); first claim cards for the US graph (12 edges or fewer); benchmark set and evaluation window.
+7. Domain items from docs/10 section 10: freeze the edge promotion test and assign a rung to the first twelve US edges; define the release ledger fields and ragged-edge display; confirm the scenario register for the US module.
+8. Owner sign-off on the rules, the method layer, the domain layer, and the stack.
+9. Rates layer (docs/11): if D41 is accepted, add the four curve series and lock the regime classifier thresholds (window, basis-point cutoff per pair); confirm the first glossary terms and the glossary page grouping; check that every technical term in the five tile rules has a glossary entry.
+
+## Stage 1: US skeleton build
+
+**Built and running locally on 23 December 2026. Usable gate met locally. Still open: claim cards, RTDSM backfill, revision-sensitivity comparison, naive benchmark bands, formal Playwright suite, GitHub Pages deploy.**
+
+Built on 23 December 2026:
+- Python package `desk`: `schema.sql` (13 tables, 3 views), `config.py`, `store.py` (gzip snapshots by sha256, bitemporal observation PK), `adapters.py` (Treasury CSV nominal and real, NY Fed EFFR and ON RRP, Treasury DTS TGA, BLS v2 in 10-year windows, BEA optional, FRED convenience read as ephemeral), `derive.py` (breakeven, net liquidity, claims percentile, dollar 3-month change and percentile), `rules.py` (five tile rules plus the curve classifier, version 1.0, freeze check), `ledger.py` (release ledger with best-of-four benchmark), `export.py`, `pipeline.py`, `cli.py` (`desk init|fetch|derive|rules|export|build`).
+- 22 series registered (19 core plus 3 derived features). 17 of 19 core series present. Missing: real GDP and core PCE (need `BEA_API_KEY`, read from a local `.env`). The 10y ACM term premium is live (NY Fed xls, sheet ACM Daily, column ACMTP10, 16,344 daily rows, latest 21 December 2026 at 0.653 percent). The raw level of the ephemeral FRED convenience series (claims, Fed assets, broad dollar) is never stored; only derived state is stored.
+- 300 state records at rule version 1.0 (60 monthly dates from 2022 to the latest, five rules). Six planned trial rows RT-US-001 to RT-US-006 written before the first evaluation.
+- Release ledger: 4,387 rows in `data/release_ledger.jsonl`, latest 400 exported to the site.
+- Site: Vite + Svelte 5 + Observable Plot. Views: Board (top five, five tiles with label history dot strip, inputs table, provenance, rule panel), Inflation cockpit, Rates and curve, Releases, Glossary. Tooltip layer reads `config/glossary.yaml`.
+- Tests: 15 pytest tests pass (rules, curve classifier, store round trip, freeze check, stale state, glossary, registry, ephemeral writes nothing, snapshot redacts query and key, export contract, no state record with data_cutoff after as_of).
+- Usable gate check: every tile renders from real data with provenance (yes); every label opens its rule and inputs (yes, rule panel); missing inputs show on the tile and in the rule panel (yes); stale state implemented in the pipeline and shown on the tile, unit-tested (yes); a rule change without a trial row raises an error (yes, tested).
+
+Original Stage 1 checklist, with status:
+- Repo scaffold, `desk doctor`, fetch adapters, store with policy enforcement, redaction, fetch budget, unit checks. Partial: adapters, store policy, redaction (URLs stored without query) done; `desk doctor`, fetch budget table seeding, unit checks pending.
+- 19 series, bitemporal store, provenance footer, five tiles with rules, top-five layer, M0 board, one cockpit, missing and stale states. Done.
+- `rule_trial` log active before the first rule test; claim cards for US graph edges; RTDSM backfill where terms and coverage are verified; naive benchmark bands on tile key series; revision-sensitivity comparison for state labels. Partial: trial rows done; claim cards, RTDSM backfill, benchmark bands on tiles, revision-sensitivity comparison pending.
+- Release ledger fields and ragged-edge display; edge promotion columns; break register schema. Partial: release ledger and ragged edge done; edge rows and break register pending.
+- Tests: invariants, as-of query, golden values, export contract, guard tests (ephemeral writes nothing, no `api_key=` leaks, no causal edge without a claim card, no state record with `data_cutoff > as_of`, no smoothed state record, no forecast without intervals), three Playwright smoke tests. Partial: 15 pytest tests including the ephemeral-writes-nothing guard, the snapshot redaction guard, the export contract and the future-cutoff guard; golden values file and Playwright suite pending.
+- Local serve and GitHub Pages deploy. Partial: local serve works (`npm run preview`); Pages deploy pending.
+- Pass the usable gate before Stage 2. Gate met locally; Stage 2 waits for owner go.
+
+Notes from 23 December 2026 afternoon (owner sources and questions):
+- ICCO order form and Terms and Conditions read in full: subscription prices and licence recorded in research/source_access_verified.md and docs/10 section 11. Default stays citation-only until the owner decides on a subscription.
+- Nairarates.ng checked live: WordPress aggregator, no terms, no methodology, no API, stale to 12 July 2026, black market page 404. Not adopted; recorded in docs/10.
+- ACM adapter built and run; term premium now feeds the market pricing tile (change +2.0 bp over 63 days at the latest state date).
+- BEA key: the pipeline reads `BEA_API_KEY` from `Macro_Desk/.env` (gitignored). Real GDP and core PCE load once the key is placed there.
+- DOL weekly claims file (ar539.csv) verified reachable: state-level, not seasonally adjusted, c3 sums to 206,391 initial claims for the week ending 5 December 2026. Primary adapter for the claims level is feasible; the seasonally adjusted national headline is the open piece.
+- Evidence tier wording fixed in docs/11: title and abstract screening is a lead, not a foundation; rules rest only on sources read in full.
+
+## Stage 2: China module
+
+- NBS, PBOC, SAFE series; five tiles; cross-check proxies; credibility notes.
+- Credit impulse definition; total social financing composition; saving minus investment balance; augmented deficit.
+- Same usable gate.
+
+## Stage 3: Nigeria module
+
+- CBN, NBS, DMO, NGX, FMDQ; official, parallel, and spread FX; non-oil GDP emphasis; fiscal channel.
+- Structural break register active: June 2023 FX unification, May 2023 fuel subsidy removal, 2025 GDP and CPI rebasing. Post-break scoring; provisional labels below 24 monthly observations; default-history prior; stablecoin leakage context series; NDU and MPC calendar.
+- Same usable gate plus parallel FX method documented.
+
+## Stage 4: Commodities
+
+- Oil and cocoa as separate modules. World Bank Pink Sheet first; EIA and ICCO/ICE as access allows.
+- Oil shock mix reading; curve and inventory mechanics; cocoa storage logic; ICCO quarterly source.
+- Typed links into Nigeria; cocoa weight caution visible.
+
+## Stage 5: Assets
+
+- US and NGX equities; crypto registry and fundamental layer; Asset Lens fields.
+- Currency-consistent valuation; double-counting check; normalised earnings; peer-group multiples.
+- Crypto three questions per token; float and unlocks next to market cap; NVT as context; stablecoin class; valuation as scenario.
+- Named tail scenarios: dollar crash, digital dollarisation.
+
+## Stage 6: Theses and models
+
+- Thesis card, path-dependent scenarios, backtests. Not now.
+- At this stage only: purged walk-forward and combinatorial purged cross-validation, deflated metrics, probability of backtest overfitting, scenario simulation (docs/09 section 5).
+- Optional: one dynamic factor nowcast pilot under the same gate as the latent regime pilot; break-date scans for contested dates; oil shock decomposition estimates.
+
+## Deferred method work
+
+- Latent growth regime pilot (two-state Markov switching, research view). Proposal: Stage 1 research if time allows, otherwise Stage 2.
+- Benchmark comparison for all forecastable series and surprise in the changelog: Stage 2.
+- Dynamic factor nowcast pilot: Stage 2 at the earliest, and only if wanted.
+- Causal effect estimation: not in v0. Claim cards record designs; no g-methods engine.
+
+---
+
+## Open questions
+
+1. Stop rule: deferred by the owner; open it later.
+2. Repo name and public GitHub URL. Owner leaning to the name Lapis (23 December 2026); URL not set yet.
+3. Code licence and docs licence for public release.
+4. Crypto registry: which coins after BTC and ETH, and what evidence makes a coin "legit".
+5. Cocoa source for Nigeria stage: World Bank Pink Sheet first; ICCO/ICE terms to verify.
+6. Whether the owner wants the top-five layer written by the desk (suggested) or by hand each week.
+7. Whether Round 4 rules should be pure percentile rules, threshold rules, or both.
+8. RTDSM terms of use, download format, and exact series definitions (payrolls in particular).
+9. Whether the latent growth regime pilot runs in Stage 1 research or waits for Stage 2.
+10. Domain sources: verify the NBS GDP rebasing details against the NBS release; ICCO terms of use and subscription status; how far back the CBN MPC archive goes; a data source for the peer-to-peer naira stablecoin premium.
+11. Whether to add carry or earnings-yield reads to the US Market pricing tile in Stage 1. Closed: no (D38). D41 added the four curve series: 19 series.
+12. Kilian and Hamilton joint oil paper not supplied. Three Kilian papers are used; nothing depends on the missing paper.

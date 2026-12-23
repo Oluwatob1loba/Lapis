@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro Desk · Method Layer</title>
+<style>
+  :root{
+    --paper:#f5f2ea;
+    --card:#fffdf8;
+    --ink:#14181c;
+    --ink-2:#2b343c;
+    --muted:#5b6570;
+    --line:#d9d4c7;
+    --line-soft:#e8e3d7;
+    --teal:#0e625d;
+    --teal-soft:#dcecea;
+    --rust:#a94f1c;
+    --rust-soft:#f4e3d7;
+    --gold:#8a6a1f;
+    --gold-soft:#f1e9cf;
+    --slate:#3d4a57;
+    --slate-soft:#e4e8ec;
+    --mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(14,98,93,.07), transparent 34rem),
+      radial-gradient(circle at 88% 18%, rgba(169,79,28,.06), transparent 30rem),
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.62;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:44px 26px 80px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);margin:0 0 14px}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,6vw,66px);line-height:1.02;letter-spacing:-.02em;margin:0 0 16px}
+  h1 span{color:var(--teal)}
+  .lede{font-size:clamp(17px,2.1vw,21px);line-height:1.5;color:var(--ink-2);max-width:780px;margin:0 0 24px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+  .chip{font-family:var(--mono);font-size:11.5px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,253,248,.7);color:#36414b;white-space:nowrap}
+  .status{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;padding:16px 18px;margin:0 0 46px}
+  .status .dot{width:10px;height:10px;border-radius:50%;background:var(--teal);margin-top:7px;box-shadow:0 0 0 4px var(--teal-soft)}
+  .status strong{display:block;font-size:14px;letter-spacing:.01em;margin-bottom:2px}
+  .status p{margin:0;font-size:14px;color:var(--muted)}
+  section{margin:0 0 58px;scroll-margin-top:24px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 8px}
+  .sec-num{font-family:var(--mono);font-size:12px;color:var(--teal);letter-spacing:.08em;padding-top:4px}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(26px,3.4vw,36px);line-height:1.12;letter-spacing:-.01em;margin:0}
+  .sec-sub{color:var(--muted);font-size:15px;max-width:820px;margin:6px 0 22px}
+  h3{font-size:15px;letter-spacing:.01em;margin:0 0 8px}
+  p{margin:0 0 12px}
+  code{font-family:var(--mono);font-size:.86em;background:#ece8dc;padding:1px 5px;border-radius:4px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .card h4{margin:0 0 6px;font-size:15px;font-weight:700;letter-spacing:-.005em}
+  .card p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-2)}
+  .card .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;display:block;margin-bottom:8px}
+  .card.teal{border-top:3px solid var(--teal)}
+  .card.rust{border-top:3px solid var(--rust)}
+  .card.gold{border-top:3px solid var(--gold)}
+  .card.slate{border-top:3px solid var(--slate)}
+  .card.wide{grid-column:1 / -1; display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:start}
+  .card.wide .num{margin:0;font-size:34px}
+  .card.wide .body{display:flex;flex-direction:column;gap:4px}
+  .num{font-family:var(--serif);font-size:26px;line-height:1;color:var(--teal);display:block;margin-bottom:10px}
+  .src{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line-soft);padding-top:8px;width:100%}
+  .ladder{display:grid;gap:10px}
+  .rung{display:grid;grid-template-columns:190px 1fr 190px;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .rung .name{font-weight:700;font-size:14px;display:flex;align-items:center;gap:10px}
+  .rung .need{font-size:13.5px;color:var(--ink-2);line-height:1.5}
+  .rung .draw{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right}
+  .line{display:inline-block;width:54px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:6px}
+  .line.solid-heavy{border-top:5px solid var(--teal)}
+  .line.solid{border-top:4px solid var(--teal)}
+  .line.dotted{border-top:3px dotted var(--slate)}
+  .line.dashed{border-top:3px dashed var(--rust)}
+  .band{border-left:4px solid var(--teal);background:var(--teal-soft);border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--ink-2);margin-top:14px}
+  .band.rust{border-left-color:var(--rust);background:var(--rust-soft)}
+  .band.gold{border-left-color:var(--gold);background:var(--gold-soft)}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .panel h4{margin:0 0 4px;font-size:15px}
+  .panel .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .panel ul{margin:8px 0 0 18px;padding:0;font-size:13.5px;color:var(--ink-2)}
+  .panel li{margin:0 0 5px}
+  .prob{margin:12px 0 4px}
+  .prob-row{display:grid;grid-template-columns:86px 1fr 44px;gap:10px;align-items:center;font-size:12.5px;margin-bottom:7px}
+  .track{height:14px;background:#e9e4d7;border-radius:7px;overflow:hidden}
+  .fill{height:100%;border-radius:7px}
+  .fill.a{background:var(--teal)}
+  .fill.b{background:var(--slate)}
+  .prob-row .v{font-family:var(--mono);font-size:11.5px;text-align:right;color:var(--muted)}
+  .coverage{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0 10px}
+  .cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+  .cell.cov{background:var(--teal);border-color:var(--teal);color:#fff}
+  .cell.fix{background:var(--gold-soft);border-color:rgba(138,106,31,.35);color:var(--gold)}
+  .cell.own{background:var(--slate-soft);border-color:rgba(61,74,87,.25);color:var(--slate)}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .sw.cov{background:var(--teal)}
+  .sw.fix{background:var(--gold-soft);border:1px solid rgba(138,106,31,.35)}
+  .sw.own{background:var(--slate-soft);border:1px solid rgba(61,74,87,.25)}
+  .timeline{display:grid;grid-template-columns:1.5fr .5fr .8fr .7fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0 14px;font-size:12px}
+  .timeline div{padding:12px 10px;text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;border-right:1px solid var(--line)}
+  .timeline div:last-child{border-right:0}
+  .t-train{background:var(--teal-soft);color:var(--teal)}
+  .t-purge{background:var(--rust-soft);color:var(--rust)}
+  .t-test{background:var(--card);color:var(--ink)}
+  .t-emb{background:var(--gold-soft);color:var(--gold)}
+  .timeline-note{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:#faf7ef}
+  tr:last-child td{border-bottom:0}
+  td code{white-space:nowrap}
+  .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .stage .s-num{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+  .stage h4{margin:0 0 8px;font-size:14px}
+  .stage ul{margin:0 0 0 16px;padding:0;font-size:13px;color:var(--ink-2)}
+  .stage li{margin:0 0 5px}
+  .stage.later{opacity:.82}
+  .checklist{counter-reset:c;list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .checklist li{counter-increment:c;display:grid;grid-template-columns:34px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink-2)}
+  .checklist li::before{content:counter(c,decimal-leading-zero);font-family:var(--serif);font-size:18px;color:var(--teal);line-height:1.2}
+  .checklist strong{color:var(--ink)}
+  .callout{background:var(--teal-soft);border:1px solid rgba(15,76,92,.2);border-radius:14px;padding:18px 20px;margin:16px 0}
+  .callout.rust{background:var(--rust-soft);border-color:rgba(169,74,43,.22)}
+  .callout h4{margin:0 0 6px;font-size:14px}
+  .callout p{margin:0;font-size:13.5px;color:var(--ink-2)}
+  .foot{display:flex;justify-content:space-between;gap:24px;border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:12.5px;color:var(--muted)}
+  .foot .mark{font-family:var(--serif);font-size:15px;color:var(--ink);margin-bottom:4px}
+  .pill{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:1px solid var(--line);margin-left:6px;white-space:nowrap}
+  .pill.teal{background:var(--teal-soft);border-color:rgba(14,98,93,.25);color:var(--teal)}
+  .pill.rust{background:var(--rust-soft);border-color:rgba(169,74,43,.25);color:var(--rust)}
+  @media (max-width:860px){
+    .g3,.g4,.stages{grid-template-columns:1fr 1fr}
+    .rung{grid-template-columns:1fr;gap:6px}
+    .rung .draw{text-align:left}
+    .split{grid-template-columns:1fr}
+    .timeline{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:560px){
+    .g2,.g3,.g4,.stages{grid-template-columns:1fr}
+    .foot{flex-direction:column}
+    .card.wide{grid-template-columns:1fr;gap:8px}
+    table{font-size:12.5px;table-layout:fixed}
+    th,td{padding:8px 9px}
+    td code{white-space:normal;word-break:break-word}
+    .rung .draw{font-size:10px}
+  }
+  @media print{
+    body{background:#fff}
+    .wrap{padding:0}
+    section{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Macro Desk · Method Layer · 22 December 2026</p>
+  <h1>Six sources. <span>Seven changes.</span> Same scope.</h1>
+  <p class="lede">The reading list Claude recommended, turned into build rules. It does not change the countries, the sequence, or the stack. It changes what counts as evidence, how a state is defined, how forecasts are judged, how tests are logged, and how the past is replayed.</p>
+  <div class="chips">
+    <span class="chip">What If</span>
+    <span class="chip">Hamilton</span>
+    <span class="chip">Kim and Nelson</span>
+    <span class="chip">Hyndman and Athanasopoulos</span>
+    <span class="chip">Lopez de Prado, ch 7, 11, 12</span>
+    <span class="chip">Croushore and Stark</span>
+    <span class="chip">13 tables</span>
+    <span class="chip">No code yet</span>
+  </div>
+
+  <div class="status">
+    <div class="dot"></div>
+    <div>
+      <strong>ROUND 3.5 COMPLETE · READY FOR OWNER SIGN-OFF</strong>
+      <p>Round 3 stack and review resolutions stand. The method layer is now in docs/09 and amends docs 01, 02, 04, 05, 07 and 08. Next: sign-off, then Round 4 locks the five US state rules plus the five method items below. China and Nigeria are not ready until the US gate passes.</p>
+    </div>
+  </div>
+
+  <section id="changes">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The seven changes</h2></div>
+    <p class="sec-sub">Each change is small on its own. Together they stop the desk from confusing a correlation with a mechanism, a label with a model, or a hindsight fit with a real-time read.</p>
+    <div class="grid g3">
+      <div class="card teal">
+        <span class="num">1</span>
+        <h4>Causal edges must be earned</h4>
+        <p>Retire "empirical" as one label. Four types: identity, causal, association, hypothesis. A causal edge needs a claim card: treatment, contrast, time zero, design, adjustment set, positivity, selection.</p>
+        <span class="src">What If</span>
+      </div>
+      <div class="card teal">
+        <span class="num">2</span>
+        <h4>The graph is acyclic in time</h4>
+        <p>Same-period edges form a DAG. Feedback loops are lagged edges in a time-unrolled graph. An edge cannot run backward in publication time.</p>
+        <span class="src">What If</span>
+      </div>
+      <div class="card gold">
+        <span class="num">3</span>
+        <h4>A state is a rule or a regime</h4>
+        <p>Rules stay deterministic. Estimated regimes report probabilities, a model version, and a real-time filter. Smoothed probabilities are hindsight and never become state records.</p>
+        <span class="src">Hamilton · Kim and Nelson</span>
+      </div>
+      <div class="card slate">
+        <span class="num">4</span>
+        <h4>Benchmark and interval first</h4>
+        <p>Mean, naive, seasonal naive, drift. A complex model must beat the best benchmark on rolling-origin evaluation at 3, 6, and 12 months. Every forecast carries 80% and 95% intervals.</p>
+        <span class="src">Hyndman and Athanasopoulos</span>
+      </div>
+      <div class="card rust">
+        <span class="num">5</span>
+        <h4>Log every trial, freeze thresholds</h4>
+        <p>Every rule or model test gets a <code>rule_trial</code> row before the result is seen, failures included. Overlapping outcomes are purged and embargoed by the horizon.</p>
+        <span class="src">Lopez de Prado</span>
+      </div>
+      <div class="card teal">
+        <span class="num">6</span>
+        <h4>US vintages can be backfilled</h4>
+        <p>The Philadelphia Fed Real-Time Data Set covers about five of the 15 US series from November 1965. Past state reads use only data published by that date. Revision sensitivity is shown.</p>
+        <span class="src">Croushore and Stark</span>
+      </div>
+      <div class="card gold wide">
+        <span class="num">7</span>
+        <div class="body">
+          <h4>Stage 1 does not grow</h4>
+          <p>Still 15 series, five tiles, rules first. One latent growth regime pilot is a research view, not a board tile. No causal estimation engine, no g-methods, no eight-part regime taxonomy.</p>
+          <span class="src">Scope guard</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="edges">
+    <div class="sec-head"><span class="sec-num">02</span><h2>The evidence ladder for edges</h2></div>
+    <p class="sec-sub">"Empirical" hid two very different claims. A stable correlation is not an identified effect. The graph now says which one it is, and what evidence it carries.</p>
+    <div class="ladder">
+      <div class="rung">
+        <div class="name"><span class="line solid-heavy"></span>identity</div>
+        <div class="need">Accounting or definitional. Formula shown, residual computed where possible. Not estimated.</div>
+        <div class="draw">solid, heaviest</div>
+      </div>
+      <div class="rung">
+        <div class="name"><span class="line solid"></span>causal</div>
+        <div class="need">Effect of a well-defined intervention. Requires a claim card: treatment, contrast, time zero, design, adjustment set, positivity check, selection note. Estimate and uncertainty where estimated.</div>
+        <div class="draw">solid, weighted</div>
+      </div>
+      <div class="rung">
+        <div class="name"><span class="line dotted"></span>association</div>
+        <div class="need">Estimated stable relationship. No causal claim. Needs estimation window, sign, lag, stability check, and a trial row.</div>
+        <div class="draw">dotted</div>
+      </div>
+      <div class="rung">
+        <div class="name"><span class="line dashed"></span>hypothesis</div>
+        <div class="need">Plausible mechanism, not estimated. Author and rationale. Never shown as fact.</div>
+        <div class="draw">dashed</div>
+      </div>
+    </div>
+    <div class="band"><strong>Plain test:</strong> can you name the intervention, the comparison, the date it started, and why the comparison group is exchangeable? If not, the edge is an association or a hypothesis. Most macro edges will be. That is honest and still useful.</div>
+  </section>
+
+  <section id="state">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Rule or regime: two kinds of state</h2></div>
+    <p class="sec-sub">A rule is a deterministic function of observed data. A regime is an estimated probability. They look different and they fail differently.</p>
+    <div class="split">
+      <div class="panel">
+        <div class="kicker">state_kind = rule</div>
+        <h4>Deterministic state</h4>
+        <p style="font-size:13.5px;color:var(--ink-2)">The rule is the model. No estimation. Most tiles use this.</p>
+        <ul>
+          <li>Inputs, window, thresholds, label map frozen in the rule version.</li>
+          <li>Record stores label, inputs hash, evidence, rule hash, data cutoff.</li>
+          <li>Fails by threshold choice or bad data, not by estimation.</li>
+          <li>Example: inflation label from 3m annualised core versus 12m core and breadth.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="kicker">state_kind = latent</div>
+        <h4>Estimated regime</h4>
+        <p style="font-size:13.5px;color:var(--ink-2)">A Markov-switching model. The output is a probability vector.</p>
+        <div class="prob">
+          <div class="prob-row"><span>Expansion</span><span class="track"><span class="fill a" style="width:82%"></span></span><span class="v">0.82</span></div>
+          <div class="prob-row"><span>Contraction</span><span class="track"><span class="fill b" style="width:18%"></span></span><span class="v">0.18</span></div>
+        </div>
+        <ul>
+          <li>Record stores p_regime, transition matrix, expected duration, log-likelihood, model version, estimation window, data cutoff.</li>
+          <li>Filtered only. Parameters estimated on data published by <code>as_of</code>.</li>
+          <li>Smoothed probabilities are hindsight. Research view only. Never in <code>states.json</code>.</li>
+          <li>Pilot: two states on US growth. Must beat a no-regime baseline out of sample before it touches the board.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="vintage">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Vintage replay: what changed for the US</h2></div>
+    <p class="sec-sub">The old rule was own vintages from the first run, for every series. The Philadelphia Fed Real-Time Data Set (RTDSM) relaxes that for covered US series. It does not cover everything, and it is not a release calendar.</p>
+    <div class="coverage">
+      <span class="cell cov" title="Real GDP">GDP</span>
+      <span class="cell cov" title="Payrolls (verify definition)">PAY</span>
+      <span class="cell cov" title="Unemployment rate">UNR</span>
+      <span class="cell own" title="Initial claims: not covered">CLM</span>
+      <span class="cell cov" title="Core CPI">CPI</span>
+      <span class="cell cov" title="Core PCE">PCE</span>
+      <span class="cell fix" title="Policy rate: never revised">EFFR</span>
+      <span class="cell own" title="Fed assets: not covered">FED</span>
+      <span class="cell own" title="ON RRP: not covered">RRP</span>
+      <span class="cell own" title="TGA: not covered">TGA</span>
+      <span class="cell own" title="Broad dollar: not covered">USD</span>
+      <span class="cell fix" title="10y yield: never revised">10Y</span>
+      <span class="cell fix" title="10y real yield: never revised">R10</span>
+      <span class="cell fix" title="Breakeven: derived from yields">BE10</span>
+      <span class="cell own" title="Term premium: model-based, not covered">ACM</span>
+    </div>
+    <div class="legend">
+      <span><i class="sw cov"></i>RTDSM vintage backfill (5)</span>
+      <span><i class="sw fix"></i>Never revised (4)</span>
+      <span><i class="sw own"></i>Own vintages from first run (6)</span>
+    </div>
+    <div class="band gold" style="margin-top:16px"><strong>Two cautions.</strong> RTDSM vintages are dated the 15th of the middle month of the quarter. That is an upper bound on availability, not the release date, and it is stored as <code>vintage_snapshot</code>. CPI also has monthly vintages. Terms of use and exact series definitions (payrolls in particular) are verified before Stage 1 stores files. China and Nigeria have no equivalent: own vintages from day one, snapshot only, no historical real-time claims.</div>
+  </section>
+
+  <section id="hygiene">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Evaluation hygiene: trial log, purge, embargo</h2></div>
+    <p class="sec-sub">A state rule tested on history is a small backtest. The same leakage and selection rules apply.</p>
+    <div class="timeline">
+      <div class="t-train">Train</div>
+      <div class="t-purge">Purge</div>
+      <div class="t-test">Test</div>
+      <div class="t-emb">Embargo</div>
+    </div>
+    <p class="timeline-note">For an outcome horizon of h months, purge training labels whose outcome window overlaps the test window, then embargo at least h months after the test window. Walk-forward with vintage data is the default replay. Combinatorial purged cross-validation waits for Stage 6.</p>
+    <div class="grid g3">
+      <div class="card rust">
+        <span class="tag">Before the result</span>
+        <h4>Freeze</h4>
+        <p>Rule version, thresholds, evaluation window, vintage policy, and the trial row are written before the test. Changing a threshold creates a new version and a new trial. Nothing is deleted.</p>
+      </div>
+      <div class="card slate">
+        <span class="tag">During the test</span>
+        <h4>Record</h4>
+        <p><code>rule_trial</code> holds trial id, family, target, config hash, hypothesis, sample, vintage policy, embargo, metrics, outcome, notes. Failures stay in the table.</p>
+      </div>
+      <div class="card teal">
+        <span class="tag">When reporting</span>
+        <h4>Declare</h4>
+        <p>Any hit rate or relationship shows trial count, sample, vintage policy, embargo, and in-sample or out-of-sample status. No "it works" from an in-sample fit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="schema">
+    <div class="sec-head"><span class="sec-num">06</span><h2>What changes in the stack</h2></div>
+    <p class="sec-sub">Small schema additions. Thirteen tables, three views. No new framework, no graph database, no service.</p>
+    <table>
+      <thead><tr><th>Object</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td><code>causal_edge</code></td><td>Edge types become identity, causal, association, hypothesis. Add <code>claim_ref</code> and <code>trial_id</code>. Feedback edges carry a lag.</td></tr>
+        <tr><td><code>causal_node</code></td><td>Add <code>selection</code> to node kinds: data availability, sample restrictions, vintage limits.</td></tr>
+        <tr><td><code>state_rule</code></td><td>Add <code>state_kind</code> (rule or latent) and <code>model_ref</code>.</td></tr>
+        <tr><td><code>state_record</code></td><td>Add <code>record_kind</code> (rule or filtered) and <code>data_cutoff</code>. No smoothed record kind.</td></tr>
+        <tr><td><code>rule_trial</code></td><td>New thirteenth table: append-only trial log.</td></tr>
+        <tr><td><code>series</code></td><td>Add <code>revision_class</code> and <code>vintage_source</code>.</td></tr>
+        <tr><td><code>publication_source</code></td><td>Add <code>vintage_snapshot</code> for provider vintage dates.</td></tr>
+        <tr><td>Config</td><td><code>config/graph/claims/</code>, <code>config/models/</code>, <code>config/benchmarks.toml</code>.</td></tr>
+        <tr><td>Validation</td><td>No causal edge without a claim card. No latent record without probabilities. No forecast without intervals. No overlapping evaluation without embargo. No record with data cutoff after its as-of date.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="stages">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Adopt now, adopt later, never in v0</h2></div>
+    <p class="sec-sub">The method layer does not pull later work forward. It puts guards on the work already planned.</p>
+    <div class="stages">
+      <div class="stage">
+        <div class="s-num">Round 4 · now</div>
+        <h4>Lock the rules</h4>
+        <ul>
+          <li>State kind per tile. Proposal: all rules.</li>
+          <li>Revision class and vintage source per series.</li>
+          <li>Freeze list and trial rows.</li>
+          <li>First claim cards, 12 edges or fewer.</li>
+          <li>Benchmark set and evaluation window.</li>
+        </ul>
+      </div>
+      <div class="stage">
+        <div class="s-num">Stage 1 · US skeleton</div>
+        <h4>Build with guards</h4>
+        <ul>
+          <li>Four edge types and claim cards.</li>
+          <li>Rule states only. Trial log active.</li>
+          <li>RTDSM backfill where verified.</li>
+          <li>Naive benchmark bands on key series.</li>
+          <li>New validation tests and gate checks.</li>
+        </ul>
+      </div>
+      <div class="stage later">
+        <div class="s-num">Stage 2 · after US gate</div>
+        <h4>Add the pilot</h4>
+        <ul>
+          <li>Latent growth regime, research view.</li>
+          <li>Benchmark comparison for all series.</li>
+          <li>Surprise in the changelog.</li>
+        </ul>
+      </div>
+      <div class="stage later">
+        <div class="s-num">Stage 6 · much later</div>
+        <h4>Test strategies</h4>
+        <ul>
+          <li>Purged walk-forward and CPCV.</li>
+          <li>Deflated metrics and PBO.</li>
+          <li>Scenario simulation.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="band rust" style="margin-top:14px"><strong>Never in v0:</strong> a causal effect estimation engine, g-methods, an eight-dimensional regime taxonomy, or return backtests in Stage 1.</div>
+  </section>
+
+  <section id="next">
+    <div class="sec-head"><span class="sec-num">08</span><h2>Round 4 checklist and next step</h2></div>
+    <p class="sec-sub">Round 4 was already going to lock the five US state rules. These are the additions.</p>
+    <ol class="checklist">
+      <li><span><strong>State kind per tile.</strong> Proposal: all five tiles are rule-based in Stage 1. The growth regime model is a research pilot only.</span></li>
+      <li><span><strong>Revision class and vintage source per US series.</strong> Use the RTDSM mapping in docs/09 section 6. Verify terms, format, and series definitions first.</span></li>
+      <li><span><strong>Freeze list.</strong> Rule version, thresholds, evaluation window, and trial rows for each rule. No silent change after the first test.</span></li>
+      <li><span><strong>First claim cards.</strong> Label the v0 US graph edges identity, causal, association, or hypothesis. Causal only where a design exists.</span></li>
+      <li><span><strong>Benchmark set and evaluation window.</strong> Default benchmarks by frequency, minimum span, horizons 3, 6, 12 months, vintage policy per evaluation.</span></li>
+    </ol>
+    <div class="callout" style="margin-top:18px">
+      <h4>READY FOR SIGN-OFF · NOT READY TO BUILD YET</h4>
+      <p>Sign off on the Round 3 stack and the Round 3.5 method layer. Then Round 4 locks the five state rules and the five items above. Stage 1 starts only after that. China and Nigeria stay closed until the US usable gate passes.</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div>
+      <div class="mark">Macro Desk · Method Layer</div>
+      <p>Round 3.5 of Stage 0. No production code yet. Full rules and citations in <code>docs/09_method_foundations.md</code>. Domain rules that build on this layer are in <code>docs/10_domain_sources.md</code>, visual summary in <code>03_domain_sources.html</code>. Sources: Hernan and Robins, What If; Hamilton, Time Series Analysis; Kim and Nelson, State-Space Models with Regime Switching; Hyndman and Athanasopoulos, Forecasting: Principles and Practice; Lopez de Prado, Advances in Financial Machine Learning; Croushore and Stark, real-time data papers. RTDSM page checked live 22 December 2026.</p>
+    </div>
+    <div>
+      <span class="pill teal">READY FOR OWNER SIGN-OFF</span>
+      <span class="pill rust">NOT READY FOR CHINA OR NIGERIA</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
