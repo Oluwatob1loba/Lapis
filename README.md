@@ -1,14 +1,67 @@
-# Macro Desk
+# Lapis
 
-A local-first macro research desk. Stage 0 problem definition is complete for the United States module. The stack is chosen. The method layer, the domain layer, and the rates layer are absorbed. Round 4 (US state rules and thresholds) is signed off in docs/12 (23 December 2026). Stage 1 (US skeleton) is built and the usable gate is met locally (23 December 2026).
+A macro dashboard. It shows the state of an economy and explains why it reads that way: every label opens the rule behind it, and every number carries its source.
 
-## Status
+The dashboard is the product. It is built one piece at a time: first define the problem for that piece, then build it. Today one piece works, the United States. The rest of the scope is still to come.
 
-**STAGE 1 US SKELETON BUILT. USABLE GATE MET LOCALLY. CHINA AND NIGERIA NOT READY.**
+## Where the dashboard stands
 
-Round 3 is complete: stack blueprint, adversarial review resolutions, verified source access. Round 3.5 added the method layer: six method sources turned into build rules in docs/09. Round 3.6 added the domain layer: nineteen domain sources and three official URLs turned into reading rules in docs/10, including an explicit promotion test for edges, a Nigeria structural break register, a release ledger, and stablecoins as a Nigeria FX channel. Round 3.7 (23 December 2026) indexed every shared source in research/corpus_index.md and the Global Flows link list in research/globalflows_links.md, settled the tooltip stack (D39), closed the carry-read question (D38), deferred image-only sources until OCR, and set defaults for the open data items (D40). Round 3.8 (23 December 2026) read the two PDFs in full (NBS GDP rebasing, now verified and absorbed in docs/10; Giannone, Reichlin and Small nowcasting paper, notes in docs/10 section 8.1), opened every link in the Global Flows list (339 of 394 identified; 14 read in full; 134 captured; 191 resolved to title and abstract through OpenAlex; 55 unread), adopted the rates layer in docs/11 (four blocks, ten curve pairs, four curve regimes, the risk curve, the basis), added six rates rules, added tooltip explanations through a shared glossary (docs/03 section 4.2, config/glossary.yaml), and proposed D41 (full curve set on the US Market pricing tile). The owner's proceed on 23 December 2026 confirmed D39, D40, and D41 (US series 15 to 19). Round 4 (docs/12, visual summary 05_round4_state_rules.html) drafts the five US state rules with inputs, features, windows, thresholds, label maps, and plain-English rule text; the curve classifier; the five method items (state kind per tile, revision class and vintage source per series, freeze list, first claim cards, benchmark set and evaluation window); the three domain items (edge rungs and promotion test, release ledger format, scenario register); and the rates items. The owner signed off Round 4 on 23 December 2026. Stage 1 builds the US module next. China and Nigeria are **NOT READY** until the US gate passes.
+| Piece | Problem defined | Built |
+|---|---|---|
+| United States macro | yes | yes, first working version |
+| China macro | no | no |
+| Nigeria macro | no | no |
+| Commodities (oil and cocoa) | no | no |
+| Assets (US equities, NGX equities, crypto) | no | no |
 
-Stage 1 (23 December 2026) built the US skeleton: the SQLite system of record with bitemporal observations and content-addressed raw snapshots; 19 core series, all 19 present (real GDP and core PCE load through the BEA key in the local `.env`); derived breakeven, net liquidity, claims percentile and broad dollar features; the five state rules and the curve classifier frozen at version 1.0 with six planned trial rows (RT-US-001 to RT-US-006); the release ledger with benchmark surprise; the exported JSON; and the site with the five-tile board, the top-five block, the inflation cockpit, the rates and curve view, the release ledger, the glossary page, the rule panel and the tooltip layer. The 10y ACM term premium is live (NY Fed xls, sheet ACM Daily, column ACMTP10). Gate check: every tile renders from real data with provenance; every label opens its rule and inputs; missing inputs show on the tile and in the rule panel; the stale state is implemented and unit-tested; a rule change without a trial row raises an error. Still open in Stage 1: claim cards for the US edges, RTDSM vintage backfill, revision-sensitivity comparison of labels, naive benchmark bands, primary adapters for claims, Fed assets and the broad dollar (so those raw levels can be stored from the primary agency), a formal Playwright suite, and the GitHub Pages deploy (workflow ready, first push pending).
+So the dashboard today answers one question: what is the US economy doing right now, and why. It is usable, and it is one piece out of five. The remaining pieces follow in the order above.
+
+## What the dashboard shows today (US)
+
+- **Five state tiles**: Growth and slack, Inflation, Policy and liquidity, External, Market pricing. Each tile shows one plain label (for example Expanding or Rising), its history, the inputs behind it, and the full rule with thresholds.
+- **Top five**: what matters now, with a written reason for each item.
+- **Inflation cockpit**: the three inflation gauges side by side.
+- **Rates and curve**: the yield curve now against 63 days ago, real yields and breakevens, the ten curve pairs, and the curve regime.
+- **Release ledger**: every release with its first value and surprise against the benchmark.
+- **Glossary**: every technical term in plain words, how to read it, and the precise definition.
+
+Data comes from official free sources (US Treasury, NY Fed, Treasury DTS, BLS, BEA, DOL). The daily build fetches everything itself. Missing data is shown as missing.
+
+## Reuse and licence
+
+The code and the docs are under the MIT licence (see `LICENSE`). You can copy this repo and adapt it to your own country, your own series, or your own rules. Keep the copyright notice.
+
+The licence covers the code, not the data. The dashboard fetches public data on your machine under each agency's own terms, and the local store is never committed. Nothing from ICCO is redistributed here; cocoa data stays citation-only until decided otherwise.
+
+## Run it
+
+```bash
+# Python pipeline (from Macro_Desk/)
+.venv/Scripts/python.exe -m desk.cli build      # init, fetch, derive, rules, export, ledger
+.venv/Scripts/python.exe -m desk.cli rules      # re-evaluate the state rules only
+.venv/Scripts/python.exe -m pytest -q           # 16 tests
+
+# Site (from Macro_Desk/site/)
+npm install
+npm run dev                                     # local dev server
+npm run build && npm run preview                # built site at http://localhost:4173
+```
+
+BEA key: create `Macro_Desk/.env` with one line, `BEA_API_KEY=your_key_here`. The file is gitignored and the pipeline reads it automatically. Never paste the key into a chat or commit it. With the key set, real GDP and core PCE load on the next `build`; without it those two series show as missing and the inflation tile reads 2 of 3 gauges. Check the setup with `.venv/Scripts/python.exe -m desk.cli doctor`. In cmd.exe use backslashes.
+
+Daily accuracy needs no manual downloads: `desk build` fetches every source itself (including the NY Fed ACM Excel), and unchanged content is deduplicated by hash. Run it daily for market series, weekly for macro releases. The ACM file is cumulative and 5.4 MB gzipped, so only the newest ACM snapshot is kept.
+
+## Deploy
+
+Repo: `github.com/Oluwatob1loba/Lapis` (public). `.github/workflows/pages.yml` builds `site/` with Node 22 and deploys it to GitHub Pages on every push to `main`. The local store (`data/`), `.env`, `node_modules` and `dist` are gitignored; only the exported JSON in `site/public/data/` is committed.
+
+## Scheduler
+
+- `scripts/run_desk.bat` runs the full daily build and appends to `data/scheduler.log`.
+- A WorkBuddy automation named "Macro Desk daily build" runs it every day at 08:30.
+- Optional OS-level task (runs without WorkBuddy open). Run once in cmd.exe:
+  `schtasks /Create /TN "MacroDesk Daily" /TR "\"C:\Workbench\Tobi\Journal\Manual\Class\Macro_Desk\scripts\run_desk.bat\"" /SC DAILY /ST 08:30 /F`
+  Remove with `schtasks /Delete /TN "MacroDesk Daily" /F`.
 
 ## Folder map
 
@@ -18,29 +71,14 @@ Stage 1 (23 December 2026) built the US skeleton: the SQLite system of record wi
 - `03_domain_sources.html` - Domain layer visual summary: nine changes, promotion test, China credit flow, Nigeria break timeline, oil shocks, stablecoins.
 - `04_rates_and_explanations.html` - Round 3.8 visual summary: four rates blocks, four curve regimes, the risk curve, the basis, and a tooltip with its explanation lines.
 - `05_round4_state_rules.html` - Round 4 visual summary: the five US tile rules, thresholds, the curve classifier, the 12 edges, the checklist, and the scenario register.
-- `docs/01_scope_and_decisions.md` - scope, sequence, decisions D1 to D41, open items.
-- `docs/02_state_variable_framework.md` - state variables for US, China, Nigeria, crypto, commodities.
-- `docs/03_visualization_and_provenance.md` - statistical visual language and provenance rules.
-- `docs/04_graph_engineering_notes.md` - graph engineering undercurrent.
-- `docs/05_books_foundations.md` - notes from the three foundation books, the six method sources, and the domain sources.
-- `docs/06_adversarial_review.md` - red-team findings and their resolutions.
-- `docs/07_r_and_d_backlog.md` - R&D rounds and open questions.
-- `docs/08_stack_and_build_plan.md` - Round 3 stack, schema, sources, build stages.
-- `docs/09_method_foundations.md` - what the six method sources change in the build.
-- `docs/10_domain_sources.md` - what the second batch of domain sources changes in the build.
-- `docs/11_globalflows_adopted.md` - what was read in the Global Flows link list and what the desk adopts: rates layer, curve regimes, risk curve, basis, six rates rules.
-- `docs/12_round4_us_state_rules.md` - Round 4: five US state rules with thresholds and label maps, curve classifier, method items, domain items, scenario register.
+- `docs/` - the written record: scope and decisions (`01`), state variable framework (`02`), visualization and provenance (`03`), graph engineering (`04`), book and source notes (`05`), adversarial review (`06`), R&D log (`07`), stack and build plan (`08`), method sources (`09`), domain sources (`10`), rates layer (`11`), US state rules (`12`).
 - `config/glossary.yaml` - one entry per technical term (39 terms): plain line, how-to-read line, technical line. Every tooltip reads from it.
 - `config/series/US.toml` - US series registry: 19 core series plus 3 derived feature series, each with source, adapter, store policy, revision class and vintage source.
 - `desk/` - Python package: schema, config, snapshot store, source adapters, derived series, state rules, release ledger, export, CLI.
 - `tests/` - pytest suite for the rules, curve classifier, store, freeze check and glossary.
-- `data/` - local system of record: `desk.sqlite` and content-addressed raw snapshots in `data/raw/` (not for public release).
+- `data/` - local system of record: `desk.sqlite` and content-addressed raw snapshots in `data/raw/` (not committed).
 - `site/` - Vite + Svelte 5 + Observable Plot front end. `site/public/data/` holds the exported JSON the site reads; `site/dist/` is the built site.
-- `research/sources.md` - candidate sources.
-- `research/source_access_verified.md` - verified access facts as of 22 and 23 December 2026.
-- `research/corpus_index.md` - every source the owner has shared, with status (absorbed, indexed, deferred, pending) and where it lands.
-- `research/globalflows_links.md` and `.csv` - the Global Flows link list, 394 unique links by section, with a priority shortlist and reading status.
-- `research/globalflows_resolved.csv` - per-link outcome: HTTP status, read level, resolved title, year, venue, citations, abstract flag.
+- `research/` - candidate sources, verified access facts, corpus index, Global Flows link list and per-link outcomes.
 
 ## Scope (confirmed with corrections)
 
@@ -101,39 +139,10 @@ Stage 1 (23 December 2026) built the US skeleton: the SQLite system of record wi
 - No three.js in v0. One lazy-loaded three.js view may come later, only for a genuinely 3D visual and only after its 2D version exists.
 - Nothing lives only in a tooltip: every chart keeps a text or table equivalent.
 
-## Run it
+## Build log
 
-```bash
-# Python pipeline (from Macro_Desk/)
-.venv/Scripts/python.exe -m desk.cli build      # init, fetch, derive, rules, export, ledger
-.venv/Scripts/python.exe -m desk.cli rules      # re-evaluate the state rules only
-.venv/Scripts/python.exe -m pytest -q           # 15 tests
+The US piece was built in stages: problem definition (Stage 0), stack and source access, method, domain and rates sources, the US state rules (Round 4), then the build itself (Stage 1). The running record, with what was built, what is still open, and the open questions, is in `docs/07_r_and_d_backlog.md`.
 
-# Site (from Macro_Desk/site/)
-npm install
-npm run dev                                     # local dev server
-npm run build && npm run preview                # built site at http://localhost:4173
-```
+Still open for the US: claim cards for the edges, RTDSM vintage backfill, revision-sensitivity comparison, naive benchmark bands, primary adapters for claims, Fed assets and the broad dollar, a formal Playwright suite.
 
-BEA key: create `Macro_Desk/.env` with one line, `BEA_API_KEY=your_key_here`. The file is gitignored and the pipeline reads it automatically. Never paste the key into a chat or commit it. With the key set, real GDP and core PCE load on the next `build`; without it those two series show as missing and the inflation tile reads 2 of 3 gauges. Check the setup with `.venv/Scripts/python.exe -m desk.cli doctor`.
-
-Daily accuracy needs no manual downloads: `desk build` fetches every source itself (including the NY Fed ACM Excel), and unchanged content is deduplicated by hash. Run it daily for market series, weekly for macro releases. The ACM file is cumulative and 5.4 MB gzipped, so only the newest ACM snapshot is kept (older ones are pruned after each fetch when no observation references them).
-
-In cmd.exe use backslashes: `.venv\Scripts\python.exe -m desk.cli doctor`.
-
-## Scheduler
-
-- `scripts/run_desk.bat` runs the full daily build and appends to `data/scheduler.log`.
-- A WorkBuddy automation named "Macro Desk daily build" runs it every day at 08:30 and reports the five labels.
-- Optional OS-level task (runs without WorkBuddy open). Run once in cmd.exe:
-  `schtasks /Create /TN "MacroDesk Daily" /TR "\"C:\Workbench\Tobi\Journal\Manual\Class\Macro_Desk\scripts\run_desk.bat\"" /SC DAILY /ST 08:30 /F`
-  Remove with `schtasks /Delete /TN "MacroDesk Daily" /F`.
-
-## Deploy
-
-Repo: `github.com/Oluwatob1loba/Lapis` (public). `.github/workflows/pages.yml` builds `site/` with Node 22 and deploys it to GitHub Pages on every push to `main`. The local store (`data/`), `.env`, `node_modules` and `dist` are gitignored; only the exported derived JSON in `site/public/data/` is committed.
-
-## Next steps
-
-1. Stage 1 follow-ups: claim cards for the US edges, RTDSM backfill, revision-sensitivity comparison, naive benchmark bands, Playwright smoke tests, GitHub Pages deploy.
-2. Then China, Nigeria, commodities, assets, in that order.
+Next: finish the US follow-ups, then China, Nigeria, commodities, assets, in that order.
