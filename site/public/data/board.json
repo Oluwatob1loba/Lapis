@@ -1,0 +1,1705 @@
+{
+ "generated_at": "2026-12-23T14:15:04Z",
+ "as_of": "2026-12-22",
+ "tiles": [
+  {
+   "id": "growth_slack",
+   "rule_id": "US.T1.GROWTH_SLACK",
+   "rule_version": "1.0",
+   "title": "Growth and slack",
+   "label": "Expanding",
+   "sublabel": null,
+   "as_of": "2026-12-22",
+   "data_cutoff": "2026-12-12",
+   "computed_at": "2026-12-23T14:15:03Z",
+   "text": "Expanding when at least two of four gauges are strong (GDP 2q average at least 2.0 percent, payrolls 3-month average at least 100k, unemployment 3-month change at most 0.0 pp, claims 4-week average percentile at most 40). Contracting when at least two are weak (GDP below 1.0, payrolls below 50k, unemployment at least +0.3 pp, claims at least 80th) or when the Sahm rule is at least 0.50 pp. Otherwise Neutral.",
+   "evidence": {
+    "features": {
+     "score_sum": 2,
+     "sahm": -0.033
+    },
+    "sublabel": null,
+    "inputs": [
+     {
+      "series_id": "US.S1.GDP_REAL",
+      "obs_date": "2026-09-01",
+      "value": 4.3,
+      "feature": {
+       "two_quarter_avg_saar": 3.25
+      },
+      "score": 1
+     },
+     {
+      "series_id": "US.S1.PAYROLLS",
+      "obs_date": "2026-11-01",
+      "value": 159209.0,
+      "feature": {
+       "three_month_avg_change_k": 47.0
+      },
+      "score": -1
+     },
+     {
+      "series_id": "US.S1.UNRATE",
+      "obs_date": "2026-11-01",
+      "value": 4.0,
+      "feature": {
+       "three_month_change_pp": -0.1,
+       "sahm": -0.03
+      },
+      "score": 1
+     },
+     {
+      "series_id": "US.S2.CLAIMS",
+      "obs_date": "2026-12-12",
+      "value": 0.0,
+      "feature": {
+       "percentile_4wk_avg": 0.0
+      },
+      "score": 1
+     }
+    ],
+    "breadth": "3 of 4 expanding",
+    "missing": [],
+    "veto": false,
+    "ragged_edge": {
+     "as_of": "2026-12-22",
+     "data_cutoff": "2026-12-12",
+     "inputs": [
+      {
+       "series_id": "US.S1.GDP_REAL",
+       "last_obs_date": "2026-09-01",
+       "age_days": 112,
+       "freq": "Q",
+       "stale": false
+      },
+      {
+       "series_id": "US.S1.PAYROLLS",
+       "last_obs_date": "2026-11-01",
+       "age_days": 51,
+       "freq": "M",
+       "stale": false
+      },
+      {
+       "series_id": "US.S1.UNRATE",
+       "last_obs_date": "2026-11-01",
+       "age_days": 51,
+       "freq": "M",
+       "stale": false
+      },
+      {
+       "series_id": "US.S2.CLAIMS",
+       "last_obs_date": "2026-12-12",
+       "age_days": 10,
+       "freq": "W",
+       "stale": false
+      }
+     ],
+     "oldest_input_age_days": 112,
+     "stale_count": 0
+    },
+    "stale": false
+   },
+   "history": [
+    {
+     "as_of": "2022-01-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2022-02-28",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2022-03-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2022-04-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2022-05-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2022-06-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2022-07-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2022-08-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2022-09-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2022-10-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2022-11-30",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2022-12-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2023-01-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2023-02-28",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2023-03-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2023-04-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2023-05-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2023-06-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2023-07-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2023-08-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2023-09-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2023-10-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2023-11-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2023-12-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2024-01-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2024-02-29",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2024-03-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2024-04-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2024-05-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2024-06-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2024-07-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2024-08-31",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2024-09-30",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2024-10-31",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2024-11-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2024-12-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2025-01-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2025-02-28",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2025-03-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2025-04-30",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2025-05-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2025-06-30",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2025-07-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2025-08-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2025-09-30",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2025-10-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2025-11-30",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2025-12-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2026-01-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2026-02-28",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2026-03-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2026-04-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2026-05-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2026-06-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2026-07-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2026-08-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2026-09-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2026-10-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2026-11-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2026-12-22",
+     "label": "Expanding"
+    }
+   ],
+   "rule_sha256": "f11864dc583dbf595731d41389e4770e49e987e44f10940919d11f24b094f4bc"
+  },
+  {
+   "id": "inflation",
+   "rule_id": "US.T2.INFLATION",
+   "rule_version": "1.0",
+   "title": "Inflation",
+   "label": "Rising",
+   "sublabel": null,
+   "as_of": "2026-12-22",
+   "data_cutoff": "2026-12-22",
+   "computed_at": "2026-12-23T14:15:03Z",
+   "text": "Rising when at least two of three gauges are hot: core CPI or core PCE 3-month annualized at least 2.5 percent; 10y breakeven up at least 0.20 pp in 3 months or at the 80th percentile. Easing when at least two are cool: cores at or below 2.0 percent; breakeven at or below the 40th percentile. Otherwise Sticky.",
+   "evidence": {
+    "features": {
+     "hot": 2,
+     "cool": 0
+    },
+    "sublabel": null,
+    "inputs": [
+     {
+      "series_id": "US.S3.CPI_CORE",
+      "obs_date": "2026-11-01",
+      "value": 340.732,
+      "feature": {
+       "ann3m": 3.56,
+       "yoy": 2.93,
+       "hot": true,
+       "cool": false
+      },
+      "score": null
+     },
+     {
+      "series_id": "US.S3.PCE_CORE",
+      "obs_date": "2026-11-01",
+      "value": 131.71,
+      "feature": {
+       "ann3m": 3.71,
+       "yoy": 3.41,
+       "hot": true,
+       "cool": false
+      },
+      "score": null
+     },
+     {
+      "series_id": "US.S6.BREAKEVEN_10Y",
+      "obs_date": "2026-12-22",
+      "value": 2.16,
+      "feature": {
+       "chg3m_pp": -0.18,
+       "percentile": 44.2,
+       "hot": false,
+       "cool": false
+      },
+      "score": null
+     }
+    ],
+    "breadth": "2 of 3 hot",
+    "missing": [],
+    "veto": false,
+    "ragged_edge": {
+     "as_of": "2026-12-22",
+     "data_cutoff": "2026-12-22",
+     "inputs": [
+      {
+       "series_id": "US.S3.CPI_CORE",
+       "last_obs_date": "2026-11-01",
+       "age_days": 51,
+       "freq": "M",
+       "stale": false
+      },
+      {
+       "series_id": "US.S3.PCE_CORE",
+       "last_obs_date": "2026-11-01",
+       "age_days": 51,
+       "freq": "M",
+       "stale": false
+      },
+      {
+       "series_id": "US.S6.BREAKEVEN_10Y",
+       "last_obs_date": "2026-12-22",
+       "age_days": 0,
+       "freq": "D",
+       "stale": false
+      }
+     ],
+     "oldest_input_age_days": 51,
+     "stale_count": 0
+    },
+    "stale": false
+   },
+   "history": [
+    {
+     "as_of": "2022-01-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-02-28",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-03-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-04-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-05-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-06-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-07-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-08-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-09-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-11-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-12-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-01-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-02-28",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-03-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-04-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-05-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-06-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-07-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-08-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-09-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-11-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-12-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2024-01-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2024-02-29",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2024-03-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2024-04-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2024-05-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2024-06-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2024-07-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2024-08-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2024-09-30",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2024-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2024-11-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2024-12-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-01-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-02-28",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-03-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-04-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-05-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-06-30",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2025-07-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-08-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-09-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-11-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-12-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2026-01-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-02-28",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-03-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-04-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-05-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-06-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-07-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2026-08-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2026-09-30",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2026-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-11-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-12-22",
+     "label": "Rising"
+    }
+   ],
+   "rule_sha256": "89bc49908553825aec8c3cd2ec1547c8622d71a7600fdef94d6bd48a6be12332"
+  },
+  {
+   "id": "policy_liquidity",
+   "rule_id": "US.T3.POLICY_LIQUIDITY",
+   "rule_version": "1.0",
+   "title": "Policy and liquidity",
+   "label": "Tightening",
+   "sublabel": "Ample",
+   "as_of": "2026-12-22",
+   "data_cutoff": "2026-12-22",
+   "computed_at": "2026-12-23T14:15:03Z",
+   "text": "Policy: Tightening when EFFR 3-month change is at least +25 bp, Easing at most -25 bp, else On hold. Liquidity: Ample when the 13-week change in net liquidity is at the 60th percentile or above, Tight at the 30th or below, else Neutral.",
+   "evidence": {
+    "features": {
+     "real_policy_gap_pp": 0.73,
+     "priced_path_2y_minus_effr_bp": 71.0
+    },
+    "sublabel": "Ample",
+    "inputs": [
+     {
+      "series_id": "US.S4.EFFR",
+      "obs_date": "2026-12-22",
+      "value": 4.14,
+      "feature": {
+       "chg3m_bp": 26.0
+      },
+      "score": null
+     },
+     {
+      "series_id": "US.S4.NET_LIQ",
+      "obs_date": "2026-12-16",
+      "value": 5815.4,
+      "feature": {
+       "chg13w_bn": 65.9,
+       "percentile": 71.3
+      },
+      "score": null
+     }
+    ],
+    "breadth": "2 of 2 present",
+    "missing": [],
+    "veto": false,
+    "ragged_edge": {
+     "as_of": "2026-12-22",
+     "data_cutoff": "2026-12-22",
+     "inputs": [
+      {
+       "series_id": "US.S4.EFFR",
+       "last_obs_date": "2026-12-22",
+       "age_days": 0,
+       "freq": "D",
+       "stale": false
+      },
+      {
+       "series_id": "US.S4.NET_LIQ",
+       "last_obs_date": "2026-12-16",
+       "age_days": 6,
+       "freq": "W",
+       "stale": false
+      }
+     ],
+     "oldest_input_age_days": 6,
+     "stale_count": 0
+    },
+    "stale": false
+   },
+   "history": [
+    {
+     "as_of": "2022-01-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2022-02-28",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2022-03-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2022-04-30",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2022-05-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2022-06-30",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2022-07-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2022-08-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2022-09-30",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2022-10-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2022-11-30",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2022-12-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2023-01-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2023-02-28",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2023-03-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2023-04-30",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2023-05-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2023-06-30",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2023-07-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2023-08-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2023-09-30",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2023-10-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2023-11-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2023-12-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2024-01-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2024-02-29",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2024-03-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2024-04-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2024-05-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2024-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2024-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2024-08-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2024-09-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2024-10-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2024-11-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2024-12-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2025-01-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2025-02-28",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2025-03-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2025-04-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2025-05-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2025-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2025-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2025-08-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2025-09-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2025-10-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2025-11-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2025-12-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2026-01-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2026-02-28",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2026-03-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2026-04-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2026-05-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2026-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2026-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2026-08-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2026-09-30",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2026-10-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2026-11-30",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2026-12-22",
+     "label": "Tightening"
+    }
+   ],
+   "rule_sha256": "0990aacd388a12a241e39f9be720f606d90151e87c73cca9f6fe284e0adaa739"
+  },
+  {
+   "id": "external",
+   "rule_id": "US.T4.EXTERNAL",
+   "rule_version": "1.0",
+   "title": "External",
+   "label": "Strengthening",
+   "sublabel": "High",
+   "as_of": "2026-12-22",
+   "data_cutoff": "2026-12-22",
+   "computed_at": "2026-12-23T14:15:03Z",
+   "text": "Strengthening when the broad dollar is up at least 1.5 percent over 3 months, Weakening at most -1.5 percent, else Steady. Position: High at the 80th percentile or above, Low at the 20th or below, else Mid.",
+   "evidence": {
+    "features": {},
+    "sublabel": "High",
+    "inputs": [
+     {
+      "series_id": "US.S5.DOLLAR_BROAD",
+      "obs_date": "2026-12-18",
+      "value": 5.47,
+      "feature": {
+       "chg3m_pct": 5.47
+      },
+      "score": null
+     },
+     {
+      "series_id": "US.S5.DOLLAR_BROAD",
+      "obs_date": "2026-12-18",
+      "value": 94.8,
+      "feature": {
+       "percentile": 94.8
+      },
+      "score": null
+     }
+    ],
+    "breadth": "2 of 2 present",
+    "missing": [],
+    "veto": false,
+    "ragged_edge": {
+     "as_of": "2026-12-22",
+     "data_cutoff": "2026-12-22",
+     "inputs": [
+      {
+       "series_id": "US.S5.DOLLAR_BROAD",
+       "last_obs_date": "2026-12-18",
+       "age_days": 4,
+       "freq": "D",
+       "stale": false
+      },
+      {
+       "series_id": "US.S5.DOLLAR_BROAD",
+       "last_obs_date": "2026-12-18",
+       "age_days": 4,
+       "freq": "D",
+       "stale": false
+      }
+     ],
+     "oldest_input_age_days": 4,
+     "stale_count": 0
+    },
+    "stale": false
+   },
+   "history": [
+    {
+     "as_of": "2022-01-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2022-02-28",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2022-03-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2022-04-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2022-05-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2022-06-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2022-07-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2022-08-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2022-09-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2022-10-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2022-11-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2022-12-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2023-01-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2023-02-28",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2023-03-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2023-04-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2023-05-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2023-06-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2023-07-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2023-08-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2023-09-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2023-10-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2023-11-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2023-12-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2024-01-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2024-02-29",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2024-03-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2024-04-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2024-05-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2024-06-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2024-07-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2024-08-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2024-09-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2024-10-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2024-11-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2024-12-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2025-01-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2025-02-28",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2025-03-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2025-04-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2025-05-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2025-06-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2025-07-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2025-08-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2025-09-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2025-10-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2025-11-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2025-12-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2026-01-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2026-02-28",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2026-03-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2026-04-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2026-05-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2026-06-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2026-07-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2026-08-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2026-09-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2026-10-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2026-11-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2026-12-22",
+     "label": "Strengthening"
+    }
+   ],
+   "rule_sha256": "bf85984877ae80cc498063ac031cf00ca104b1475ff4bb74ef639c4110538f9f"
+  },
+  {
+   "id": "market_pricing",
+   "rule_id": "US.T5.MARKET_PRICING",
+   "rule_version": "1.0",
+   "title": "Market pricing",
+   "label": "Range-bound",
+   "sublabel": null,
+   "as_of": "2026-12-22",
+   "data_cutoff": "2026-12-22",
+   "computed_at": "2026-12-23T14:15:03Z",
+   "text": "Rising when the 10y nominal is up at least 15 bp over 63 trading days, Falling at most -15 bp, else Range-bound. Driver: real-led or breakeven-led by the larger absolute change. Curve panel labels all ten pairs on two axes with 10 bp cutoffs.",
+   "evidence": {
+    "features": {
+     "chg63_bp": 6.0,
+     "priced_path_2y_minus_effr_bp": 71.0,
+     "slope_10y_minus_effr_bp": 88.0,
+     "real_10y_percentile": 99.1,
+     "term_premium_chg63_bp": 2.0,
+     "curve_regimes": [
+      {
+       "pair": "3m2s",
+       "label": "3m2s bear flattener",
+       "direction": "bear",
+       "spread": "flattener",
+       "spread_chg_bp": -19.0,
+       "mean_leg_chg_bp": 18.5,
+       "short": "3m",
+       "long": "2y"
+      },
+      {
+       "pair": "3m5s",
+       "label": "3m5s bear flattener",
+       "direction": "bear",
+       "spread": "flattener",
+       "spread_chg_bp": -25.0,
+       "mean_leg_chg_bp": 15.5,
+       "short": "3m",
+       "long": "5y"
+      },
+      {
+       "pair": "3m10s",
+       "label": "3m10s bear flattener",
+       "direction": "bear",
+       "spread": "flattener",
+       "spread_chg_bp": -22.0,
+       "mean_leg_chg_bp": 17.0,
+       "short": "3m",
+       "long": "10y"
+      },
+      {
+       "pair": "3m30s",
+       "label": "3m30s bear flattener",
+       "direction": "bear",
+       "spread": "flattener",
+       "spread_chg_bp": -16.0,
+       "mean_leg_chg_bp": 20.0,
+       "short": "3m",
+       "long": "30y"
+      },
+      {
+       "pair": "2s5s",
+       "label": "2s5s little changed",
+       "direction": "unchanged",
+       "spread": "flat",
+       "spread_chg_bp": -6.0,
+       "mean_leg_chg_bp": 6.0,
+       "short": "2y",
+       "long": "5y"
+      },
+      {
+       "pair": "2s10s",
+       "label": "2s10s little changed",
+       "direction": "unchanged",
+       "spread": "flat",
+       "spread_chg_bp": -3.0,
+       "mean_leg_chg_bp": 7.5,
+       "short": "2y",
+       "long": "10y"
+      },
+      {
+       "pair": "2s30s",
+       "label": "2s30s little changed",
+       "direction": "bear",
+       "spread": "flat",
+       "spread_chg_bp": 3.0,
+       "mean_leg_chg_bp": 10.5,
+       "short": "2y",
+       "long": "30y"
+      },
+      {
+       "pair": "5s10s",
+       "label": "5s10s little changed",
+       "direction": "unchanged",
+       "spread": "flat",
+       "spread_chg_bp": 3.0,
+       "mean_leg_chg_bp": 4.5,
+       "short": "5y",
+       "long": "10y"
+      },
+      {
+       "pair": "5s30s",
+       "label": "5s30s little changed",
+       "direction": "unchanged",
+       "spread": "flat",
+       "spread_chg_bp": 9.0,
+       "mean_leg_chg_bp": 7.5,
+       "short": "5y",
+       "long": "30y"
+      },
+      {
+       "pair": "10s30s",
+       "label": "10s30s little changed",
+       "direction": "unchanged",
+       "spread": "flat",
+       "spread_chg_bp": 6.0,
+       "mean_leg_chg_bp": 9.0,
+       "short": "10y",
+       "long": "30y"
+      }
+     ]
+    },
+    "sublabel": null,
+    "inputs": [
+     {
+      "series_id": "US.S6.UST_10Y",
+      "obs_date": "2026-12-22",
+      "value": 5.02,
+      "feature": {
+       "chg63_bp": 6.0
+      },
+      "score": null
+     },
+     {
+      "series_id": "US.S6.TERM_PREM_10Y",
+      "obs_date": "2026-12-21",
+      "value": 0.653,
+      "feature": {},
+      "score": null
+     }
+    ],
+    "breadth": "2 of 2 present",
+    "missing": [],
+    "veto": false,
+    "ragged_edge": {
+     "as_of": "2026-12-22",
+     "data_cutoff": "2026-12-22",
+     "inputs": [
+      {
+       "series_id": "US.S6.UST_10Y",
+       "last_obs_date": "2026-12-22",
+       "age_days": 0,
+       "freq": "D",
+       "stale": false
+      },
+      {
+       "series_id": "US.S6.TERM_PREM_10Y",
+       "last_obs_date": "2026-12-21",
+       "age_days": 1,
+       "freq": "D",
+       "stale": false
+      }
+     ],
+     "oldest_input_age_days": 1,
+     "stale_count": 0
+    },
+    "stale": false
+   },
+   "history": [
+    {
+     "as_of": "2022-01-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-02-28",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-03-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-04-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-05-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-06-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-07-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2022-08-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-09-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-11-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2022-12-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-01-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2023-02-28",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-03-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2023-04-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2023-05-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2023-06-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-07-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-08-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-09-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-11-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2023-12-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2024-01-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2024-02-29",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2024-03-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2024-04-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2024-05-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2024-06-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2024-07-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2024-08-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2024-09-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2024-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2024-11-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2024-12-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-01-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-02-28",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2025-03-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2025-04-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2025-05-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-06-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2025-07-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2025-08-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2025-09-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2025-10-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2025-11-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2025-12-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2026-01-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-02-28",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2026-03-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-04-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2026-05-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-06-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2026-07-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-08-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-09-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-11-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2026-12-22",
+     "label": "Range-bound"
+    }
+   ],
+   "rule_sha256": "04db2a69734967943574c9f0b9e5dad266698873572acb8b8ba17e7fe504dc31"
+  }
+ ]
+}

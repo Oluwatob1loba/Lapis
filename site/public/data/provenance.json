@@ -1,0 +1,299 @@
+{
+ "tiles": [
+  {
+   "tile": "growth_slack",
+   "rule_id": "US.T1.GROWTH_SLACK",
+   "rule_version": "1.0",
+   "rule_sha256": "f11864dc583dbf595731d41389e4770e49e987e44f10940919d11f24b094f4bc",
+   "as_of": "2026-12-22",
+   "data_cutoff": "2026-12-12",
+   "computed_at": "2026-12-23T14:15:03Z",
+   "inputs": [
+    {
+     "series_id": "US.S1.GDP_REAL",
+     "obs_date": "2026-09-01",
+     "source": "BEA",
+     "units": "percent",
+     "revision_class": "benchmark",
+     "vintage": "philfed_rtdsm:ROUTPUT"
+    },
+    {
+     "series_id": "US.S1.PAYROLLS",
+     "obs_date": "2026-11-01",
+     "source": "BLS",
+     "units": "thousands",
+     "revision_class": "benchmark",
+     "vintage": "philfed_rtdsm:EMPLOY"
+    },
+    {
+     "series_id": "US.S1.UNRATE",
+     "obs_date": "2026-11-01",
+     "source": "BLS",
+     "units": "percent",
+     "revision_class": "routine",
+     "vintage": "philfed_rtdsm:RUC"
+    },
+    {
+     "series_id": "US.S2.CLAIMS",
+     "obs_date": "2026-12-12",
+     "source": "DOL via FRED ICSA (convenience_readonly)",
+     "units": "percentile",
+     "revision_class": "routine",
+     "vintage": "own"
+    }
+   ],
+   "missing": [],
+   "ragged_edge": {
+    "as_of": "2026-12-22",
+    "data_cutoff": "2026-12-12",
+    "inputs": [
+     {
+      "series_id": "US.S1.GDP_REAL",
+      "last_obs_date": "2026-09-01",
+      "age_days": 112,
+      "freq": "Q",
+      "stale": false
+     },
+     {
+      "series_id": "US.S1.PAYROLLS",
+      "last_obs_date": "2026-11-01",
+      "age_days": 51,
+      "freq": "M",
+      "stale": false
+     },
+     {
+      "series_id": "US.S1.UNRATE",
+      "last_obs_date": "2026-11-01",
+      "age_days": 51,
+      "freq": "M",
+      "stale": false
+     },
+     {
+      "series_id": "US.S2.CLAIMS",
+      "last_obs_date": "2026-12-12",
+      "age_days": 10,
+      "freq": "W",
+      "stale": false
+     }
+    ],
+    "oldest_input_age_days": 112,
+    "stale_count": 0
+   }
+  },
+  {
+   "tile": "inflation",
+   "rule_id": "US.T2.INFLATION",
+   "rule_version": "1.0",
+   "rule_sha256": "89bc49908553825aec8c3cd2ec1547c8622d71a7600fdef94d6bd48a6be12332",
+   "as_of": "2026-12-22",
+   "data_cutoff": "2026-12-22",
+   "computed_at": "2026-12-23T14:15:03Z",
+   "inputs": [
+    {
+     "series_id": "US.S3.CPI_CORE",
+     "obs_date": "2026-11-01",
+     "source": "BLS",
+     "units": "index",
+     "revision_class": "routine",
+     "vintage": "philfed_rtdsm:PCPIX"
+    },
+    {
+     "series_id": "US.S3.PCE_CORE",
+     "obs_date": "2026-11-01",
+     "source": "BEA",
+     "units": "index",
+     "revision_class": "routine",
+     "vintage": "philfed_rtdsm:PCONX"
+    },
+    {
+     "series_id": "US.S6.BREAKEVEN_10Y",
+     "obs_date": "2026-12-22",
+     "source": "Derived",
+     "units": "percent",
+     "revision_class": "never",
+     "vintage": "derived"
+    }
+   ],
+   "missing": [],
+   "ragged_edge": {
+    "as_of": "2026-12-22",
+    "data_cutoff": "2026-12-22",
+    "inputs": [
+     {
+      "series_id": "US.S3.CPI_CORE",
+      "last_obs_date": "2026-11-01",
+      "age_days": 51,
+      "freq": "M",
+      "stale": false
+     },
+     {
+      "series_id": "US.S3.PCE_CORE",
+      "last_obs_date": "2026-11-01",
+      "age_days": 51,
+      "freq": "M",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.BREAKEVEN_10Y",
+      "last_obs_date": "2026-12-22",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     }
+    ],
+    "oldest_input_age_days": 51,
+    "stale_count": 0
+   }
+  },
+  {
+   "tile": "policy_liquidity",
+   "rule_id": "US.T3.POLICY_LIQUIDITY",
+   "rule_version": "1.0",
+   "rule_sha256": "0990aacd388a12a241e39f9be720f606d90151e87c73cca9f6fe284e0adaa739",
+   "as_of": "2026-12-22",
+   "data_cutoff": "2026-12-22",
+   "computed_at": "2026-12-23T14:15:03Z",
+   "inputs": [
+    {
+     "series_id": "US.S4.EFFR",
+     "obs_date": "2026-12-22",
+     "source": "NY Fed",
+     "units": "percent",
+     "revision_class": "never",
+     "vintage": "none"
+    },
+    {
+     "series_id": "US.S4.NET_LIQ",
+     "obs_date": "2026-12-16",
+     "source": "Derived",
+     "units": "USD bn",
+     "revision_class": "routine",
+     "vintage": "derived"
+    }
+   ],
+   "missing": [],
+   "ragged_edge": {
+    "as_of": "2026-12-22",
+    "data_cutoff": "2026-12-22",
+    "inputs": [
+     {
+      "series_id": "US.S4.EFFR",
+      "last_obs_date": "2026-12-22",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S4.NET_LIQ",
+      "last_obs_date": "2026-12-16",
+      "age_days": 6,
+      "freq": "W",
+      "stale": false
+     }
+    ],
+    "oldest_input_age_days": 6,
+    "stale_count": 0
+   }
+  },
+  {
+   "tile": "external",
+   "rule_id": "US.T4.EXTERNAL",
+   "rule_version": "1.0",
+   "rule_sha256": "bf85984877ae80cc498063ac031cf00ca104b1475ff4bb74ef639c4110538f9f",
+   "as_of": "2026-12-22",
+   "data_cutoff": "2026-12-22",
+   "computed_at": "2026-12-23T14:15:03Z",
+   "inputs": [
+    {
+     "series_id": "US.S5.DOLLAR_BROAD",
+     "obs_date": "2026-12-18",
+     "source": "Fed H.10 via FRED DTWEXBGS (convenience_readonly)",
+     "units": "index",
+     "revision_class": "routine",
+     "vintage": "own"
+    },
+    {
+     "series_id": "US.S5.DOLLAR_BROAD",
+     "obs_date": "2026-12-18",
+     "source": "Fed H.10 via FRED DTWEXBGS (convenience_readonly)",
+     "units": "index",
+     "revision_class": "routine",
+     "vintage": "own"
+    }
+   ],
+   "missing": [],
+   "ragged_edge": {
+    "as_of": "2026-12-22",
+    "data_cutoff": "2026-12-22",
+    "inputs": [
+     {
+      "series_id": "US.S5.DOLLAR_BROAD",
+      "last_obs_date": "2026-12-18",
+      "age_days": 4,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S5.DOLLAR_BROAD",
+      "last_obs_date": "2026-12-18",
+      "age_days": 4,
+      "freq": "D",
+      "stale": false
+     }
+    ],
+    "oldest_input_age_days": 4,
+    "stale_count": 0
+   }
+  },
+  {
+   "tile": "market_pricing",
+   "rule_id": "US.T5.MARKET_PRICING",
+   "rule_version": "1.0",
+   "rule_sha256": "04db2a69734967943574c9f0b9e5dad266698873572acb8b8ba17e7fe504dc31",
+   "as_of": "2026-12-22",
+   "data_cutoff": "2026-12-22",
+   "computed_at": "2026-12-23T14:15:03Z",
+   "inputs": [
+    {
+     "series_id": "US.S6.UST_10Y",
+     "obs_date": "2026-12-22",
+     "source": "US Treasury",
+     "units": "percent",
+     "revision_class": "never",
+     "vintage": "none"
+    },
+    {
+     "series_id": "US.S6.TERM_PREM_10Y",
+     "obs_date": "2026-12-21",
+     "source": "NY Fed ACM",
+     "units": "percent",
+     "revision_class": "routine",
+     "vintage": "own"
+    }
+   ],
+   "missing": [],
+   "ragged_edge": {
+    "as_of": "2026-12-22",
+    "data_cutoff": "2026-12-22",
+    "inputs": [
+     {
+      "series_id": "US.S6.UST_10Y",
+      "last_obs_date": "2026-12-22",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.TERM_PREM_10Y",
+      "last_obs_date": "2026-12-21",
+      "age_days": 1,
+      "freq": "D",
+      "stale": false
+     }
+    ],
+    "oldest_input_age_days": 1,
+    "stale_count": 0
+   }
+  }
+ ]
+}

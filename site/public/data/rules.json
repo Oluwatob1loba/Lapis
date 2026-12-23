@@ -1,0 +1,81 @@
+{
+ "rules": [
+  {
+   "id": "US.T1.GROWTH_SLACK",
+   "version": "1.0",
+   "title": "Growth and slack",
+   "tile": "growth_slack",
+   "text": "Expanding when at least two of four gauges are strong (GDP 2q average at least 2.0 percent, payrolls 3-month average at least 100k, unemployment 3-month change at most 0.0 pp, claims 4-week average percentile at most 40). Contracting when at least two are weak (GDP below 1.0, payrolls below 50k, unemployment at least +0.3 pp, claims at least 80th) or when the Sahm rule is at least 0.50 pp. Otherwise Neutral.",
+   "inputs": [
+    "US.S1.GDP_REAL",
+    "US.S1.PAYROLLS",
+    "US.S1.UNRATE",
+    "US.S2.CLAIMS"
+   ],
+   "sha256": "f11864dc583dbf595731d41389e4770e49e987e44f10940919d11f24b094f4bc"
+  },
+  {
+   "id": "US.T2.INFLATION",
+   "version": "1.0",
+   "title": "Inflation",
+   "tile": "inflation",
+   "text": "Rising when at least two of three gauges are hot: core CPI or core PCE 3-month annualized at least 2.5 percent; 10y breakeven up at least 0.20 pp in 3 months or at the 80th percentile. Easing when at least two are cool: cores at or below 2.0 percent; breakeven at or below the 40th percentile. Otherwise Sticky.",
+   "inputs": [
+    "US.S3.CPI_CORE",
+    "US.S3.PCE_CORE",
+    "US.S6.BREAKEVEN_10Y"
+   ],
+   "sha256": "89bc49908553825aec8c3cd2ec1547c8622d71a7600fdef94d6bd48a6be12332"
+  },
+  {
+   "id": "US.T3.POLICY_LIQUIDITY",
+   "version": "1.0",
+   "title": "Policy and liquidity",
+   "tile": "policy_liquidity",
+   "text": "Policy: Tightening when EFFR 3-month change is at least +25 bp, Easing at most -25 bp, else On hold. Liquidity: Ample when the 13-week change in net liquidity is at the 60th percentile or above, Tight at the 30th or below, else Neutral.",
+   "inputs": [
+    "US.S4.EFFR",
+    "US.S4.NET_LIQ"
+   ],
+   "sha256": "0990aacd388a12a241e39f9be720f606d90151e87c73cca9f6fe284e0adaa739"
+  },
+  {
+   "id": "US.T4.EXTERNAL",
+   "version": "1.0",
+   "title": "External",
+   "tile": "external",
+   "text": "Strengthening when the broad dollar is up at least 1.5 percent over 3 months, Weakening at most -1.5 percent, else Steady. Position: High at the 80th percentile or above, Low at the 20th or below, else Mid.",
+   "inputs": [
+    "US.S5.DOLLAR_BROAD_CHG3M",
+    "US.S5.DOLLAR_BROAD_PCT"
+   ],
+   "sha256": "bf85984877ae80cc498063ac031cf00ca104b1475ff4bb74ef639c4110538f9f"
+  },
+  {
+   "id": "US.T5.MARKET_PRICING",
+   "version": "1.0",
+   "title": "Market pricing",
+   "tile": "market_pricing",
+   "text": "Rising when the 10y nominal is up at least 15 bp over 63 trading days, Falling at most -15 bp, else Range-bound. Driver: real-led or breakeven-led by the larger absolute change. Curve panel labels all ten pairs on two axes with 10 bp cutoffs.",
+   "inputs": [
+    "US.S6.UST_10Y",
+    "US.S6.UST_10Y_REAL",
+    "US.S6.BREAKEVEN_10Y",
+    "US.S6.TERM_PREM_10Y"
+   ],
+   "sha256": "04db2a69734967943574c9f0b9e5dad266698873572acb8b8ba17e7fe504dc31"
+  }
+ ],
+ "pairs": [
+  "3m2s",
+  "3m5s",
+  "3m10s",
+  "3m30s",
+  "2s5s",
+  "2s10s",
+  "2s30s",
+  "5s10s",
+  "5s30s",
+  "10s30s"
+ ]
+}

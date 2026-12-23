@@ -2,7 +2,7 @@
 __pycache__/
 .pytest_cache/
 .scratch/
-data/
+/data/
 .env
 site/node_modules/
 site/dist/
