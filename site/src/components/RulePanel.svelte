@@ -1,7 +1,7 @@
 <script>
   import { fmtDate, fmtDateTime, inputValue, featureSummary, shortName } from "../lib/format.js";
 
-  let { tile, rule = null, seriesMeta = {}, prov = null, annotate = (s) => s, onClose } = $props();
+  let { tile, rule = null, seriesMeta = {}, prov = null, annotate = (s) => s, onClose, bench = null } = $props();
 
   const TRIAL = {
     "US.T1.GROWTH_SLACK": "RT-US-001",
@@ -16,6 +16,8 @@
   let inputs = $derived(ev.inputs || []);
   let ragged = $derived(ev.ragged_edge || null);
   let ruleText = $derived(rule ? rule.text : tile.text || "");
+  let pct = (x) => (x === null || x === undefined ? "n/a" : Math.round(x * 100) + "%");
+  let benchRows = $derived(bench && bench.labels ? Object.entries(bench.labels) : []);
 
   function onKey(e) {
     if (e.key === "Escape") onClose && onClose();
@@ -82,9 +84,37 @@
       <p class="small">Oldest input is {ragged.oldest_input_age_days} days old; {ragged.stale_count} stale at 1.5 times the typical release lag.</p>
     {/if}
 
+    {#if bench && bench.sample && bench.sample.months}
+      <h3 class="sub">Against naive benchmarks</h3>
+      <p class="small">
+        {bench.sample.months} monthly records from {fmtDate(bench.sample.start)} to {fmtDate(bench.sample.end)}.
+        {#if bench.sample.months_missing_an_input}
+          In {bench.sample.months_missing_an_input} of them at least one input was missing.
+        {/if}
+        {bench.vintage_policy}
+      </p>
+      <table>
+        <thead><tr><th>Label</th><th class="r">Months</th><th class="r">Share</th></tr></thead>
+        <tbody>
+          {#each benchRows as [lab, v]}
+            <tr><td>{lab}</td><td class="r">{v.count}</td><td class="r">{pct(v.share)}</td></tr>
+          {/each}
+        </tbody>
+      </table>
+      <div class="kvline"><span class="k">Repeat last label</span><span class="v">{pct(bench.persistence_share)} of months (flip rate {pct(bench.flip_rate)})</span></div>
+      <div class="kvline"><span class="k">Always {bench.modal_label}</span><span class="v">{pct(bench.modal_share)} of months</span></div>
+      <div class="kvline"><span class="k">Runs</span><span class="v">{bench.runs.count} runs, median {bench.runs.median_months} months, longest {bench.runs.max_months}</span></div>
+      <div class="kvline"><span class="k">Hit rate after a change</span><span class="v">{bench.hit_rate.rate === null ? "n/a" : pct(bench.hit_rate.rate)} ({bench.hit_rate.hits} of {bench.hit_rate.n}; coin flip 50%)</span></div>
+      <p class="small">
+        After a label change, the hit rate is the share of times the reference feature ({bench.hit_rate.reference_feature})
+        moved in the same direction over the next {bench.hit_rate.horizon_months} months. A flat reading counts as a miss.
+        Reported as it is; no threshold was tuned to improve these numbers.
+      </p>
+    {/if}
+
     <h3 class="sub">Freeze and trial</h3>
     <div class="kvline"><span class="k">Rule hash</span><span class="v">{tile.rule_sha256}</span></div>
-    <div class="kvline"><span class="k">Trial row</span><span class="v">{TRIAL[tile.rule_id] || "n/a"} (planned, not run)</span></div>
+    <div class="kvline"><span class="k">Trial row</span><span class="v">{TRIAL[tile.rule_id] || "n/a"} {bench && bench.sample && bench.sample.months ? "(evaluated: benchmark report, not a pass or fail)" : "(planned, not run)"}</span></div>
     <div class="kvline"><span class="k">Definition</span><span class="v">docs/12_round4_us_state_rules.md</span></div>
     <p class="small">A change to any threshold, window or label map creates a new rule version and a new trial row. The old version stays on the site.</p>
 

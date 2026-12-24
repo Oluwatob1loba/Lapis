@@ -2,12 +2,13 @@
   import HistoryStrip from "./HistoryStrip.svelte";
   import { fmtDate, fmtDateTime, inputValue, polClass, shortName, featureSummary, tileRead } from "../lib/format.js";
 
-  let { tile, seriesMeta = {}, prov = null, annotate = (s) => s, onRule } = $props();
+  let { tile, seriesMeta = {}, prov = null, annotate = (s) => s, onRule, bench = null } = $props();
 
   let ev = $derived(tile.evidence || {});
   let read = $derived(tileRead(tile, seriesMeta));
   let missing = $derived(ev.missing || []);
   let scoreText = (s) => (s === 1 ? "+1" : s === -1 ? "\u22121" : s === 0 ? "0" : "\u00b7");
+  let pct = (x) => (x === null || x === undefined ? "n/a" : Math.round(x * 100) + "%");
 </script>
 
 <article class="tile" id={"tile-" + tile.id}>
@@ -25,7 +26,14 @@
 
   <div class="tile-read">{read}</div>
 
-  <HistoryStrip {tile} />
+  <HistoryStrip {tile} {bench} />
+
+  {#if bench && bench.sample && bench.sample.months}
+    <div class="benchline">
+      {bench.sample.months} months since {bench.sample.start.slice(0, 4)}. Naive benchmarks: repeat last label {pct(bench.persistence_share)},
+      always {bench.modal_label} {pct(bench.modal_share)}, hit rate after a change {bench.hit_rate.rate === null ? "n/a" : pct(bench.hit_rate.rate)} (n={bench.hit_rate.n}).
+    </div>
+  {/if}
 
   <table class="inputs">
     <thead>

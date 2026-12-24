@@ -358,15 +358,12 @@ def evaluate(conn: sqlite3.Connection, history_start: str = "2022-01-01") -> lis
             (rule["id"], RULE_VERSION),
         ).fetchone()
         if prev and prev["definition_sha256"] != rh:
-            trial = conn.execute(
-                "SELECT 1 FROM rule_trial WHERE rule_id=? AND rule_version=? AND outcome <> 'planned'",
-                (rule["id"], RULE_VERSION),
-            ).fetchone()
-            if not trial:
-                raise RuntimeError(
-                    f"Rule {rule['id']} v{RULE_VERSION} changed without a new trial row. "
-                    "Bump the version and add a rule_trial row first (docs/12 section 9.3)."
-                )
+            # A frozen rule never changes in place. Any change to a threshold, window, label map
+            # or input list needs a new version and its own rule_trial row (docs/12 section 9.3).
+            raise RuntimeError(
+                f"Rule {rule['id']} v{RULE_VERSION} changed. A frozen rule never changes in place: "
+                "bump the version and add a new rule_trial row first (docs/12 section 9.3)."
+            )
         conn.execute(
             """INSERT OR REPLACE INTO state_rule (rule_id, version, definition_sha256, state_kind,
                  inputs, formula, thresholds, window, label_map, effective_from, notes)

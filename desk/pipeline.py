@@ -4,7 +4,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import date
 
-from . import adapters, derive, export, ledger, rules, store
+from . import adapters, benchmarks, derive, export, ledger, rules, store
 from .config import TODAY, connect, core_series, init_db, load_series, register_series, utcnow
 
 TREASURY_START = 2005
@@ -80,13 +80,23 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
             got = adapters.fetch_treasury_columns(cols, kind, list(range(TREASURY_START, this_year + 1)))
         except Exception as e:  # noqa: BLE001
             for s in group:
-                errors[s["id"]] = str(e)[:200]
+                errors[s["id"]] = adapters.redact(str(e))[:200]
             continue
         for s in group:
             chunks = got.get(s["id"], [])
             n = _store_chunks(conn, s["id"], chunks, run_id)
             summary[s["id"]] = n
             total += n
+
+    # BLS series share one request per 10-year window
+    bls_group = [s for s in series if s.get("adapter") == "bls"]
+    bls_got: dict[str, list[dict]] = {}
+    if bls_group:
+        try:
+            bls_got = adapters.fetch_bls_many([s["source_series_id"] for s in bls_group], BLS_START, this_year)
+        except Exception as e:  # noqa: BLE001
+            for s in bls_group:
+                errors[s["id"]] = adapters.redact(str(e))[:200]
 
     for s in series:
         sid = s["id"]
@@ -95,7 +105,12 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
             continue
         try:
             if adapter == "bls":
-                chunks = adapters.fetch_bls(s["source_series_id"], BLS_START, this_year)
+                if sid in errors:
+                    continue
+                chunks = bls_got.get(s["source_series_id"], [])
+                if not chunks:
+                    errors[sid] = "BLS returned no data"
+                    continue
             elif adapter == "nyfed_effr":
                 chunks = adapters.fetch_effr("2010-01-01", TODAY)
             elif adapter == "nyfed_onrrp":
@@ -118,7 +133,7 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
                 errors[sid] = f"unknown adapter {adapter}"
                 continue
         except Exception as e:  # noqa: BLE001
-            errors[sid] = str(e)[:200]
+            errors[sid] = adapters.redact(str(e))[:200]
             continue
         if s.get("policy") == "ephemeral":
             rows = []
@@ -156,14 +171,18 @@ def run_derive(conn: sqlite3.Connection, ephemeral: dict | None = None) -> dict:
     return counts
 
 
-def run_rules(conn: sqlite3.Connection, history_start: str = "2022-01-01") -> dict:
+def run_rules(conn: sqlite3.Connection, history_start: str = "2010-01-01") -> dict:
     seed_trials(conn)
     records = rules.evaluate(conn, history_start)
     latest: dict[str, str] = {}
     for r in records:
         if r["as_of"] == max(x["as_of"] for x in records if x["rule_id"] == r["rule_id"]):
             latest[r["rule_id"]] = r["label"] + (f" / {r['sublabel']}" if r.get("sublabel") else "")
-    return {"records": len(records), "latest": latest}
+    bench = benchmarks.record(conn)
+    return {"records": len(records), "latest": latest,
+            "benchmarks": {k: {"months": v.get("sample", {}).get("months"),
+                               "persistence": v.get("persistence_share"),
+                               "modal": v.get("modal_share")} for k, v in bench.items()}}
 
 
 def run_export(conn: sqlite3.Connection) -> dict:
@@ -195,7 +214,7 @@ def doctor() -> dict:
     }
 
 
-def build(only: set[str] | None = None, history_start: str = "2022-01-01") -> dict:
+def build(only: set[str] | None = None, history_start: str = "2010-01-01") -> dict:
     conn = init()
     f = fetch_all(conn, only)
     d = run_derive(conn, f["ephemeral"])

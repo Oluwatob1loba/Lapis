@@ -84,24 +84,24 @@ Drafted in docs/12 (visual summary 05_round4_state_rules.html): five tile rules 
 
 ## Stage 1: US skeleton build
 
-**Built and running locally on 23 December 2026. Usable gate met locally. Still open: claim cards, RTDSM backfill, revision-sensitivity comparison, naive benchmark bands, formal Playwright suite, GitHub Pages deploy.**
+**Built and running locally on 23 December 2026. Usable gate met locally. Deployed to GitHub Pages on 23 December 2026. Follow-ups built on 24 December 2026: naive benchmark report and benchmark rows on the tiles. Still open: claim cards, RTDSM backfill, revision-sensitivity comparison, primary adapters for claims, Fed assets and broad dollar, golden values, formal Playwright suite.**
 
 Built on 23 December 2026:
 - Python package `desk`: `schema.sql` (13 tables, 3 views), `config.py`, `store.py` (gzip snapshots by sha256, bitemporal observation PK), `adapters.py` (Treasury CSV nominal and real, NY Fed EFFR and ON RRP, Treasury DTS TGA, BLS v2 in 10-year windows, BEA optional, FRED convenience read as ephemeral), `derive.py` (breakeven, net liquidity, claims percentile, dollar 3-month change and percentile), `rules.py` (five tile rules plus the curve classifier, version 1.0, freeze check), `ledger.py` (release ledger with best-of-four benchmark), `export.py`, `pipeline.py`, `cli.py` (`desk init|fetch|derive|rules|export|build`).
 - 22 series registered (19 core plus 3 derived features). All 19 core series present (real GDP and core PCE through `BEA_API_KEY` in the local `.env`). The 10y ACM term premium is live (NY Fed xls, sheet ACM Daily, column ACMTP10, 16,344 daily rows, latest 21 December 2026 at 0.653 percent). The raw level of the ephemeral FRED convenience series (claims, Fed assets, broad dollar) is never stored; only derived state is stored.
-- 300 state records at rule version 1.0 (60 monthly dates from 2022 to the latest, five rules). Six planned trial rows RT-US-001 to RT-US-006 written before the first evaluation.
+- 1,022 state records at rule version 1.0 (monthly dates from 2010-01-31 to 2026-12-23, five rules; history start moved from 2022 to 2010 on 24 December 2026). Six trial rows RT-US-001 to RT-US-006 written before the first evaluation; RT-US-001 to RT-US-005 are now `evaluated` with the benchmark report in `metrics_json`, RT-US-006 (curve regime) stays `planned`.
 - Release ledger: 4,529 rows in `data/release_ledger.jsonl`, latest 400 exported to the site.
 - Site: Vite + Svelte 5 + Observable Plot. Views: Board (top five, five tiles with label history dot strip, inputs table, provenance, rule panel), Inflation cockpit, Rates and curve, Releases, Glossary. Tooltip layer reads `config/glossary.yaml`.
-- Tests: 16 pytest tests pass (rules, curve classifier, store round trip, freeze check, stale state, glossary, registry, ephemeral writes nothing, snapshot redacts query and key, snapshot prune keeps newest, export contract, no state record with data_cutoff after as_of).
+- Tests: 22 pytest tests pass (rules, curve classifier, store round trip, freeze check, stale state, glossary, registry, ephemeral writes nothing, snapshot redacts query and key, snapshot prune keeps newest, export contract, no state record with data_cutoff after as_of; plus benchmark tests: persistence/modal/runs, hit rate, stale and incomplete months, trial row written, frozen rule raises even after evaluation, redaction of the BEA key).
 - Usable gate check: every tile renders from real data with provenance (yes); every label opens its rule and inputs (yes, rule panel); missing inputs show on the tile and in the rule panel (yes); stale state implemented in the pipeline and shown on the tile, unit-tested (yes); a rule change without a trial row raises an error (yes, tested).
 
 Original Stage 1 checklist, with status:
 - Repo scaffold, `desk doctor`, fetch adapters, store with policy enforcement, redaction, fetch budget, unit checks. Partial: adapters, store policy, redaction (URLs stored without query) done; `desk doctor`, fetch budget table seeding, unit checks pending.
 - 19 series, bitemporal store, provenance footer, five tiles with rules, top-five layer, M0 board, one cockpit, missing and stale states. Done.
-- `rule_trial` log active before the first rule test; claim cards for US graph edges; RTDSM backfill where terms and coverage are verified; naive benchmark bands on tile key series; revision-sensitivity comparison for state labels. Partial: trial rows done; claim cards, RTDSM backfill, benchmark bands on tiles, revision-sensitivity comparison pending.
+- `rule_trial` log active before the first rule test; claim cards for US graph edges; RTDSM backfill where terms and coverage are verified; naive benchmark bands on tile key series; revision-sensitivity comparison for state labels. Partial: trial rows done and first benchmark report recorded; benchmark rows on the tiles done (24 December 2026); claim cards, RTDSM backfill, revision-sensitivity comparison pending.
 - Release ledger fields and ragged-edge display; edge promotion columns; break register schema. Partial: release ledger and ragged edge done; edge rows and break register pending.
-- Tests: invariants, as-of query, golden values, export contract, guard tests (ephemeral writes nothing, no `api_key=` leaks, no causal edge without a claim card, no state record with `data_cutoff > as_of`, no smoothed state record, no forecast without intervals), three Playwright smoke tests. Partial: 15 pytest tests including the ephemeral-writes-nothing guard, the snapshot redaction guard, the export contract and the future-cutoff guard; golden values file and Playwright suite pending.
-- Local serve and GitHub Pages deploy. Partial: local serve works (`npm run preview`); Pages deploy pending.
+- Tests: invariants, as-of query, golden values, export contract, guard tests (ephemeral writes nothing, no `api_key=` leaks, no causal edge without a claim card, no state record with `data_cutoff > as_of`, no smoothed state record, no forecast without intervals), three Playwright smoke tests. Partial: 22 pytest tests including the ephemeral-writes-nothing guard, the snapshot redaction guard, the export contract, the future-cutoff guard and the benchmark contract; golden values file and Playwright suite pending.
+- Local serve and GitHub Pages deploy. Done: Pages live at https://oluwatob1loba.github.io/Lapis/ since 23 December 2026.
 - Pass the usable gate before Stage 2. Gate met locally; Stage 2 waits for owner go.
 
 Notes from 23 December 2026 afternoon (owner sources and questions):
@@ -116,6 +116,26 @@ Notes from 23 December 2026 afternoon (owner sources and questions):
 - README rewritten on 23 December 2026 after owner feedback: the front now states what the dashboard is, a table of where each piece stands (US defined and built; China, Nigeria, commodities, assets not started), what the dashboard shows today, and the licence. The round-by-round engineering history moved to the Build log section and docs/07.
 - Licence: MIT added (`LICENSE`, Copyright (c) 2026 Oluwatob1loba). The owner wants people to copy the repo and adapt it to their own countries, series and rules, so the earlier no-licence decision was reversed. The README says the licence covers the code and docs, not the data; data stays under each agency's terms and nothing from ICCO is redistributed.
 - The owner set Pages Source to GitHub Actions on 23 December 2026. The README and licence commit is pushed to trigger the first deploy.
+
+Follow-ups built on 24 December 2026 (naive benchmarks):
+- `desk/benchmarks.py`: for each of the five tile rules, reports label frequencies, the modal label and its share, the persistence share (repeat last month's label) and flip rate, run count, median and longest run, and a hit rate after a label change: did the reference feature the rule reads move in the same direction over the next 3 months (flat counts as a miss; coin flip 50 percent). No threshold or rule changed. `benchmarks.record` writes the report into the `rule_trial` rows (outcome `evaluated`, notes say it is a report, not a pass or fail).
+- History start moved from 2022-01-01 to 2010-01-01 in `pipeline.py` and `cli.py`, so the benchmark sample is 2010 to 2026 (about 205 months per rule). State records 300 to 1,022.
+- Freeze check hardened: a rule hash change now raises even when the trial row has been evaluated; any change needs a new version and a new trial row (test added).
+- BLS requests batched: `fetch_bls_many` sends all BLS series in one POST per 10-year window (3 requests per build instead of 9). BEA fetch retries on non-200 and takes a start year. `adapters.redact` strips the BEA key and any `UserID=` or `api_key=` from stored error strings.
+- Site: two benchmark rows under each history strip (repeat last label; always the modal label), a one-line benchmark summary on each tile, and an "Against naive benchmarks" section in the rule panel. Export adds `benchmarks.json`; `site/public/data/benchmarks.json` is generated. `data.js` loads it.
+- First report, as of 24 December 2026 (latest-vintage values, not a vintage-first replay):
+
+| Rule | Months | Modal label (share) | Repeat last label | Hit rate after a change (n) |
+|---|---|---|---|---|
+| Growth and slack | 205 | Expanding 77% | 91% | 26% (19) |
+| Inflation | 205 | Easing 47% | 77% | 20% (46) |
+| Policy and liquidity | 202 | On hold 76% | 93% | 40% (15) |
+| External | 204 | Steady 40% | 61% | 33% (79) |
+| Market pricing | 205 | Rising 35% | 53% | 36% (95) |
+
+- Plain reading, recorded as is: the labels are persistent and lagging. Repeat last label is right in 53 to 93 percent of months, so a rule adds information only when it flips. After a flip the reference feature moved the same way 3 months later in 20 to 40 percent of cases, below a coin flip: the flip tends to mark the end of a move, not its start. This is a description of the labels, not a verdict on the rules, and nothing was tuned.
+- Tests: 22 pass (6 new in `tests/test_benchmarks.py`). Site rebuilt and checked at 1280 and 420 px: 5 benchmark lines, 5 strips with benchmark rows, rule panel shows the benchmark section, 0 console errors, 0 horizontal overflow.
+- `.gitignore`: added `.workbuddy-ai/` (local automation memory created by the scheduler run).
 
 ## Stage 2: China module
 

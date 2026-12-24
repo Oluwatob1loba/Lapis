@@ -106,6 +106,7 @@
         {seriesMap}
         {provByTile}
         {annotate}
+        benchmarks={data.benchmarks.rules}
         onRule={(t) => (ruleTile = t)}
       />
     {:else if route === "inflation"}
@@ -119,9 +120,10 @@
     {/if}
 
     <div class="footer-note">
-      Macro Desk, Stage 1 US skeleton. Sources: US Treasury, NY Fed, Treasury DTS, BLS, BEA, and DOL via FRED as an
+      Macro Desk, United States module. Sources: US Treasury, NY Fed, Treasury DTS, BLS, BEA, and DOL via FRED as an
       ephemeral convenience read. Labels are outputs of rule version 1.0 in <span class="small">docs/12</span>; they are
-      descriptions of the current state, not forecasts. Every tile opens its rule, inputs, timing and sources.
+      descriptions of the current state, not forecasts. Every tile opens its rule, inputs, timing, sources and how the
+      rule has scored against naive benchmarks.
     </div>
   {/if}
 </main>
@@ -137,6 +139,7 @@
     {seriesMap}
     prov={provByTile[ruleTile.id]}
     {annotate}
+    bench={data.benchmarks.rules[ruleTile.rule_id] || null}
     onClose={() => (ruleTile = null)}
   />
 {/if}

@@ -264,8 +264,17 @@ def test_export_contract():
         assert t["evidence"]["inputs"], f"{t['id']} has no inputs"
         assert t["label"] not in ("insufficient", "")
         assert len(t["history"]) > 0
-    for name in ("series.json", "glossary.json", "provenance.json", "releases.json"):
+    for name in ("series.json", "glossary.json", "provenance.json", "releases.json", "benchmarks.json"):
         assert (base / name).exists()
+    bench = json.loads((base / "benchmarks.json").read_text(encoding="utf-8"))
+    assert len(bench["rules"]) == 5
+    for rid, rep in bench["rules"].items():
+        assert rep["sample"]["months"] > 0, rid
+        assert rep["modal_label"] in rep["labels"], rid
+        assert 0.0 <= rep["modal_share"] <= 1.0
+        assert 0.0 <= rep["persistence_share"] <= 1.0
+        assert rep["hit_rate"]["coin_flip"] == 0.5
+        assert rep["hit_rate"]["rate"] is None or 0.0 <= rep["hit_rate"]["rate"] <= 1.0
 
 
 def test_no_state_record_with_future_cutoff():

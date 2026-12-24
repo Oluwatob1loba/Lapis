@@ -21,12 +21,12 @@ def main(argv: list[str] | None = None) -> int:
     pf.add_argument("--only", default="", help="comma-separated series ids")
     sub.add_parser("derive", help="recompute derived series from stored data")
     pr = sub.add_parser("rules", help="evaluate the state rules")
-    pr.add_argument("--history-start", default="2022-01-01")
+    pr.add_argument("--history-start", default="2010-01-01")
     sub.add_parser("export", help="write the site JSON")
     sub.add_parser("doctor", help="check the local setup, database and keys")
     pb = sub.add_parser("build", help="full pipeline: init, fetch, derive, rules, export")
     pb.add_argument("--only", default="", help="comma-separated series ids")
-    pb.add_argument("--history-start", default="2022-01-01")
+    pb.add_argument("--history-start", default="2010-01-01")
     args = p.parse_args(argv)
 
     if args.cmd == "init":

@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-23T14:15:04Z",
- "as_of": "2026-12-22",
+ "generated_at": "2026-12-24T07:36:27Z",
+ "as_of": "2026-12-23",
  "tiles": [
   {
    "id": "growth_slack",
@@ -9,9 +9,9 @@
    "title": "Growth and slack",
    "label": "Expanding",
    "sublabel": null,
-   "as_of": "2026-12-22",
+   "as_of": "2026-12-23",
    "data_cutoff": "2026-12-12",
-   "computed_at": "2026-12-23T14:15:03Z",
+   "computed_at": "2026-12-24T07:36:20Z",
    "text": "Expanding when at least two of four gauges are strong (GDP 2q average at least 2.0 percent, payrolls 3-month average at least 100k, unemployment 3-month change at most 0.0 pp, claims 4-week average percentile at most 40). Contracting when at least two are weak (GDP below 1.0, payrolls below 50k, unemployment at least +0.3 pp, claims at least 80th) or when the Sahm rule is at least 0.50 pp. Otherwise Neutral.",
    "evidence": {
     "features": {
@@ -62,44 +62,620 @@
     "missing": [],
     "veto": false,
     "ragged_edge": {
-     "as_of": "2026-12-22",
+     "as_of": "2026-12-23",
      "data_cutoff": "2026-12-12",
      "inputs": [
       {
        "series_id": "US.S1.GDP_REAL",
        "last_obs_date": "2026-09-01",
-       "age_days": 112,
+       "age_days": 113,
        "freq": "Q",
        "stale": false
       },
       {
        "series_id": "US.S1.PAYROLLS",
        "last_obs_date": "2026-11-01",
-       "age_days": 51,
+       "age_days": 52,
        "freq": "M",
        "stale": false
       },
       {
        "series_id": "US.S1.UNRATE",
        "last_obs_date": "2026-11-01",
-       "age_days": 51,
+       "age_days": 52,
        "freq": "M",
        "stale": false
       },
       {
        "series_id": "US.S2.CLAIMS",
        "last_obs_date": "2026-12-12",
-       "age_days": 10,
+       "age_days": 11,
        "freq": "W",
        "stale": false
       }
      ],
-     "oldest_input_age_days": 112,
+     "oldest_input_age_days": 113,
      "stale_count": 0
     },
     "stale": false
    },
    "history": [
+    {
+     "as_of": "2010-01-31",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2010-02-28",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2010-03-31",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2010-04-30",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2010-05-31",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2010-06-30",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2010-07-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2010-08-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2010-09-30",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2010-10-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2010-11-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2010-12-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2011-01-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2011-02-28",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2011-03-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2011-04-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2011-05-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2011-06-30",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2011-07-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2011-08-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2011-09-30",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2011-10-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2011-11-30",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2011-12-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2012-01-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2012-02-29",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2012-03-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2012-04-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2012-05-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2012-06-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2012-07-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2012-08-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2012-09-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2012-10-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2012-11-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2012-12-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2013-01-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2013-02-28",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2013-03-31",
+     "label": "Neutral"
+    },
+    {
+     "as_of": "2013-04-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2013-05-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2013-06-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2013-07-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2013-08-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2013-09-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2013-10-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2013-11-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2013-12-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2014-01-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2014-02-28",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2014-03-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2014-04-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2014-05-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2014-06-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2014-07-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2014-08-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2014-09-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2014-10-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2014-11-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2014-12-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2015-01-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2015-02-28",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2015-03-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2015-04-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2015-05-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2015-06-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2015-07-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2015-08-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2015-09-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2015-10-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2015-11-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2015-12-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2016-01-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2016-02-29",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2016-03-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2016-04-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2016-05-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2016-06-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2016-07-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2016-08-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2016-09-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2016-10-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2016-11-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2016-12-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2017-01-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2017-02-28",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2017-03-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2017-04-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2017-05-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2017-06-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2017-07-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2017-08-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2017-09-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2017-10-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2017-11-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2017-12-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2018-01-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2018-02-28",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2018-03-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2018-04-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2018-05-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2018-06-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2018-07-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2018-08-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2018-09-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2018-10-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2018-11-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2018-12-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2019-01-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2019-02-28",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2019-03-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2019-04-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2019-05-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2019-06-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2019-07-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2019-08-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2019-09-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2019-10-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2019-11-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2019-12-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2020-01-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2020-02-29",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2020-03-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2020-04-30",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2020-05-31",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2020-06-30",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2020-07-31",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2020-08-31",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2020-09-30",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2020-10-31",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2020-11-30",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2020-12-31",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2021-01-31",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2021-02-28",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2021-03-31",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2021-04-30",
+     "label": "Contracting"
+    },
+    {
+     "as_of": "2021-05-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2021-06-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2021-07-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2021-08-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2021-09-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2021-10-31",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2021-11-30",
+     "label": "Expanding"
+    },
+    {
+     "as_of": "2021-12-31",
+     "label": "Expanding"
+    },
     {
      "as_of": "2022-01-31",
      "label": "Expanding"
@@ -339,6 +915,10 @@
     {
      "as_of": "2026-12-22",
      "label": "Expanding"
+    },
+    {
+     "as_of": "2026-12-23",
+     "label": "Expanding"
     }
    ],
    "rule_sha256": "f11864dc583dbf595731d41389e4770e49e987e44f10940919d11f24b094f4bc"
@@ -350,9 +930,9 @@
    "title": "Inflation",
    "label": "Rising",
    "sublabel": null,
-   "as_of": "2026-12-22",
-   "data_cutoff": "2026-12-22",
-   "computed_at": "2026-12-23T14:15:03Z",
+   "as_of": "2026-12-23",
+   "data_cutoff": "2026-12-23",
+   "computed_at": "2026-12-24T07:36:20Z",
    "text": "Rising when at least two of three gauges are hot: core CPI or core PCE 3-month annualized at least 2.5 percent; 10y breakeven up at least 0.20 pp in 3 months or at the 80th percentile. Easing when at least two are cool: cores at or below 2.0 percent; breakeven at or below the 40th percentile. Otherwise Sticky.",
    "evidence": {
     "features": {
@@ -387,11 +967,11 @@
      },
      {
       "series_id": "US.S6.BREAKEVEN_10Y",
-      "obs_date": "2026-12-22",
-      "value": 2.16,
+      "obs_date": "2026-12-23",
+      "value": 2.17,
       "feature": {
-       "chg3m_pp": -0.18,
-       "percentile": 44.2,
+       "chg3m_pp": -0.16,
+       "percentile": 45.0,
        "hot": false,
        "cool": false
       },
@@ -402,37 +982,613 @@
     "missing": [],
     "veto": false,
     "ragged_edge": {
-     "as_of": "2026-12-22",
-     "data_cutoff": "2026-12-22",
+     "as_of": "2026-12-23",
+     "data_cutoff": "2026-12-23",
      "inputs": [
       {
        "series_id": "US.S3.CPI_CORE",
        "last_obs_date": "2026-11-01",
-       "age_days": 51,
+       "age_days": 52,
        "freq": "M",
        "stale": false
       },
       {
        "series_id": "US.S3.PCE_CORE",
        "last_obs_date": "2026-11-01",
-       "age_days": 51,
+       "age_days": 52,
        "freq": "M",
        "stale": false
       },
       {
        "series_id": "US.S6.BREAKEVEN_10Y",
-       "last_obs_date": "2026-12-22",
+       "last_obs_date": "2026-12-23",
        "age_days": 0,
        "freq": "D",
        "stale": false
       }
      ],
-     "oldest_input_age_days": 51,
+     "oldest_input_age_days": 52,
      "stale_count": 0
     },
     "stale": false
    },
    "history": [
+    {
+     "as_of": "2010-01-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2010-02-28",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2010-03-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2010-04-30",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2010-05-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2010-06-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2010-07-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2010-08-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2010-09-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2010-10-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2010-11-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2010-12-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2011-01-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2011-02-28",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2011-03-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2011-04-30",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2011-05-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2011-06-30",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2011-07-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2011-08-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2011-09-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2011-10-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2011-11-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2011-12-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2012-01-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2012-02-29",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2012-03-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2012-04-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2012-05-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2012-06-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2012-07-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2012-08-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2012-09-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2012-10-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2012-11-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2012-12-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2013-01-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2013-02-28",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2013-03-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2013-04-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2013-05-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2013-06-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2013-07-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2013-08-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2013-09-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2013-10-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2013-11-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2013-12-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2014-01-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2014-02-28",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2014-03-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2014-04-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2014-05-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2014-06-30",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2014-07-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2014-08-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2014-09-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2014-10-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2014-11-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2014-12-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2015-01-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2015-02-28",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2015-03-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2015-04-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2015-05-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2015-06-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2015-07-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2015-08-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2015-09-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2015-10-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2015-11-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2015-12-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2016-01-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2016-02-29",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2016-03-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2016-04-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2016-05-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2016-06-30",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2016-07-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2016-08-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2016-09-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2016-10-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2016-11-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2016-12-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2017-01-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2017-02-28",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2017-03-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2017-04-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2017-05-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2017-06-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2017-07-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2017-08-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2017-09-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2017-10-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2017-11-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2017-12-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2018-01-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2018-02-28",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2018-03-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2018-04-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2018-05-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2018-06-30",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2018-07-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2018-08-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2018-09-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2018-10-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2018-11-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2018-12-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2019-01-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2019-02-28",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2019-03-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2019-04-30",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2019-05-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2019-06-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2019-07-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2019-08-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2019-09-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2019-10-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2019-11-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2019-12-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2020-01-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2020-02-29",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2020-03-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2020-04-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2020-05-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2020-06-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2020-07-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2020-08-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2020-09-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2020-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2020-11-30",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2020-12-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2021-01-31",
+     "label": "Sticky"
+    },
+    {
+     "as_of": "2021-02-28",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-03-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-04-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-05-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-06-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-07-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-08-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-09-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-11-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-12-31",
+     "label": "Rising"
+    },
     {
      "as_of": "2022-01-31",
      "label": "Rising"
@@ -672,6 +1828,10 @@
     {
      "as_of": "2026-12-22",
      "label": "Rising"
+    },
+    {
+     "as_of": "2026-12-23",
+     "label": "Rising"
     }
    ],
    "rule_sha256": "89bc49908553825aec8c3cd2ec1547c8622d71a7600fdef94d6bd48a6be12332"
@@ -683,14 +1843,14 @@
    "title": "Policy and liquidity",
    "label": "Tightening",
    "sublabel": "Ample",
-   "as_of": "2026-12-22",
+   "as_of": "2026-12-23",
    "data_cutoff": "2026-12-22",
-   "computed_at": "2026-12-23T14:15:03Z",
+   "computed_at": "2026-12-24T07:36:20Z",
    "text": "Policy: Tightening when EFFR 3-month change is at least +25 bp, Easing at most -25 bp, else On hold. Liquidity: Ample when the 13-week change in net liquidity is at the 60th percentile or above, Tight at the 30th or below, else Neutral.",
    "evidence": {
     "features": {
      "real_policy_gap_pp": 0.73,
-     "priced_path_2y_minus_effr_bp": 71.0
+     "priced_path_2y_minus_effr_bp": 72.0
     },
     "sublabel": "Ample",
     "inputs": [
@@ -718,30 +1878,594 @@
     "missing": [],
     "veto": false,
     "ragged_edge": {
-     "as_of": "2026-12-22",
+     "as_of": "2026-12-23",
      "data_cutoff": "2026-12-22",
      "inputs": [
       {
        "series_id": "US.S4.EFFR",
        "last_obs_date": "2026-12-22",
-       "age_days": 0,
+       "age_days": 1,
        "freq": "D",
        "stale": false
       },
       {
        "series_id": "US.S4.NET_LIQ",
        "last_obs_date": "2026-12-16",
-       "age_days": 6,
+       "age_days": 7,
        "freq": "W",
        "stale": false
       }
      ],
-     "oldest_input_age_days": 6,
+     "oldest_input_age_days": 7,
      "stale_count": 0
     },
     "stale": false
    },
    "history": [
+    {
+     "as_of": "2010-04-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2010-05-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2010-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2010-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2010-08-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2010-09-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2010-10-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2010-11-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2010-12-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2011-01-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2011-02-28",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2011-03-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2011-04-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2011-05-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2011-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2011-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2011-08-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2011-09-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2011-10-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2011-11-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2011-12-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2012-01-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2012-02-29",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2012-03-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2012-04-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2012-05-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2012-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2012-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2012-08-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2012-09-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2012-10-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2012-11-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2012-12-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2013-01-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2013-02-28",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2013-03-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2013-04-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2013-05-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2013-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2013-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2013-08-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2013-09-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2013-10-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2013-11-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2013-12-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2014-01-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2014-02-28",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2014-03-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2014-04-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2014-05-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2014-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2014-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2014-08-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2014-09-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2014-10-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2014-11-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2014-12-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2015-01-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2015-02-28",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2015-03-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2015-04-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2015-05-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2015-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2015-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2015-08-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2015-09-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2015-10-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2015-11-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2015-12-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2016-01-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2016-02-29",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2016-03-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2016-04-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2016-05-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2016-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2016-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2016-08-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2016-09-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2016-10-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2016-11-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2016-12-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2017-01-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2017-02-28",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2017-03-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2017-04-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2017-05-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2017-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2017-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2017-08-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2017-09-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2017-10-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2017-11-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2017-12-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2018-01-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2018-02-28",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2018-03-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2018-04-30",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2018-05-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2018-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2018-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2018-08-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2018-09-30",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2018-10-31",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2018-11-30",
+     "label": "Tightening"
+    },
+    {
+     "as_of": "2018-12-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2019-01-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2019-02-28",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2019-03-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2019-04-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2019-05-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2019-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2019-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2019-08-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2019-09-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2019-10-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2019-11-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2019-12-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2020-01-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2020-02-29",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2020-03-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2020-04-30",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2020-05-31",
+     "label": "Easing"
+    },
+    {
+     "as_of": "2020-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2020-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2020-08-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2020-09-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2020-10-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2020-11-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2020-12-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2021-01-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2021-02-28",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2021-03-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2021-04-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2021-05-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2021-06-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2021-07-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2021-08-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2021-09-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2021-10-31",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2021-11-30",
+     "label": "On hold"
+    },
+    {
+     "as_of": "2021-12-31",
+     "label": "On hold"
+    },
     {
      "as_of": "2022-01-31",
      "label": "On hold"
@@ -981,6 +2705,10 @@
     {
      "as_of": "2026-12-22",
      "label": "Tightening"
+    },
+    {
+     "as_of": "2026-12-23",
+     "label": "Tightening"
     }
    ],
    "rule_sha256": "0990aacd388a12a241e39f9be720f606d90151e87c73cca9f6fe284e0adaa739"
@@ -990,11 +2718,11 @@
    "rule_id": "US.T4.EXTERNAL",
    "rule_version": "1.0",
    "title": "External",
-   "label": "Strengthening",
+   "label": "stale",
    "sublabel": "High",
-   "as_of": "2026-12-22",
-   "data_cutoff": "2026-12-22",
-   "computed_at": "2026-12-23T14:15:03Z",
+   "as_of": "2026-12-23",
+   "data_cutoff": "2026-12-23",
+   "computed_at": "2026-12-24T07:36:20Z",
    "text": "Strengthening when the broad dollar is up at least 1.5 percent over 3 months, Weakening at most -1.5 percent, else Steady. Position: High at the 80th percentile or above, Low at the 20th or below, else Mid.",
    "evidence": {
     "features": {},
@@ -1023,30 +2751,606 @@
     "missing": [],
     "veto": false,
     "ragged_edge": {
-     "as_of": "2026-12-22",
-     "data_cutoff": "2026-12-22",
+     "as_of": "2026-12-23",
+     "data_cutoff": "2026-12-23",
      "inputs": [
       {
        "series_id": "US.S5.DOLLAR_BROAD",
        "last_obs_date": "2026-12-18",
-       "age_days": 4,
+       "age_days": 5,
        "freq": "D",
-       "stale": false
+       "stale": true
       },
       {
        "series_id": "US.S5.DOLLAR_BROAD",
        "last_obs_date": "2026-12-18",
-       "age_days": 4,
+       "age_days": 5,
        "freq": "D",
-       "stale": false
+       "stale": true
       }
      ],
-     "oldest_input_age_days": 4,
-     "stale_count": 0
+     "oldest_input_age_days": 5,
+     "stale_count": 2
     },
-    "stale": false
+    "stale": true
    },
    "history": [
+    {
+     "as_of": "2010-01-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2010-02-28",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2010-03-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2010-04-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2010-05-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2010-06-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2010-07-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2010-08-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2010-09-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2010-10-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2010-11-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2010-12-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2011-01-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2011-02-28",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2011-03-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2011-04-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2011-05-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2011-06-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2011-07-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2011-08-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2011-09-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2011-10-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2011-11-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2011-12-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2012-01-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2012-02-29",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2012-03-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2012-04-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2012-05-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2012-06-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2012-07-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2012-08-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2012-09-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2012-10-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2012-11-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2012-12-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2013-01-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2013-02-28",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2013-03-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2013-04-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2013-05-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2013-06-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2013-07-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2013-08-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2013-09-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2013-10-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2013-11-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2013-12-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2014-01-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2014-02-28",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2014-03-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2014-04-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2014-05-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2014-06-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2014-07-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2014-08-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2014-09-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2014-10-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2014-11-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2014-12-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2015-01-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2015-02-28",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2015-03-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2015-04-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2015-05-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2015-06-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2015-07-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2015-08-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2015-09-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2015-10-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2015-11-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2015-12-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2016-01-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2016-02-29",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2016-03-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2016-04-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2016-05-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2016-06-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2016-07-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2016-08-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2016-09-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2016-10-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2016-11-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2016-12-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2017-01-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2017-02-28",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2017-03-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2017-04-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2017-05-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2017-06-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2017-07-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2017-08-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2017-09-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2017-10-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2017-11-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2017-12-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2018-01-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2018-02-28",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2018-03-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2018-04-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2018-05-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2018-06-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2018-07-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2018-08-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2018-09-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2018-10-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2018-11-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2018-12-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2019-01-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2019-02-28",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2019-03-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2019-04-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2019-05-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2019-06-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2019-07-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2019-08-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2019-09-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2019-10-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2019-11-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2019-12-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2020-01-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2020-02-29",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2020-03-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2020-04-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2020-05-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2020-06-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2020-07-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2020-08-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2020-09-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2020-10-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2020-11-30",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2020-12-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2021-01-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2021-02-28",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2021-03-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2021-04-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2021-05-31",
+     "label": "Weakening"
+    },
+    {
+     "as_of": "2021-06-30",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2021-07-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2021-08-31",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2021-09-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2021-10-31",
+     "label": "Steady"
+    },
+    {
+     "as_of": "2021-11-30",
+     "label": "Strengthening"
+    },
+    {
+     "as_of": "2021-12-31",
+     "label": "Steady"
+    },
     {
      "as_of": "2022-01-31",
      "label": "Strengthening"
@@ -1286,6 +3590,10 @@
     {
      "as_of": "2026-12-22",
      "label": "Strengthening"
+    },
+    {
+     "as_of": "2026-12-23",
+     "label": "stale"
     }
    ],
    "rule_sha256": "bf85984877ae80cc498063ac031cf00ca104b1475ff4bb74ef639c4110538f9f"
@@ -1297,25 +3605,25 @@
    "title": "Market pricing",
    "label": "Range-bound",
    "sublabel": null,
-   "as_of": "2026-12-22",
-   "data_cutoff": "2026-12-22",
-   "computed_at": "2026-12-23T14:15:03Z",
+   "as_of": "2026-12-23",
+   "data_cutoff": "2026-12-23",
+   "computed_at": "2026-12-24T07:36:20Z",
    "text": "Rising when the 10y nominal is up at least 15 bp over 63 trading days, Falling at most -15 bp, else Range-bound. Driver: real-led or breakeven-led by the larger absolute change. Curve panel labels all ten pairs on two axes with 10 bp cutoffs.",
    "evidence": {
     "features": {
-     "chg63_bp": 6.0,
-     "priced_path_2y_minus_effr_bp": 71.0,
-     "slope_10y_minus_effr_bp": 88.0,
+     "chg63_bp": 7.0,
+     "priced_path_2y_minus_effr_bp": 72.0,
+     "slope_10y_minus_effr_bp": 89.0,
      "real_10y_percentile": 99.1,
-     "term_premium_chg63_bp": 2.0,
+     "term_premium_chg63_bp": 8.5,
      "curve_regimes": [
       {
        "pair": "3m2s",
        "label": "3m2s bear flattener",
        "direction": "bear",
        "spread": "flattener",
-       "spread_chg_bp": -19.0,
-       "mean_leg_chg_bp": 18.5,
+       "spread_chg_bp": -15.0,
+       "mean_leg_chg_bp": 22.5,
        "short": "3m",
        "long": "2y"
       },
@@ -1324,8 +3632,8 @@
        "label": "3m5s bear flattener",
        "direction": "bear",
        "spread": "flattener",
-       "spread_chg_bp": -25.0,
-       "mean_leg_chg_bp": 15.5,
+       "spread_chg_bp": -26.0,
+       "mean_leg_chg_bp": 17.0,
        "short": "3m",
        "long": "5y"
       },
@@ -1334,8 +3642,8 @@
        "label": "3m10s bear flattener",
        "direction": "bear",
        "spread": "flattener",
-       "spread_chg_bp": -22.0,
-       "mean_leg_chg_bp": 17.0,
+       "spread_chg_bp": -23.0,
+       "mean_leg_chg_bp": 18.5,
        "short": "3m",
        "long": "10y"
       },
@@ -1344,28 +3652,28 @@
        "label": "3m30s bear flattener",
        "direction": "bear",
        "spread": "flattener",
-       "spread_chg_bp": -16.0,
-       "mean_leg_chg_bp": 20.0,
+       "spread_chg_bp": -17.0,
+       "mean_leg_chg_bp": 21.5,
        "short": "3m",
        "long": "30y"
       },
       {
        "pair": "2s5s",
-       "label": "2s5s little changed",
+       "label": "2s5s flatter, direction mixed",
        "direction": "unchanged",
-       "spread": "flat",
-       "spread_chg_bp": -6.0,
-       "mean_leg_chg_bp": 6.0,
+       "spread": "flattener",
+       "spread_chg_bp": -11.0,
+       "mean_leg_chg_bp": 9.5,
        "short": "2y",
        "long": "5y"
       },
       {
        "pair": "2s10s",
        "label": "2s10s little changed",
-       "direction": "unchanged",
+       "direction": "bear",
        "spread": "flat",
-       "spread_chg_bp": -3.0,
-       "mean_leg_chg_bp": 7.5,
+       "spread_chg_bp": -8.0,
+       "mean_leg_chg_bp": 11.0,
        "short": "2y",
        "long": "10y"
       },
@@ -1374,8 +3682,8 @@
        "label": "2s30s little changed",
        "direction": "bear",
        "spread": "flat",
-       "spread_chg_bp": 3.0,
-       "mean_leg_chg_bp": 10.5,
+       "spread_chg_bp": -2.0,
+       "mean_leg_chg_bp": 14.0,
        "short": "2y",
        "long": "30y"
       },
@@ -1385,7 +3693,7 @@
        "direction": "unchanged",
        "spread": "flat",
        "spread_chg_bp": 3.0,
-       "mean_leg_chg_bp": 4.5,
+       "mean_leg_chg_bp": 5.5,
        "short": "5y",
        "long": "10y"
       },
@@ -1395,17 +3703,17 @@
        "direction": "unchanged",
        "spread": "flat",
        "spread_chg_bp": 9.0,
-       "mean_leg_chg_bp": 7.5,
+       "mean_leg_chg_bp": 8.5,
        "short": "5y",
        "long": "30y"
       },
       {
        "pair": "10s30s",
        "label": "10s30s little changed",
-       "direction": "unchanged",
+       "direction": "bear",
        "spread": "flat",
        "spread_chg_bp": 6.0,
-       "mean_leg_chg_bp": 9.0,
+       "mean_leg_chg_bp": 10.0,
        "short": "10y",
        "long": "30y"
       }
@@ -1415,17 +3723,17 @@
     "inputs": [
      {
       "series_id": "US.S6.UST_10Y",
-      "obs_date": "2026-12-22",
-      "value": 5.02,
+      "obs_date": "2026-12-23",
+      "value": 5.03,
       "feature": {
-       "chg63_bp": 6.0
+       "chg63_bp": 7.0
       },
       "score": null
      },
      {
       "series_id": "US.S6.TERM_PREM_10Y",
-      "obs_date": "2026-12-21",
-      "value": 0.653,
+      "obs_date": "2026-12-22",
+      "value": 0.661,
       "feature": {},
       "score": null
      }
@@ -1434,19 +3742,19 @@
     "missing": [],
     "veto": false,
     "ragged_edge": {
-     "as_of": "2026-12-22",
-     "data_cutoff": "2026-12-22",
+     "as_of": "2026-12-23",
+     "data_cutoff": "2026-12-23",
      "inputs": [
       {
        "series_id": "US.S6.UST_10Y",
-       "last_obs_date": "2026-12-22",
+       "last_obs_date": "2026-12-23",
        "age_days": 0,
        "freq": "D",
        "stale": false
       },
       {
        "series_id": "US.S6.TERM_PREM_10Y",
-       "last_obs_date": "2026-12-21",
+       "last_obs_date": "2026-12-22",
        "age_days": 1,
        "freq": "D",
        "stale": false
@@ -1459,6 +3767,582 @@
    },
    "history": [
     {
+     "as_of": "2010-01-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2010-02-28",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2010-03-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2010-04-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2010-05-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2010-06-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2010-07-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2010-08-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2010-09-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2010-10-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2010-11-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2010-12-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2011-01-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2011-02-28",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2011-03-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2011-04-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2011-05-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2011-06-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2011-07-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2011-08-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2011-09-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2011-10-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2011-11-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2011-12-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2012-01-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2012-02-29",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2012-03-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2012-04-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2012-05-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2012-06-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2012-07-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2012-08-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2012-09-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2012-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2012-11-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2012-12-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2013-01-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2013-02-28",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2013-03-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2013-04-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2013-05-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2013-06-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2013-07-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2013-08-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2013-09-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2013-10-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2013-11-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2013-12-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2014-01-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2014-02-28",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2014-03-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2014-04-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2014-05-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2014-06-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2014-07-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2014-08-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2014-09-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2014-10-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2014-11-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2014-12-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2015-01-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2015-02-28",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2015-03-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2015-04-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2015-05-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2015-06-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2015-07-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2015-08-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2015-09-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2015-10-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2015-11-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2015-12-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2016-01-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2016-02-29",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2016-03-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2016-04-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2016-05-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2016-06-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2016-07-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2016-08-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2016-09-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2016-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2016-11-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2016-12-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2017-01-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2017-02-28",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2017-03-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2017-04-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2017-05-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2017-06-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2017-07-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2017-08-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2017-09-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2017-10-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2017-11-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2017-12-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2018-01-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2018-02-28",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2018-03-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2018-04-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2018-05-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2018-06-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2018-07-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2018-08-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2018-09-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2018-10-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2018-11-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2018-12-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2019-01-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2019-02-28",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2019-03-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2019-04-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2019-05-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2019-06-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2019-07-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2019-08-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2019-09-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2019-10-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2019-11-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2019-12-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2020-01-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2020-02-29",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2020-03-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2020-04-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2020-05-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2020-06-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2020-07-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2020-08-31",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2020-09-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2020-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2020-11-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2020-12-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-01-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-02-28",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-03-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-04-30",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-05-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-06-30",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2021-07-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2021-08-31",
+     "label": "Falling"
+    },
+    {
+     "as_of": "2021-09-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2021-10-31",
+     "label": "Rising"
+    },
+    {
+     "as_of": "2021-11-30",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2021-12-31",
+     "label": "Range-bound"
+    },
+    {
      "as_of": "2022-01-31",
      "label": "Rising"
     },
@@ -1696,6 +4580,10 @@
     },
     {
      "as_of": "2026-12-22",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2026-12-23",
      "label": "Range-bound"
     }
    ],

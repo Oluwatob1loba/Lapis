@@ -2,7 +2,7 @@
   import TileCard from "./TileCard.svelte";
   import { polClass, tileFigure } from "../lib/format.js";
 
-  let { board, rules = [], seriesMeta = {}, provByTile = {}, annotate = (s) => s, onRule } = $props();
+  let { board, rules = [], seriesMeta = {}, provByTile = {}, annotate = (s) => s, onRule, benchmarks = {} } = $props();
 
   let tiles = $derived(board.tiles || []);
   let ruleById = $derived(Object.fromEntries(rules.map((r) => [r.id, r])));
@@ -29,9 +29,10 @@
 
 <h2 class="sec">State board</h2>
 <p class="lede">
-  Each tile is one rule from <span class="small">docs/12</span>, version 1.0. The dot strip under each label shows the
-  monthly history of that tile's label since 2022. The table lists every input, its last observation and the feature the
-  rule reads.
+  Each tile is one rule from <span class="small">docs/12</span>, version 1.0. The dot strip shows the monthly history of
+  the tile's label, from 2010 where the inputs reach that far. The two thin rows under the strip are naive benchmarks:
+  repeating last month's label, and always the most common label. The table lists every input, its last observation and
+  the feature the rule reads.
 </p>
 
 <div class="grid">
@@ -42,6 +43,7 @@
       prov={provByTile[t.id]}
       {annotate}
       {onRule}
+      bench={benchmarks[t.rule_id] || null}
     />
   {/each}
 </div>

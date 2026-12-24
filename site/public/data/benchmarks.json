@@ -1,0 +1,226 @@
+{
+ "generated_at": "2026-12-24T07:36:27Z",
+ "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
+ "rules": {
+  "US.T1.GROWTH_SLACK": {
+   "rule_id": "US.T1.GROWTH_SLACK",
+   "trial_id": "RT-US-001",
+   "sample": {
+    "start": "2010-01-31",
+    "end": "2026-12-23",
+    "months": 205,
+    "stale_months": 0,
+    "months_missing_an_input": 8
+   },
+   "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
+   "labels": {
+    "Expanding": {
+     "count": 158,
+     "share": 0.7707
+    },
+    "Neutral": {
+     "count": 25,
+     "share": 0.122
+    },
+    "Contracting": {
+     "count": 22,
+     "share": 0.1073
+    }
+   },
+   "modal_label": "Expanding",
+   "modal_share": 0.7707,
+   "runs": {
+    "count": 20,
+    "median_months": 5.0,
+    "max_months": 84
+   },
+   "persistence_share": 0.9069,
+   "flip_rate": 0.0931,
+   "hit_rate": {
+    "horizon_months": 3,
+    "n": 19,
+    "hits": 5,
+    "flat": 5,
+    "rate": 0.2632,
+    "coin_flip": 0.5,
+    "reference_feature": "Sum of the four gauge scores (the composite the rule reads)"
+   }
+  },
+  "US.T2.INFLATION": {
+   "rule_id": "US.T2.INFLATION",
+   "trial_id": "RT-US-002",
+   "sample": {
+    "start": "2010-01-31",
+    "end": "2026-12-23",
+    "months": 205,
+    "stale_months": 0,
+    "months_missing_an_input": 13
+   },
+   "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
+   "labels": {
+    "Easing": {
+     "count": 96,
+     "share": 0.4683
+    },
+    "Rising": {
+     "count": 70,
+     "share": 0.3415
+    },
+    "Sticky": {
+     "count": 39,
+     "share": 0.1902
+    }
+   },
+   "modal_label": "Easing",
+   "modal_share": 0.4683,
+   "runs": {
+    "count": 47,
+    "median_months": 2.0,
+    "max_months": 35
+   },
+   "persistence_share": 0.7745,
+   "flip_rate": 0.2255,
+   "hit_rate": {
+    "horizon_months": 3,
+    "n": 46,
+    "hits": 9,
+    "flat": 14,
+    "rate": 0.1957,
+    "coin_flip": 0.5,
+    "reference_feature": "Hot gauges minus cool gauges (the composite the rule reads)"
+   }
+  },
+  "US.T3.POLICY_LIQUIDITY": {
+   "rule_id": "US.T3.POLICY_LIQUIDITY",
+   "trial_id": "RT-US-003",
+   "sample": {
+    "start": "2010-04-30",
+    "end": "2026-12-23",
+    "months": 202,
+    "stale_months": 0,
+    "months_missing_an_input": 162
+   },
+   "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
+   "labels": {
+    "On hold": {
+     "count": 154,
+     "share": 0.7624
+    },
+    "Tightening": {
+     "count": 30,
+     "share": 0.1485
+    },
+    "Easing": {
+     "count": 18,
+     "share": 0.0891
+    }
+   },
+   "modal_label": "On hold",
+   "modal_share": 0.7624,
+   "runs": {
+    "count": 16,
+    "median_months": 5.5,
+    "max_months": 95
+   },
+   "persistence_share": 0.9254,
+   "flip_rate": 0.0746,
+   "hit_rate": {
+    "horizon_months": 3,
+    "n": 15,
+    "hits": 6,
+    "flat": 3,
+    "rate": 0.4,
+    "coin_flip": 0.5,
+    "reference_feature": "3-month change in EFFR, basis points"
+   }
+  },
+  "US.T4.EXTERNAL": {
+   "rule_id": "US.T4.EXTERNAL",
+   "trial_id": "RT-US-004",
+   "sample": {
+    "start": "2010-01-31",
+    "end": "2026-12-22",
+    "months": 204,
+    "stale_months": 1,
+    "months_missing_an_input": 0
+   },
+   "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
+   "labels": {
+    "Steady": {
+     "count": 82,
+     "share": 0.402
+    },
+    "Strengthening": {
+     "count": 72,
+     "share": 0.3529
+    },
+    "Weakening": {
+     "count": 50,
+     "share": 0.2451
+    }
+   },
+   "modal_label": "Steady",
+   "modal_share": 0.402,
+   "runs": {
+    "count": 81,
+    "median_months": 2.0,
+    "max_months": 8
+   },
+   "persistence_share": 0.6059,
+   "flip_rate": 0.3941,
+   "hit_rate": {
+    "horizon_months": 3,
+    "n": 79,
+    "hits": 26,
+    "flat": 0,
+    "rate": 0.3291,
+    "coin_flip": 0.5,
+    "reference_feature": "3-month change in the broad dollar, percent"
+   }
+  },
+  "US.T5.MARKET_PRICING": {
+   "rule_id": "US.T5.MARKET_PRICING",
+   "trial_id": "RT-US-005",
+   "sample": {
+    "start": "2010-01-31",
+    "end": "2026-12-23",
+    "months": 205,
+    "stale_months": 0,
+    "months_missing_an_input": 0
+   },
+   "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
+   "labels": {
+    "Rising": {
+     "count": 72,
+     "share": 0.3512
+    },
+    "Falling": {
+     "count": 69,
+     "share": 0.3366
+    },
+    "Range-bound": {
+     "count": 64,
+     "share": 0.3122
+    }
+   },
+   "modal_label": "Rising",
+   "modal_share": 0.3512,
+   "runs": {
+    "count": 97,
+    "median_months": 1.0,
+    "max_months": 11
+   },
+   "persistence_share": 0.5294,
+   "flip_rate": 0.4706,
+   "hit_rate": {
+    "horizon_months": 3,
+    "n": 95,
+    "hits": 34,
+    "flat": 2,
+    "rate": 0.3579,
+    "coin_flip": 0.5,
+    "reference_feature": "63-trading-day change in the 10y yield, basis points"
+   }
+  }
+ }
+}

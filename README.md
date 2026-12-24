@@ -18,7 +18,8 @@ So the dashboard today answers one question: what is the US economy doing right 
 
 ## What the dashboard shows today (US)
 
-- **Five state tiles**: Growth and slack, Inflation, Policy and liquidity, External, Market pricing. Each tile shows one plain label (for example Expanding or Rising), its history, the inputs behind it, and the full rule with thresholds.
+- **Five state tiles**: Growth and slack, Inflation, Policy and liquidity, External, Market pricing. Each tile shows one plain label (for example Expanding or Rising), its monthly history since 2010, the inputs behind it, and the full rule with thresholds.
+- **Naive benchmarks**: under each history strip sit two comparison rows (repeat last month's label; always the most common label), and the tile and its rule panel report how the rule scores against them: label shares, run lengths, flip rate, and whether the reference feature moved the same way 3 months after a label change.
 - **Top five**: what matters now, with a written reason for each item.
 - **Inflation cockpit**: the three inflation gauges side by side.
 - **Rates and curve**: the yield curve now against 63 days ago, real yields and breakevens, the ten curve pairs, and the curve regime.
@@ -26,6 +27,8 @@ So the dashboard today answers one question: what is the US economy doing right 
 - **Glossary**: every technical term in plain words, how to read it, and the precise definition.
 
 Data comes from official free sources (US Treasury, NY Fed, Treasury DTS, BLS, BEA, DOL). The daily build fetches everything itself. Missing data is shown as missing.
+
+What the first benchmark check says (24 December 2026): the labels are persistent and lagging. Repeating last month's label is right in 53 to 93 percent of months, so a rule earns its keep only when it flips. After a flip, the feature the rule reads moved the same way three months later in 20 to 40 percent of cases, below a 50 percent coin flip. Read plainly: a flip tends to mark the end of a move, not its start. No threshold was tuned to improve these numbers.
 
 ## Reuse and licence
 
@@ -39,7 +42,7 @@ The licence covers the code, not the data. The dashboard fetches public data on 
 # Python pipeline (from Macro_Desk/)
 .venv/Scripts/python.exe -m desk.cli build      # init, fetch, derive, rules, export, ledger
 .venv/Scripts/python.exe -m desk.cli rules      # re-evaluate the state rules only
-.venv/Scripts/python.exe -m pytest -q           # 16 tests
+.venv/Scripts/python.exe -m pytest -q           # 22 tests
 
 # Site (from Macro_Desk/site/)
 npm install
@@ -143,6 +146,6 @@ Repo: `github.com/Oluwatob1loba/Lapis` (public). `.github/workflows/pages.yml` b
 
 The US piece was built in stages: problem definition (Stage 0), stack and source access, method, domain and rates sources, the US state rules (Round 4), then the build itself (Stage 1). The running record, with what was built, what is still open, and the open questions, is in `docs/07_r_and_d_backlog.md`.
 
-Still open for the US: claim cards for the edges, RTDSM vintage backfill, revision-sensitivity comparison, naive benchmark bands, primary adapters for claims, Fed assets and the broad dollar, a formal Playwright suite.
+Still open for the US: claim cards for the edges, RTDSM vintage backfill, revision-sensitivity comparison, primary adapters for claims, Fed assets and the broad dollar, a formal Playwright suite.
 
 Next: finish the US follow-ups, then China, Nigeria, commodities, assets, in that order.

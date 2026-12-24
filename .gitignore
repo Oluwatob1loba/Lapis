@@ -6,3 +6,4 @@ __pycache__/
 .env
 site/node_modules/
 site/dist/
+.workbuddy-ai/

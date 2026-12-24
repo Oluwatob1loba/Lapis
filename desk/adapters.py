@@ -8,7 +8,9 @@ import csv
 import io
 import json
 import os
+import re
 import subprocess
+import time
 from datetime import date, datetime, timedelta
 
 import httpx
@@ -19,6 +21,16 @@ TREASURY_NOMINAL = ("https://home.treasury.gov/resource-center/data-chart-center
                     "daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&page&_format=csv")
 TREASURY_REAL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
                  "daily-treasury-rates.csv/{year}/all?type=daily_treasury_real_yield_curve&field_tdr_date_value={year}&page&_format=csv")
+
+
+def redact(text: str) -> str:
+    """Strip secret values (API keys) from any string before it is stored or printed."""
+    out = str(text)
+    for name in ("BEA_API_KEY",):
+        v = os.environ.get(name)
+        if v:
+            out = out.replace(v, "***")
+    return re.sub(r"(UserID|api_key|API_KEY)=[^&\s'\"]+", r"\1=***", out, flags=re.I)
 
 
 def _client() -> httpx.Client:
@@ -180,28 +192,28 @@ def fetch_dts_tga(start: str) -> list[dict]:
 
 # ---------------- BLS ----------------
 
-def fetch_bls(series_id: str, startyear: int, endyear: int) -> list[dict]:
-    """BLS v2 keyless returns at most 10 years per request, so query in 10-year windows."""
+def fetch_bls_many(series_ids: list[str], startyear: int, endyear: int) -> dict[str, list[dict]]:
+    """BLS v2 keyless allows few requests per day and at most 10 years per request.
+    One POST carries every series id, so a full build costs 3 requests, not 9."""
     url = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
-    chunks = []
+    out: dict[str, list[dict]] = {sid: [] for sid in series_ids}
     y = startyear
     with _client() as c:
         while y <= endyear:
             y2 = min(y + 9, endyear)
-            payload = {"seriesid": [series_id], "startyear": str(y), "endyear": str(y2)}
-            r = None
-            for attempt in range(3):
-                r = c.post(url, json=payload)
-                if r.status_code == 200 and r.text.strip().startswith("{"):
-                    break
-            if r is None or r.status_code != 200:
-                y = y2 + 1
-                continue
+            payload = {"seriesid": series_ids, "startyear": str(y), "endyear": str(y2)}
+            r = c.post(url, json=payload)
+            if r.status_code != 200:
+                raise RuntimeError(f"BLS HTTP {r.status_code} for {y}-{y2}")
             data = r.json()
-            rows = []
+            if data.get("status") != "REQUEST_SUCCEEDED":
+                msg = "; ".join(data.get("message") or [])[:180]
+                raise RuntimeError(f"BLS request not processed for {y}-{y2}: {msg}")
             for s in data.get("Results", {}).get("series", []):
-                if s.get("seriesID") != series_id:
+                sid = s.get("seriesID")
+                if sid not in out:
                     continue
+                rows = []
                 for x in s.get("data", []):
                     period = x.get("period", "")
                     if not period.startswith("M") or period == "M13":
@@ -213,13 +225,16 @@ def fetch_bls(series_id: str, startyear: int, endyear: int) -> list[dict]:
                         continue
                     fn = ";".join(f.get("text", "") for f in x.get("footnotes", []) if f.get("text")) or None
                     status = "preliminary" if x.get("footnotes") and any(f.get("code") == "P" for f in x["footnotes"]) else "ok"
-                    pub = _month_end_plus(obs, 40)
-                    rows.append((obs, pub, float(val), status, fn))
-            rows.sort()
-            chunks.append({"endpoint": f"bls_{series_id}_{y}_{y2}", "url": url, "content": r.content,
-                           "ctype": "application/json", "status": 200, "rows": rows})
+                    rows.append((obs, _month_end_plus(obs, 40), float(val), status, fn))
+                rows.sort()
+                out[sid].append({"endpoint": f"bls_{sid}_{y}_{y2}", "url": url, "content": r.content,
+                                 "ctype": "application/json", "status": 200, "rows": rows})
             y = y2 + 1
-    return chunks
+    return out
+
+
+def fetch_bls(series_id: str, startyear: int, endyear: int) -> list[dict]:
+    return fetch_bls_many([series_id], startyear, endyear)[series_id]
 
 
 # ---------------- FRED (ephemeral convenience only) ----------------
@@ -255,15 +270,22 @@ def fetch_fred_csv(series_id: str) -> list[tuple[str, float]]:
 
 # ---------------- BEA (needs key) ----------------
 
-def fetch_bea(table: str, line: str, freq: str, match: str | None = None) -> list[dict]:
+def fetch_bea(table: str, line: str, freq: str, match: str | None = None,
+              start_year: int = 2010) -> list[dict]:
     key = os.environ.get("BEA_API_KEY")
     if not key:
         return []
+    years = ",".join(str(y) for y in range(start_year, date.today().year + 1))
     url = ("https://apps.bea.gov/api/data/?UserID=" + key +
            f"&method=GetData&datasetname=NIPA&TableName={table}&Frequency={freq}"
-           f"&Year=2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026&ResultFormat=JSON")
+           f"&Year={years}&ResultFormat=JSON")
+    r = None
     with _client() as c:
-        r = c.get(url)
+        for attempt in range(4):
+            r = c.get(url)
+            if r.status_code == 200:
+                break
+            time.sleep(1.5 * (attempt + 1))
         r.raise_for_status()
     data = r.json()
     allrows = data.get("BEAAPI", {}).get("Results", {}).get("Data", []) or []

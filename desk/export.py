@@ -5,6 +5,7 @@ import json
 import sqlite3
 from datetime import date
 
+from . import benchmarks
 from .config import SITE_DATA, load_glossary, load_series, utcnow
 from .rules import PAIRS, RULES, RULE_VERSION, rule_hash
 
@@ -71,6 +72,11 @@ def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
     (out_dir / "rules.json").write_text(json.dumps({"rules": rules_out, "pairs": [p[0] for p in PAIRS]},
                                                     ensure_ascii=False, indent=1), encoding="utf-8")
 
+    bench = benchmarks.compute(conn)
+    (out_dir / "benchmarks.json").write_text(
+        json.dumps({"generated_at": utcnow(), "vintage_policy": benchmarks.VINTAGE_NOTE, "rules": bench},
+                   ensure_ascii=False, indent=1), encoding="utf-8")
+
     g = load_glossary()
     (out_dir / "glossary.json").write_text(json.dumps({"terms": g["terms"]}, ensure_ascii=False, default=str), encoding="utf-8")
 
@@ -91,7 +97,7 @@ def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
             "ragged_edge": ev.get("ragged_edge"),
         })
     (out_dir / "provenance.json").write_text(json.dumps({"tiles": prov}, ensure_ascii=False, indent=1), encoding="utf-8")
-    return {"tiles": len(tiles), "series": len(series_out), "as_of": as_of}
+    return {"tiles": len(tiles), "series": len(series_out), "as_of": as_of, "benchmarks": len(bench)}
 
 
 def _sublabel(tile, ev):
