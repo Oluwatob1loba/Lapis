@@ -238,3 +238,23 @@ table.data td.r, table.data th.r { text-align: right; }
 .edge-fields dd li { margin: 0 0 2px; }
 .edge-sha { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line-2); font-size: 11px; color: var(--muted); font-family: var(--mono); }
 @media (max-width: 520px) { .edge-fields { grid-template-columns: 1fr; gap: 1px 0; } .edge-fields dd { margin-bottom: 6px; } }
+
+/* rate complex object page (docs/13) */
+.qgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 8px 0 14px; }
+@media (max-width: 860px) { .qgrid { grid-template-columns: 1fr; } }
+.qcard { border: 1px solid var(--line); border-radius: 6px; background: var(--card); padding: 12px 14px; }
+.qcard h4 { margin: 0 0 5px; font-family: var(--serif); font-size: 16px; font-weight: 600; }
+.qcard p { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+.flaglist { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12.5px; color: var(--ink-2); }
+.flaglist li { display: flex; gap: 6px; align-items: baseline; padding: 3px 0; border-top: 1px solid var(--line-2); }
+.flaglist li.on { color: var(--ink); font-weight: 600; }
+.flagdot { width: 7px; height: 7px; border-radius: 50%; background: var(--line); flex: none; display: inline-block; }
+.flaglist li.on .flagdot { background: var(--down); }
+.chip { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-radius: 3px; padding: 1px 6px; border: 1px solid var(--line); color: var(--muted); background: var(--card); }
+.chip.present { color: var(--up); border-color: var(--up); }
+.chip.derived { color: var(--ink-2); border-color: var(--line); }
+.chip.missing { color: var(--down); border-color: var(--down); border-style: dashed; }
+table.data.legs td { font-size: 12.5px; }
+table.data tr.missingrow td { color: var(--ink-2); background: rgba(156, 86, 54, 0.05); }
+table.data.legs td:nth-child(4) { white-space: nowrap; }
+table.data.legs td:nth-child(5) { white-space: nowrap; }

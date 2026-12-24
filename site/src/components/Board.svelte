@@ -1,31 +1,18 @@
 <script>
   import TileCard from "./TileCard.svelte";
-  import { polClass, tileFigure } from "../lib/format.js";
 
   let { board, rules = [], seriesMeta = {}, provByTile = {}, annotate = (s) => s, onRule, benchmarks = {} } = $props();
 
   let tiles = $derived(board.tiles || []);
   let ruleById = $derived(Object.fromEntries(rules.map((r) => [r.id, r])));
-  let top = $derived(tiles.map((t) => ({ t, fig: tileFigure(t) })));
 </script>
 
-<h2 class="sec">Top five now</h2>
+<h2 class="sec">US board</h2>
 <p class="lede">
-  The five state tiles in fixed order. Each line gives the label, the one number behind it, and the secondary reading.
-  Click a tile's rule button for the definition, inputs and timing.
+  The five domain tiles are navigation, not the state. Each headline is one rule output; the state is the full read behind
+  it. The first object page is the <a href="#/rates">US rate complex</a>, where the whole complex is answered in seven
+  questions. The other object pages come next.
 </p>
-
-<div class="topfive">
-  <ol>
-    {#each top as { t, fig }}
-      <li>
-        <span class="tf-dim">{t.title}</span>
-        <span class="tf-state"><b class={polClass(t.label)}>{t.label}</b>{#if t.sublabel} <span class={polClass(t.sublabel)}>/ {t.sublabel}</span>{/if}</span>
-        <span class="tf-why"><b>{fig.figure}</b>{#if fig.note}; {fig.note}{/if}.</span>
-      </li>
-    {/each}
-  </ol>
-</div>
 
 <h2 class="sec">State board</h2>
 <p class="lede">

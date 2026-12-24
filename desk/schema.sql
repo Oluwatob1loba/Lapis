@@ -89,3 +89,11 @@ CREATE VIEW IF NOT EXISTS v_latest AS
 
 CREATE VIEW IF NOT EXISTS v_revision AS
   SELECT series_id, obs_date, published_at, value, value_status, origin FROM observation;
+
+-- Treasury auction results (rate complex supply and demand leg, docs/13). One row per auction.
+CREATE TABLE IF NOT EXISTS auction (
+  auction_date TEXT, security_type TEXT, security_term TEXT,
+  high_yield REAL, bid_to_cover REAL, offering_amt REAL, total_accepted REAL,
+  dealer_share REAL, indirect_share REAL, reopening TEXT, source_url TEXT, fetched_at TEXT,
+  PRIMARY KEY (auction_date, security_type, security_term)
+);

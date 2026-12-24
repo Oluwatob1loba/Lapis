@@ -320,9 +320,10 @@ def fetch_bea(table: str, line: str, freq: str, match: str | None = None,
              "status": 200, "rows": rows}]
 
 
-def fetch_acm() -> list[dict]:
+def fetch_acm_many(columns: dict[str, str]) -> dict[str, list[dict]]:
     """NY Fed ACM term premium file (xls, two sheets: ACM Monthly and ACM Daily).
-    We take the daily 10y term premium, column ACMTP10. Free download, no key."""
+    columns: {series_id: column name}, for example ACMTP10, ACMTP02, ACMRNY10.
+    One download feeds every series. Free download, no key."""
     import xlrd
 
     url = "https://www.newyorkfed.org/medialibrary/media/research/data_indicators/ACMTermPremium.xls"
@@ -332,23 +333,87 @@ def fetch_acm() -> list[dict]:
     wb = xlrd.open_workbook(file_contents=r.content)
     sh = wb.sheet_by_name("ACM Daily")
     hdr = [str(sh.cell_value(0, c)).strip() for c in range(sh.ncols)]
-    col = hdr.index("ACMTP10")
     date_col = hdr.index("DATE")
-    rows = []
-    for i in range(1, sh.nrows):
-        raw = sh.cell_value(i, date_col)
-        val = sh.cell_value(i, col)
-        if raw in ("", None) or val in ("", None):
-            continue
-        try:
-            v = float(val)
-        except (TypeError, ValueError):
-            continue
-        if isinstance(raw, float):
-            d = xlrd.xldate_as_datetime(raw, wb.datemode).date().isoformat()
-        else:
-            d = datetime.strptime(str(raw).strip(), "%d-%b-%Y").date().isoformat()
-        rows.append((d, d, v, "ok", None))
-    rows.sort()
-    return [{"endpoint": "nyfed_acm", "url": url, "content": r.content,
-             "ctype": "application/vnd.ms-excel", "status": 200, "rows": rows}]
+    out: dict[str, list[dict]] = {}
+    for sid, column in columns.items():
+        col = hdr.index(column)
+        rows = []
+        for i in range(1, sh.nrows):
+            raw = sh.cell_value(i, date_col)
+            val = sh.cell_value(i, col)
+            if raw in ("", None) or val in ("", None):
+                continue
+            try:
+                v = float(val)
+            except (TypeError, ValueError):
+                continue
+            if isinstance(raw, float):
+                d = xlrd.xldate_as_datetime(raw, wb.datemode).date().isoformat()
+            else:
+                d = datetime.strptime(str(raw).strip(), "%d-%b-%Y").date().isoformat()
+            rows.append((d, d, v, "ok", None))
+        rows.sort()
+        out[sid] = [{"endpoint": "nyfed_acm", "url": url, "content": r.content,
+                     "ctype": "application/vnd.ms-excel", "status": 200, "rows": rows}]
+    return out
+
+
+def fetch_acm() -> list[dict]:
+    return fetch_acm_many({"US.S6.TERM_PREM_10Y": "ACMTP10"})["US.S6.TERM_PREM_10Y"]
+
+
+def _num(v):
+    if v in (None, "", "null", "None"):
+        return None
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+AUCTION_FIELDS = ("auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,"
+                  "offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening")
+
+
+def fetch_auctions(terms: list[tuple[str, str]], start: str = "2016-01-01") -> dict:
+    """Treasury FiscalData auctions_query. terms: [(security_type, security_term)].
+    Returns {"chunks": [snapshot chunks], "rows": [auction dicts]}."""
+    base = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query"
+    chunks, out = [], []
+    with _client() as c:
+        for stype, sterm in terms:
+            filt = f"security_type:eq:{stype},security_term:eq:{sterm},auction_date:gte:{start}"
+            url = (f"{base}?filter={filt}&fields={AUCTION_FIELDS}&sort=auction_date&page[size]=1000")
+            r = c.get(url)
+            r.raise_for_status()
+            data = r.json()
+            rows = data.get("data", [])
+            pages = int(data.get("meta", {}).get("total-pages", 1) or 1)
+            page = 1
+            while page < pages:
+                page += 1
+                r2 = c.get(url + f"&page[number]={page}")
+                r2.raise_for_status()
+                rows += r2.json().get("data", [])
+            chunks.append({"endpoint": f"fiscaldata_auctions_{stype}_{sterm}".replace(" ", "_"),
+                           "url": url, "content": r.content, "ctype": "application/json",
+                           "status": 200, "rows": []})
+            for x in rows:
+                total = _num(x.get("total_accepted"))
+                dealer = _num(x.get("primary_dealer_accepted"))
+                indirect = _num(x.get("indirect_bidder_accepted"))
+                out.append({
+                    "auction_date": x.get("auction_date"),
+                    "security_type": x.get("security_type"),
+                    "security_term": x.get("security_term"),
+                    "high_yield": _num(x.get("high_yield")),
+                    "bid_to_cover": _num(x.get("bid_to_cover_ratio")),
+                    "offering_amt": _num(x.get("offering_amt")),
+                    "total_accepted": total,
+                    "dealer_share": (dealer / total) if (dealer is not None and total) else None,
+                    "indirect_share": (indirect / total) if (indirect is not None and total) else None,
+                    "reopening": x.get("reopening"),
+                    "source_url": url,
+                })
+    out.sort(key=lambda x: (x["auction_date"] or "", x["security_term"] or ""))
+    return {"chunks": chunks, "rows": out}

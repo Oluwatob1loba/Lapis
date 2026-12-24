@@ -10,7 +10,7 @@ from .config import TODAY, connect, core_series, init_db, load_series, register_
 TREASURY_START = 2005
 BLS_START = 2005
 
-# Planned trial rows (docs/12 section 9.3). Written before the first evaluation.
+# Planned trial rows (docs/12 section 9.3, docs/13 section 5). Written before the first evaluation.
 TRIALS = [
     ("RT-US-001", "growth_slack", "US.T1.GROWTH_SLACK"),
     ("RT-US-002", "inflation", "US.T2.INFLATION"),
@@ -18,6 +18,7 @@ TRIALS = [
     ("RT-US-004", "external", "US.T4.EXTERNAL"),
     ("RT-US-005", "market_pricing", "US.T5.MARKET_PRICING"),
     ("RT-US-006", "curve_regime", "US.D1.CURVE_REGIME"),
+    ("RT-US-007", "rates_complex", "US.R1.RATES"),
 ]
 
 
@@ -31,7 +32,7 @@ def init() -> sqlite3.Connection:
 
 
 def seed_trials(conn: sqlite3.Connection) -> None:
-    by_id = {r["id"]: r for r in rules.RULES}
+    by_id = {r["id"]: r for r in rules.RULES + rules.OBJECT_RULES}
     now = utcnow()
     for trial_id, family, rule_id in TRIALS:
         r = by_id.get(rule_id)
@@ -49,6 +50,11 @@ def seed_trials(conn: sqlite3.Connection) -> None:
     conn.commit()
 
 
+def fetch_series() -> list[dict]:
+    """Every registered series that is fetched from a source: the 19 core series plus rate complex legs."""
+    return [s for s in load_series() if s.get("policy") != "derived"]
+
+
 def _store_chunks(conn, sid, chunks, run_id) -> int:
     n = 0
     for ch in chunks:
@@ -61,7 +67,7 @@ def _store_chunks(conn, sid, chunks, run_id) -> int:
 def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
     """Fetch every core series. Persisted series get raw snapshots and observations.
     Ephemeral series (FRED convenience) stay in memory and are returned for derive."""
-    series = [s for s in core_series() if s.get("policy") != "derived"]
+    series = fetch_series()
     if only:
         series = [s for s in series if s["id"] in only]
     run_id = store.run_start(conn, "fetch_us")
@@ -89,6 +95,25 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
             summary[s["id"]] = n
             total += n
 
+    # ACM term premia and risk-neutral yields: one xls file feeds every column
+    acm_group = [s for s in series if s.get("adapter") == "acm"]
+    if acm_group:
+        cols = {s["id"]: s["source_series_id"] for s in acm_group}
+        try:
+            got = adapters.fetch_acm_many(cols)
+        except Exception as e:  # noqa: BLE001
+            for s in acm_group:
+                errors[s["id"]] = adapters.redact(str(e))[:200]
+            got = {}
+        for s in acm_group:
+            if s["id"] in errors:
+                continue
+            n = _store_chunks(conn, s["id"], got.get(s["id"], []), run_id)
+            summary[s["id"]] = n
+            total += n
+        if got:
+            store.prune_snapshots(conn, "nyfed_acm", 1)
+
     # BLS series share one request per 10-year window
     bls_group = [s for s in series if s.get("adapter") == "bls"]
     bls_got: dict[str, list[dict]] = {}
@@ -102,7 +127,7 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
     for s in series:
         sid = s["id"]
         adapter = s.get("adapter")
-        if adapter in ("treasury_nominal", "treasury_real"):
+        if adapter in ("treasury_nominal", "treasury_real", "acm"):
             continue
         try:
             if adapter == "bls":
@@ -122,8 +147,6 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
                 chunks = adapters.fetch_bea("T10101", "1", "Q", match="Gross domestic product")
             elif adapter == "bea_pce":
                 chunks = adapters.fetch_bea("T20804", "25", "M", match="excluding food and energy")
-            elif adapter == "acm":
-                chunks = adapters.fetch_acm()
             elif adapter == "fred_csv":
                 rows = adapters.fetch_fred_csv(s["source_series_id"])
                 if rows:
@@ -147,9 +170,26 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
         n = _store_chunks(conn, sid, chunks, run_id)
         summary[sid] = n
         total += n
-        if adapter == "acm":
-            # the ACM file is cumulative; keep only the newest snapshot
-            store.prune_snapshots(conn, "nyfed_acm", 1)
+
+    # Treasury auction results (supply and demand leg, docs/13). Stored in the auction table.
+    try:
+        au = adapters.fetch_auctions([("Note", "2-Year"), ("Note", "10-Year"), ("Bond", "30-Year")])
+        for ch in au["chunks"]:
+            store.save_snapshot(conn, "US.RC.AUCTIONS", ch["endpoint"], ch["url"], ch["content"],
+                                ch["ctype"], ch["status"], run_id)
+        now = utcnow()
+        for x in au["rows"]:
+            conn.execute(
+                """INSERT OR REPLACE INTO auction (auction_date, security_type, security_term, high_yield,
+                     bid_to_cover, offering_amt, total_accepted, dealer_share, indirect_share, reopening,
+                     source_url, fetched_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (x["auction_date"], x["security_type"], x["security_term"], x["high_yield"], x["bid_to_cover"],
+                 x["offering_amt"], x["total_accepted"], x["dealer_share"], x["indirect_share"], x["reopening"],
+                 x["source_url"], now),
+            )
+        summary["US.RC.AUCTIONS"] = len(au["rows"])
+    except Exception as e:  # noqa: BLE001
+        errors["US.RC.AUCTIONS"] = adapters.redact(str(e))[:200]
 
     conn.commit()
     status = "ok" if not errors else "partial"
@@ -162,6 +202,14 @@ def run_derive(conn: sqlite3.Connection, ephemeral: dict | None = None) -> dict:
     run_id = store.run_start(conn, "derive_us")
     counts = {}
     counts["US.S6.BREAKEVEN_10Y"] = derive.compute_breakeven(conn, run_id)
+    for mat, nom, real in (("5Y", "US.S6.UST_5Y", "US.S6.UST_5Y_REAL"),
+                           ("20Y", "US.S6.UST_20Y", "US.S6.UST_20Y_REAL"),
+                           ("30Y", "US.S6.UST_30Y", "US.S6.UST_30Y_REAL")):
+        counts[f"US.S6.BREAKEVEN_{mat}"] = derive.compute_breakeven_pair(conn, nom, real,
+                                                                        f"US.S6.BREAKEVEN_{mat}", run_id)
+    counts["US.S6.BE_5Y5Y"] = derive.compute_forward_breakeven(conn, run_id)
+    counts["US.S6.FWD"] = derive.compute_forwards(conn, run_id)
+    counts["US.S6.SPREADS"] = derive.compute_spreads(conn, run_id)
     if "US.S4.FED_ASSETS" in ephemeral:
         counts["US.S4.NET_LIQ"] = derive.compute_net_liq(conn, ephemeral["US.S4.FED_ASSETS"], run_id)
     if "US.S2.CLAIMS" in ephemeral:
@@ -180,10 +228,14 @@ def run_rules(conn: sqlite3.Connection, history_start: str = "2010-01-01") -> di
         if r["as_of"] == max(x["as_of"] for x in records if x["rule_id"] == r["rule_id"]):
             latest[r["rule_id"]] = r["label"] + (f" / {r['sublabel']}" if r.get("sublabel") else "")
     bench = benchmarks.record(conn)
+    obj = benchmarks.record_object(conn)
     return {"records": len(records), "latest": latest,
             "benchmarks": {k: {"months": v.get("sample", {}).get("months"),
                                "persistence": v.get("persistence_share"),
-                               "modal": v.get("modal_share")} for k, v in bench.items()}}
+                               "modal": v.get("modal_share")} for k, v in bench.items()},
+            "object_benchmarks": {k: {"months": v.get("sample", {}).get("months"),
+                                      "persistence": v.get("persistence_share"),
+                                      "modal": v.get("modal_share")} for k, v in {"US.R1.RATES": obj}.items()}}
 
 
 def run_export(conn: sqlite3.Connection) -> dict:

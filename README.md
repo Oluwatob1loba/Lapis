@@ -23,17 +23,18 @@ The US board today reads: Growth and slack Expanding, Inflation Rising, Policy a
 - **Five domain tiles** (navigation): Growth and slack, Inflation, Policy and liquidity, External, Market pricing. Each tile shows one headline (for example Expanding or Rising), its monthly history since 2010, the inputs behind it, and the full rule with thresholds. The headline is a summary, not the state.
 - **Naive benchmarks**: under each history strip sit two comparison rows (repeat last month's label; always the most common label), and the tile and its rule panel report how the rule scores against them: label shares, run lengths, flip rate, and whether the reference feature moved the same way 3 months after a label change.
 - **Top five**: what matters now. Retired by v1.0; it becomes the user's own pins, not the desk's view.
+- **US rate complex** (the first object page): the whole complex, not one yield. Policy rate and path, bill and front end, the curve to 30 years, real yields, breakevens, ACM term premium and risk-neutral yields, spreads and curvature, Treasury auctions, and the cross-checks. It answers the seven questions, shows every leg with its status (present, derived, missing with the reason), lists the pre-registered read-change flags, and reports how the rule scores against naive benchmarks. The 10-year is the anchor view inside it.
 - **Inflation cockpit**: the three inflation gauges side by side.
-- **Rates and curve**: the yield curve now against 63 days ago, real yields and breakevens, the ten curve pairs, and the curve regime.
+- **Curve panel**: the ten curve pairs and the curve regime, inside the rate complex page.
 - **Edges and claim cards**: the twelve links behind the US reading. Six are arithmetic identities; six are hypotheses, each with a written claim card (mechanism, a prediction that can fail, what would count against it, test window, confounders, why not causal yet). No edge is causal: a causal label needs a design.
 - **Release ledger**: every release with its first value and surprise against the benchmark.
 - **Glossary**: every technical term in plain words, how to read it, and the precise definition.
 
-What v1.0 adds next: an object page for every object, with the seven questions answered (identity, position, direction, composition, drivers, uncertainty, priced in). An object is a complex, not a single series. The US rate complex page is first, covering the whole curve, real yields, breakevens, term premium, spreads, supply and the expected policy path, with the 10-year yield as its anchor view.
+What v1.0 adds next: an object page for every object, with the seven questions answered (identity, position, direction, composition, drivers, uncertainty, priced in). An object is a complex, not a single series. The US rate complex page is live; the next objects are growth and labour, inflation, policy and liquidity, external and the dollar, and the balance sheet.
 
-Data comes from official free sources (US Treasury, NY Fed, Treasury DTS, BLS, BEA, DOL). The daily build fetches everything itself. Missing data is shown as missing.
+Data comes from official free sources (US Treasury, NY Fed, Treasury DTS, BLS, BEA, DOL, Treasury FiscalData). The daily build fetches everything itself. Missing data is shown as missing, and missing legs of an object are named with the reason.
 
-What the first benchmark check says (24 December 2026): the labels are persistent and lagging. Repeating last month's label is right in 53 to 93 percent of months, so a rule earns its keep only when it flips. After a flip, the feature the rule reads moved the same way three months later in 20 to 40 percent of cases, below a 50 percent coin flip. Read plainly: a flip tends to mark the end of a move, not its start. No threshold was tuned to improve these numbers.
+What the first benchmark check says (24 December 2026): the labels are persistent and lagging. Repeating last month's label is right in 53 to 93 percent of months, so a rule earns its keep only when it flips. After a flip, the feature the rule reads moved the same way three months later in 20 to 40 percent of cases, below a 50 percent coin flip. The rate complex rule repeats last month's label 88 percent of the time, its most common label is Low (39 percent of months), and after a label change the 10y moved the same way three months later 52 percent of the time (n = 25). Read plainly: a flip tends to mark the end of a move, not its start. No threshold was tuned to improve these numbers.
 
 ## Reuse and licence
 
@@ -80,10 +81,10 @@ Repo: `github.com/Oluwatob1loba/Lapis` (public). `.github/workflows/pages.yml` b
 - `03_domain_sources.html` - Domain layer visual summary: nine changes, promotion test, China credit flow, Nigeria break timeline, oil shocks, stablecoins.
 - `04_rates_and_explanations.html` - Round 3.8 visual summary: four rates blocks, four curve regimes, the risk curve, the basis, and a tooltip with its explanation lines.
 - `05_round4_state_rules.html` - Round 4 visual summary: the five US tile rules, thresholds, the curve classifier, the 12 edges, the checklist, and the scenario register.
-- `docs/` - the written record: state variable framework (`02`), visualization and provenance (`03`), graph engineering (`04`), book and source notes (`05`), adversarial review (`06`), R&D log (`07`), stack and build plan (`08`), method sources (`09`), domain sources (`10`), rates layer (`11`), US state rules (`12`).
+- `docs/` - the written record: state variable framework (`02`), visualization and provenance (`03`), graph engineering (`04`), book and source notes (`05`), adversarial review (`06`), R&D log (`07`), stack and build plan (`08`), method sources (`09`), domain sources (`10`), rates layer (`11`), US state rules (`12`), rate complex object (`13`).
 - `config/glossary.yaml` - one entry per technical term (43 terms): plain line, how-to-read line, technical line. Every tooltip reads from it.
 - `config/graph/edges.yaml` and `config/graph/claims/` - the twelve US edges and the six rung 0 claim cards, hashed and validated.
-- `config/series/US.toml` - US series registry: 19 core series plus 3 derived feature series, each with source, adapter, store policy, revision class and vintage source.
+- `config/series/US.toml` - US series registry: 19 core series, 13 fetched rate complex legs, and 14 derived feature series (46 in all), each with source, adapter, store policy, revision class and vintage source.
 - `desk/` - Python package: schema, config, snapshot store, source adapters, derived series, state rules, release ledger, export, CLI.
 - `tests/` - pytest suite for the rules, curve classifier, store, freeze check and glossary.
 - `data/` - local system of record: `desk.sqlite` and content-addressed raw snapshots in `data/raw/` (not committed).

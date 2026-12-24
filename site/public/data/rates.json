@@ -1,0 +1,2323 @@
+{
+ "generated_at": "2026-12-24T16:31:31Z",
+ "as_of": "2026-12-23",
+ "rule": {
+  "id": "US.R1.RATES",
+  "version": "1.0",
+  "title": "US rate complex",
+  "text": "US rate complex (docs/13). Headline: 10y nominal percentile against trailing 10 years; High at or above 80, Low at or below 20, else Mid. Vector: real stance, inflation compensation and term premium each High/Mid/Low on the same percentile rule; curve Inverted below 0 bp 2s10s, Flat from 0 to below 50, Steep at or above 50; priced path Cuts at or below -25 bp 2y minus EFFR, Hikes at or above +25, else On hold; momentum Rising at or above +15 bp in 63 trading days, Falling at or below -15, else Range-bound, driver real-led or breakeven-led by the larger absolute change; curve momentum Steepening at or above +10 bp, Flattening at or below -10, else Stable. Flags F1 to F6 as in docs/13 section 4. Missing legs are listed; insufficient when the 10y nominal, real or breakeven is absent.",
+  "inputs": [
+   "US.S6.UST_10Y",
+   "US.S6.UST_10Y_REAL",
+   "US.S6.BREAKEVEN_10Y",
+   "US.S6.TERM_PREM_10Y",
+   "US.S6.RN_10Y",
+   "US.S6.SPREAD_2S10S",
+   "US.S6.SPREAD_3M10Y",
+   "US.S6.SPREAD_5S30S",
+   "US.S6.CURV_2S5S10S",
+   "US.S6.UST_2Y",
+   "US.S6.UST_3M",
+   "US.S6.UST_5Y",
+   "US.S6.UST_30Y",
+   "US.S4.EFFR",
+   "US.S6.FWD_1Y1Y",
+   "US.S6.FWD_2Y1Y",
+   "US.S6.FWD_5Y5Y",
+   "US.S6.BE_5Y5Y"
+  ],
+  "sha256": "0424e71f5720ec7ea86f468802b088dbbb0e00f256053dbd259b4206adfe5683"
+ },
+ "read": {
+  "label": "High",
+  "sublabel": null,
+  "as_of": "2026-12-23",
+  "data_cutoff": "2026-12-23",
+  "computed_at": "2026-12-24T16:29:36Z",
+  "evidence": {
+   "features": {
+    "dimensions": {
+     "level": {
+      "value": 5.03,
+      "percentile": 98.8,
+      "label": "High"
+     },
+     "real": {
+      "value": 2.86,
+      "percentile": 99.1,
+      "label": "High"
+     },
+     "breakeven": {
+      "value": 2.17,
+      "percentile": 45.0,
+      "label": "Mid"
+     },
+     "term_premium": {
+      "value": 0.661,
+      "percentile": 90.7,
+      "label": "High"
+     },
+     "curve": {
+      "spread_2s10s_bp": 17.0,
+      "spread_3m10y_bp": 57.0,
+      "spread_5s30s_bp": 55.0,
+      "curvature_2s5s10s_bp": -15.0,
+      "label": "Flat"
+     },
+     "priced_path": {
+      "two_year_minus_effr_bp": 72.0,
+      "fwd_1y1y": 4.97,
+      "fwd_2y1y": 4.86,
+      "fwd_5y5y": 5.19,
+      "label": "Hikes"
+     },
+     "momentum": {
+      "chg63_bp": 7.0,
+      "real_chg63_bp": 23.0,
+      "breakeven_chg63_bp": -16.0,
+      "term_premium_chg63_bp": 8.5,
+      "label": "Range-bound",
+      "driver": null
+     },
+     "curve_momentum": {
+      "spread_2s10s_chg63_bp": -8.0,
+      "label": "Stable"
+     }
+    },
+    "flags": [
+     {
+      "id": "F1",
+      "text": "10y moves at least 25 bp in 21 trading days",
+      "active": false,
+      "value": 11.0,
+      "unit": "bp"
+     },
+     {
+      "id": "F2",
+      "text": "2s10s moves at least 15 bp in 63 trading days",
+      "active": false,
+      "value": -8.0,
+      "unit": "bp"
+     },
+     {
+      "id": "F3",
+      "text": "term premium moves at least 20 bp in 63 days while the real yield moves less than 10 bp",
+      "active": false,
+      "value": 8.5,
+      "unit": "bp"
+     },
+     {
+      "id": "F4",
+      "text": "10y real yield moves at least 25 bp in 63 trading days",
+      "active": false,
+      "value": 23.0,
+      "unit": "bp"
+     },
+     {
+      "id": "F5",
+      "text": "5y5y forward breakeven moves at least 15 bp in 63 trading days",
+      "active": true,
+      "value": -18.0,
+      "unit": "bp"
+     },
+     {
+      "id": "F6",
+      "text": "2y minus EFFR moves at least 25 bp in 63 trading days",
+      "active": false,
+      "value": -11.0,
+      "unit": "bp"
+     }
+    ],
+    "identities": {
+     "nominal_minus_real_minus_breakeven_pp": 0.0,
+     "nominal_minus_rn_minus_tp_pp": -0.0197
+    },
+    "ust10y_level": 5.03,
+    "ust10y_percentile": 98.8,
+    "ust10y_chg63_bp": 7.0,
+    "real_10y_percentile": 99.1,
+    "breakeven_10y_percentile": 45.0,
+    "term_premium_10y_percentile": 90.7,
+    "spread_2s10s_bp": 17.0,
+    "spread_2s10s_chg63_bp": -8.0,
+    "two_minus_effr_bp": 72.0,
+    "be_5y5y": 2.16
+   },
+   "sublabel": null,
+   "inputs": [
+    {
+     "series_id": "US.S6.UST_10Y",
+     "obs_date": "2026-12-23",
+     "value": 5.03,
+     "feature": {
+      "chg63_bp": 7.0,
+      "percentile": 98.8
+     },
+     "score": null
+    },
+    {
+     "series_id": "US.S6.UST_10Y_REAL",
+     "obs_date": "2026-12-23",
+     "value": 2.86,
+     "feature": {
+      "chg63_bp": 23.0,
+      "percentile": 99.1
+     },
+     "score": null
+    },
+    {
+     "series_id": "US.S6.BREAKEVEN_10Y",
+     "obs_date": "2026-12-23",
+     "value": 2.17,
+     "feature": {
+      "chg63_bp": -16.0,
+      "percentile": 45.0
+     },
+     "score": null
+    },
+    {
+     "series_id": "US.S6.TERM_PREM_10Y",
+     "obs_date": "2026-12-22",
+     "value": 0.661,
+     "feature": {
+      "chg63_bp": 8.5,
+      "percentile": 90.7
+     },
+     "score": null
+    },
+    {
+     "series_id": "US.S6.RN_10Y",
+     "obs_date": "2026-12-22",
+     "value": 4.389,
+     "feature": {},
+     "score": null
+    },
+    {
+     "series_id": "US.S6.SPREAD_2S10S",
+     "obs_date": "2026-12-23",
+     "value": 0.17,
+     "feature": {
+      "bp": 17.0,
+      "chg63_bp": -8.0
+     },
+     "score": null
+    },
+    {
+     "series_id": "US.S6.SPREAD_3M10Y",
+     "obs_date": "2026-12-23",
+     "value": 0.57,
+     "feature": {
+      "bp": 57.0
+     },
+     "score": null
+    },
+    {
+     "series_id": "US.S6.SPREAD_5S30S",
+     "obs_date": "2026-12-23",
+     "value": 0.55,
+     "feature": {
+      "bp": 55.0
+     },
+     "score": null
+    },
+    {
+     "series_id": "US.S6.CURV_2S5S10S",
+     "obs_date": "2026-12-23",
+     "value": -0.15,
+     "feature": {
+      "bp": -15.0
+     },
+     "score": null
+    },
+    {
+     "series_id": "US.S6.UST_2Y",
+     "obs_date": "2026-12-23",
+     "value": 4.86,
+     "feature": {
+      "two_minus_effr_bp": 72.0
+     },
+     "score": null
+    },
+    {
+     "series_id": "US.S4.EFFR",
+     "obs_date": "2026-12-23",
+     "value": 4.14,
+     "feature": {},
+     "score": null
+    },
+    {
+     "series_id": "US.S6.UST_3M",
+     "obs_date": "2026-12-23",
+     "value": 4.46,
+     "feature": {},
+     "score": null
+    },
+    {
+     "series_id": "US.S6.UST_5Y",
+     "obs_date": "2026-12-23",
+     "value": 4.87,
+     "feature": {},
+     "score": null
+    },
+    {
+     "series_id": "US.S6.UST_30Y",
+     "obs_date": "2026-12-23",
+     "value": 5.42,
+     "feature": {},
+     "score": null
+    },
+    {
+     "series_id": "US.S6.FWD_1Y1Y",
+     "obs_date": "2026-12-23",
+     "value": 4.97,
+     "feature": {},
+     "score": null
+    },
+    {
+     "series_id": "US.S6.FWD_2Y1Y",
+     "obs_date": "2026-12-23",
+     "value": 4.86,
+     "feature": {},
+     "score": null
+    },
+    {
+     "series_id": "US.S6.FWD_5Y5Y",
+     "obs_date": "2026-12-23",
+     "value": 5.19,
+     "feature": {},
+     "score": null
+    },
+    {
+     "series_id": "US.S6.BE_5Y5Y",
+     "obs_date": "2026-12-23",
+     "value": 2.16,
+     "feature": {},
+     "score": null
+    }
+   ],
+   "breadth": "6 of 6 core inputs present",
+   "missing": [],
+   "veto": false,
+   "ragged_edge": {
+    "as_of": "2026-12-23",
+    "data_cutoff": "2026-12-23",
+    "inputs": [
+     {
+      "series_id": "US.S6.UST_10Y",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.UST_10Y_REAL",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.BREAKEVEN_10Y",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.TERM_PREM_10Y",
+      "last_obs_date": "2026-12-22",
+      "age_days": 1,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.RN_10Y",
+      "last_obs_date": "2026-12-22",
+      "age_days": 1,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.SPREAD_2S10S",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.SPREAD_3M10Y",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.SPREAD_5S30S",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.CURV_2S5S10S",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.UST_2Y",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S4.EFFR",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.UST_3M",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.UST_5Y",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.UST_30Y",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.FWD_1Y1Y",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.FWD_2Y1Y",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.FWD_5Y5Y",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     },
+     {
+      "series_id": "US.S6.BE_5Y5Y",
+      "last_obs_date": "2026-12-23",
+      "age_days": 0,
+      "freq": "D",
+      "stale": false
+     }
+    ],
+    "oldest_input_age_days": 1,
+    "stale_count": 0
+   },
+   "stale": false
+  },
+  "history": [
+   {
+    "as_of": "2010-01-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2010-02-28",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2010-03-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2010-04-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2010-05-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2010-06-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2010-07-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2010-08-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2010-09-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2010-10-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2010-11-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2010-12-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2011-01-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2011-02-28",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2011-03-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2011-04-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2011-05-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2011-06-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2011-07-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2011-08-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2011-09-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2011-10-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2011-11-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2011-12-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2012-01-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2012-02-29",
+    "label": "Low"
+   },
+   {
+    "as_of": "2012-03-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2012-04-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2012-05-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2012-06-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2012-07-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2012-08-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2012-09-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2012-10-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2012-11-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2012-12-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2013-01-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2013-02-28",
+    "label": "Low"
+   },
+   {
+    "as_of": "2013-03-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2013-04-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2013-05-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2013-06-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2013-07-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2013-08-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2013-09-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2013-10-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2013-11-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2013-12-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2014-01-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2014-02-28",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2014-03-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2014-04-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2014-05-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2014-06-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2014-07-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2014-08-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2014-09-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2014-10-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2014-11-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2014-12-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2015-01-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2015-02-28",
+    "label": "Low"
+   },
+   {
+    "as_of": "2015-03-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2015-04-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2015-05-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2015-06-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2015-07-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2015-08-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2015-09-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2015-10-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2015-11-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2015-12-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2016-01-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2016-02-29",
+    "label": "Low"
+   },
+   {
+    "as_of": "2016-03-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2016-04-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2016-05-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2016-06-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2016-07-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2016-08-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2016-09-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2016-10-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2016-11-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2016-12-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2017-01-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2017-02-28",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2017-03-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2017-04-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2017-05-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2017-06-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2017-07-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2017-08-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2017-09-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2017-10-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2017-11-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2017-12-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2018-01-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2018-02-28",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2018-03-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2018-04-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2018-05-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2018-06-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2018-07-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2018-08-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2018-09-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2018-10-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2018-11-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2018-12-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2019-01-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2019-02-28",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2019-03-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2019-04-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2019-05-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2019-06-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2019-07-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2019-08-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2019-09-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2019-10-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2019-11-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2019-12-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2020-01-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2020-02-29",
+    "label": "Low"
+   },
+   {
+    "as_of": "2020-03-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2020-04-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2020-05-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2020-06-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2020-07-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2020-08-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2020-09-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2020-10-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2020-11-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2020-12-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2021-01-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2021-02-28",
+    "label": "Low"
+   },
+   {
+    "as_of": "2021-03-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2021-04-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2021-05-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2021-06-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2021-07-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2021-08-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2021-09-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2021-10-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2021-11-30",
+    "label": "Low"
+   },
+   {
+    "as_of": "2021-12-31",
+    "label": "Low"
+   },
+   {
+    "as_of": "2022-01-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2022-02-28",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2022-03-31",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2022-04-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2022-05-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2022-06-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2022-07-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2022-08-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2022-09-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2022-10-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2022-11-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2022-12-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2023-01-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2023-02-28",
+    "label": "High"
+   },
+   {
+    "as_of": "2023-03-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2023-04-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2023-05-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2023-06-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2023-07-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2023-08-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2023-09-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2023-10-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2023-11-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2023-12-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2024-01-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2024-02-29",
+    "label": "High"
+   },
+   {
+    "as_of": "2024-03-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2024-04-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2024-05-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2024-06-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2024-07-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2024-08-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2024-09-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2024-10-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2024-11-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2024-12-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2025-01-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2025-02-28",
+    "label": "High"
+   },
+   {
+    "as_of": "2025-03-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2025-04-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2025-05-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2025-06-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2025-07-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2025-08-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2025-09-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2025-10-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2025-11-30",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2025-12-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2026-01-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2026-02-28",
+    "label": "Mid"
+   },
+   {
+    "as_of": "2026-03-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2026-04-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2026-05-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2026-06-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2026-07-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2026-08-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2026-09-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2026-10-31",
+    "label": "High"
+   },
+   {
+    "as_of": "2026-11-30",
+    "label": "High"
+   },
+   {
+    "as_of": "2026-12-23",
+    "label": "High"
+   }
+  ]
+ },
+ "benchmark": {
+  "rule_id": "US.R1.RATES",
+  "trial_id": "RT-US-007",
+  "sample": {
+   "start": "2010-01-31",
+   "end": "2026-12-23",
+   "months": 204,
+   "stale_months": 0,
+   "months_missing_an_input": 3
+  },
+  "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
+  "labels": {
+   "Low": {
+    "count": 80,
+    "share": 0.3922
+   },
+   "Mid": {
+    "count": 67,
+    "share": 0.3284
+   },
+   "High": {
+    "count": 57,
+    "share": 0.2794
+   }
+  },
+  "modal_label": "Low",
+  "modal_share": 0.3922,
+  "runs": {
+   "count": 26,
+   "median_months": 3.5,
+   "max_months": 43
+  },
+  "persistence_share": 0.8768,
+  "flip_rate": 0.1232,
+  "hit_rate": {
+   "horizon_months": 3,
+   "n": 25,
+   "hits": 13,
+   "flat": 0,
+   "rate": 0.52,
+   "coin_flip": 0.5,
+   "reference_feature": "10-year nominal yield level, percent"
+  }
+ },
+ "legs": [
+  {
+   "part": "Policy rate and path",
+   "leg": "Effective fed funds rate",
+   "series_id": "US.S4.EFFR",
+   "title": "Effective fed funds rate",
+   "latest_date": "2026-12-23",
+   "latest_value": 4.14,
+   "units": "percent",
+   "freq": "D",
+   "source": "NY Fed",
+   "source_series_id": "EFFR",
+   "adapter": "nyfed_effr",
+   "source_url": "https://www.newyorkfed.org/markets/reference-rates/effr",
+   "revision_class": "never",
+   "status": "present",
+   "note": ""
+  },
+  {
+   "part": "Policy rate and path",
+   "leg": "1y1y forward (par, approx)",
+   "series_id": "US.S6.FWD_1Y1Y",
+   "title": "1y1y forward rate (from par yields)",
+   "latest_date": "2026-12-23",
+   "latest_value": 4.9701,
+   "units": "percent",
+   "freq": "D",
+   "source": "Derived",
+   "source_series_id": "(1+y2)^2/(1+y1)-1",
+   "adapter": "derived",
+   "source_url": null,
+   "revision_class": "never",
+   "status": "derived",
+   "note": "Approximate one-year forward one year ahead from the 1y and 2y par yields, treated as zero-coupon."
+  },
+  {
+   "part": "Policy rate and path",
+   "leg": "2y1y forward (par, approx)",
+   "series_id": "US.S6.FWD_2Y1Y",
+   "title": "2y1y forward rate (from par yields)",
+   "latest_date": "2026-12-23",
+   "latest_value": 4.86,
+   "units": "percent",
+   "freq": "D",
+   "source": "Derived",
+   "source_series_id": "(1+y3)^3/(1+y2)^2-1",
+   "adapter": "derived",
+   "source_url": null,
+   "revision_class": "never",
+   "status": "derived",
+   "note": "Approximate one-year forward two years ahead from the 2y and 3y par yields, treated as zero-coupon."
+  },
+  {
+   "part": "Policy rate and path",
+   "leg": "5y5y forward (par, approx)",
+   "series_id": "US.S6.FWD_5Y5Y",
+   "title": "5y5y forward rate (from par yields)",
+   "latest_date": "2026-12-23",
+   "latest_value": 5.1902,
+   "units": "percent",
+   "freq": "D",
+   "source": "Derived",
+   "source_series_id": "((1+y10)^10/(1+y5)^5)^(1/5)-1",
+   "adapter": "derived",
+   "source_url": null,
+   "revision_class": "never",
+   "status": "derived",
+   "note": "Approximate five-year forward five years ahead from the 5y and 10y par yields, treated as zero-coupon."
+  },
+  {
+   "part": "Bill and front end",
+   "leg": "3m bill",
+   "series_id": "US.S6.UST_3M",
+   "title": "3m Treasury bill yield",
+   "latest_date": "2026-12-23",
+   "latest_value": 4.46,
+   "units": "percent",
+   "freq": "D",
+   "source": "US Treasury",
+   "source_series_id": "3 Mo",
+   "adapter": "treasury_nominal",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+   "revision_class": "never",
+   "status": "present",
+   "note": "New in D41."
+  },
+  {
+   "part": "Bill and front end",
+   "leg": "6m bill",
+   "series_id": "US.S6.UST_6M",
+   "title": "6m Treasury bill yield",
+   "latest_date": "2026-12-23",
+   "latest_value": 4.66,
+   "units": "percent",
+   "freq": "D",
+   "source": "US Treasury",
+   "source_series_id": "6 Mo",
+   "adapter": "treasury_nominal",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+   "revision_class": "never",
+   "status": "present",
+   "note": "Rate complex leg, front end."
+  },
+  {
+   "part": "Bill and front end",
+   "leg": "1y",
+   "series_id": "US.S6.UST_1Y",
+   "title": "1y nominal Treasury yield",
+   "latest_date": "2026-12-23",
+   "latest_value": 4.75,
+   "units": "percent",
+   "freq": "D",
+   "source": "US Treasury",
+   "source_series_id": "1 Yr",
+   "adapter": "treasury_nominal",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+   "revision_class": "never",
+   "status": "present",
+   "note": "Rate complex leg."
+  },
+  {
+   "part": "Curve",
+   "leg": "2y",
+   "series_id": "US.S6.UST_2Y",
+   "title": "2y nominal Treasury yield",
+   "latest_date": "2026-12-23",
+   "latest_value": 4.86,
+   "units": "percent",
+   "freq": "D",
+   "source": "US Treasury",
+   "source_series_id": "2 Yr",
+   "adapter": "treasury_nominal",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+   "revision_class": "never",
+   "status": "present",
+   "note": "New in D41."
+  },
+  {
+   "part": "Curve",
+   "leg": "3y",
+   "series_id": "US.S6.UST_3Y",
+   "title": "3y nominal Treasury yield",
+   "latest_date": "2026-12-23",
+   "latest_value": 4.86,
+   "units": "percent",
+   "freq": "D",
+   "source": "US Treasury",
+   "source_series_id": "3 Yr",
+   "adapter": "treasury_nominal",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+   "revision_class": "never",
+   "status": "present",
+   "note": "Rate complex leg."
+  },
+  {
+   "part": "Curve",
+   "leg": "5y",
+   "series_id": "US.S6.UST_5Y",
+   "title": "5y nominal Treasury yield",
+   "latest_date": "2026-12-23",
+   "latest_value": 4.87,
+   "units": "percent",
+   "freq": "D",
+   "source": "US Treasury",
+   "source_series_id": "5 Yr",
+   "adapter": "treasury_nominal",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+   "revision_class": "never",
+   "status": "present",
+   "note": "New in D41."
+  },
+  {
+   "part": "Curve",
+   "leg": "7y",
+   "series_id": "US.S6.UST_7Y",
+   "title": "7y nominal Treasury yield",
+   "latest_date": "2026-12-23",
+   "latest_value": 4.93,
+   "units": "percent",
+   "freq": "D",
+   "source": "US Treasury",
+   "source_series_id": "7 Yr",
+   "adapter": "treasury_nominal",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+   "revision_class": "never",
+   "status": "present",
+   "note": "Rate complex leg."
+  },
+  {
+   "part": "Curve",
+   "leg": "10y",
+   "series_id": "US.S6.UST_10Y",
+   "title": "10y nominal Treasury yield",
+   "latest_date": "2026-12-23",
+   "latest_value": 5.03,
+   "units": "percent",
+   "freq": "D",
+   "source": "US Treasury",
+   "source_series_id": "10 Yr",
+   "adapter": "treasury_nominal",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+   "revision_class": "never",
+   "status": "present",
+   "note": ""
+  },
+  {
+   "part": "Curve",
+   "leg": "20y",
+   "series_id": "US.S6.UST_20Y",
+   "title": "20y nominal Treasury yield",
+   "latest_date": "2026-12-23",
+   "latest_value": 5.45,
+   "units": "percent",
+   "freq": "D",
+   "source": "US Treasury",
+   "source_series_id": "20 Yr",
+   "adapter": "treasury_nominal",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+   "revision_class": "never",
+   "status": "present",
+   "note": "Rate complex leg."
+  },
+  {
+   "part": "Curve",
+   "leg": "30y",
+   "series_id": "US.S6.UST_30Y",
+   "title": "30y nominal Treasury yield",
+   "latest_date": "2026-12-23",
+   "latest_value": 5.42,
+   "units": "percent",
+   "freq": "D",
+   "source": "US Treasury",
+   "source_series_id": "30 Yr",
+   "adapter": "treasury_nominal",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+   "revision_class": "never",
+   "status": "present",
+   "note": "New in D41."
+  },
+  {
+   "part": "Real yields",
+   "leg": "5y real",
+   "series_id": "US.S6.UST_5Y_REAL",
+   "title": "5y real Treasury yield",
+   "latest_date": "2026-12-23",
+   "latest_value": 2.69,
+   "units": "percent",
+   "freq": "D",
+   "source": "US Treasury",
+   "source_series_id": "5 Yr",
+   "adapter": "treasury_real",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
+   "revision_class": "never",
+   "status": "present",
+   "note": "TIPS par yield, Treasury real yield curve."
+  },
+  {
+   "part": "Real yields",
+   "leg": "10y real",
+   "series_id": "US.S6.UST_10Y_REAL",
+   "title": "10y real Treasury yield",
+   "latest_date": "2026-12-23",
+   "latest_value": 2.86,
+   "units": "percent",
+   "freq": "D",
+   "source": "US Treasury",
+   "source_series_id": "10 Yr",
+   "adapter": "treasury_real",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
+   "revision_class": "never",
+   "status": "present",
+   "note": ""
+  },
+  {
+   "part": "Real yields",
+   "leg": "20y real",
+   "series_id": "US.S6.UST_20Y_REAL",
+   "title": "20y real Treasury yield",
+   "latest_date": "2026-12-23",
+   "latest_value": 3.11,
+   "units": "percent",
+   "freq": "D",
+   "source": "US Treasury",
+   "source_series_id": "20 Yr",
+   "adapter": "treasury_real",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
+   "revision_class": "never",
+   "status": "present",
+   "note": "TIPS par yield, Treasury real yield curve."
+  },
+  {
+   "part": "Real yields",
+   "leg": "30y real",
+   "series_id": "US.S6.UST_30Y_REAL",
+   "title": "30y real Treasury yield",
+   "latest_date": "2026-12-23",
+   "latest_value": 3.26,
+   "units": "percent",
+   "freq": "D",
+   "source": "US Treasury",
+   "source_series_id": "30 Yr",
+   "adapter": "treasury_real",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
+   "revision_class": "never",
+   "status": "present",
+   "note": "TIPS par yield, Treasury real yield curve."
+  },
+  {
+   "part": "Breakevens",
+   "leg": "5y breakeven",
+   "series_id": "US.S6.BREAKEVEN_5Y",
+   "title": "5y breakeven inflation",
+   "latest_date": "2026-12-23",
+   "latest_value": 2.18,
+   "units": "percent",
+   "freq": "D",
+   "source": "Derived",
+   "source_series_id": "US.S6.UST_5Y minus US.S6.UST_5Y_REAL",
+   "adapter": "derived",
+   "source_url": null,
+   "revision_class": "never",
+   "status": "derived",
+   "note": "5y nominal minus 5y real par yield."
+  },
+  {
+   "part": "Breakevens",
+   "leg": "10y breakeven",
+   "series_id": "US.S6.BREAKEVEN_10Y",
+   "title": "10y breakeven inflation",
+   "latest_date": "2026-12-23",
+   "latest_value": 2.17,
+   "units": "percent",
+   "freq": "D",
+   "source": "Derived",
+   "source_series_id": "US.S6.UST_10Y minus US.S6.UST_10Y_REAL",
+   "adapter": "derived",
+   "source_url": null,
+   "revision_class": "never",
+   "status": "derived",
+   "note": "Series 12 minus series 13."
+  },
+  {
+   "part": "Breakevens",
+   "leg": "20y breakeven",
+   "series_id": "US.S6.BREAKEVEN_20Y",
+   "title": "20y breakeven inflation",
+   "latest_date": "2026-12-23",
+   "latest_value": 2.34,
+   "units": "percent",
+   "freq": "D",
+   "source": "Derived",
+   "source_series_id": "US.S6.UST_20Y minus US.S6.UST_20Y_REAL",
+   "adapter": "derived",
+   "source_url": null,
+   "revision_class": "never",
+   "status": "derived",
+   "note": "20y nominal minus 20y real par yield."
+  },
+  {
+   "part": "Breakevens",
+   "leg": "30y breakeven",
+   "series_id": "US.S6.BREAKEVEN_30Y",
+   "title": "30y breakeven inflation",
+   "latest_date": "2026-12-23",
+   "latest_value": 2.16,
+   "units": "percent",
+   "freq": "D",
+   "source": "Derived",
+   "source_series_id": "US.S6.UST_30Y minus US.S6.UST_30Y_REAL",
+   "adapter": "derived",
+   "source_url": null,
+   "revision_class": "never",
+   "status": "derived",
+   "note": "30y nominal minus 30y real par yield."
+  },
+  {
+   "part": "Breakevens",
+   "leg": "5y5y forward breakeven",
+   "series_id": "US.S6.BE_5Y5Y",
+   "title": "5y5y forward breakeven inflation",
+   "latest_date": "2026-12-23",
+   "latest_value": 2.16,
+   "units": "percent",
+   "freq": "D",
+   "source": "Derived",
+   "source_series_id": "((1+be10)^10/(1+be5)^5)^(1/5)-1",
+   "adapter": "derived",
+   "source_url": null,
+   "revision_class": "never",
+   "status": "derived",
+   "note": "Five-year forward inflation compensation five years ahead, compounded, from the 5y and 10y breakevens."
+  },
+  {
+   "part": "Term premium and risk-neutral",
+   "leg": "2y term premium (ACM)",
+   "series_id": "US.S6.TERM_PREM_2Y",
+   "title": "2y term premium (ACM)",
+   "latest_date": "2026-12-22",
+   "latest_value": 0.10135421854542148,
+   "units": "percent",
+   "freq": "D",
+   "source": "NY Fed ACM",
+   "source_series_id": "ACMTP02",
+   "adapter": "acm",
+   "source_url": "https://www.newyorkfed.org/research/data_indicators/term-premia-tabs",
+   "revision_class": "routine",
+   "status": "present",
+   "note": "Model-based. NY Fed ACM term premium file, ACM Daily sheet, column ACMTP02."
+  },
+  {
+   "part": "Term premium and risk-neutral",
+   "leg": "5y term premium (ACM)",
+   "series_id": "US.S6.TERM_PREM_5Y",
+   "title": "5y term premium (ACM)",
+   "latest_date": "2026-12-22",
+   "latest_value": 0.2979400498250975,
+   "units": "percent",
+   "freq": "D",
+   "source": "NY Fed ACM",
+   "source_series_id": "ACMTP05",
+   "adapter": "acm",
+   "source_url": "https://www.newyorkfed.org/research/data_indicators/term-premia-tabs",
+   "revision_class": "routine",
+   "status": "present",
+   "note": "Model-based. NY Fed ACM term premium file, ACM Daily sheet, column ACMTP05."
+  },
+  {
+   "part": "Term premium and risk-neutral",
+   "leg": "10y term premium (ACM)",
+   "series_id": "US.S6.TERM_PREM_10Y",
+   "title": "10y term premium (ACM)",
+   "latest_date": "2026-12-22",
+   "latest_value": 0.6608632433225541,
+   "units": "percent",
+   "freq": "D",
+   "source": "NY Fed ACM",
+   "source_series_id": "ACMTP10",
+   "adapter": "acm",
+   "source_url": "https://www.newyorkfed.org/research/data_indicators/term-premia-tabs",
+   "revision_class": "routine",
+   "status": "present",
+   "note": "Model-based. NY Fed ACM term premium file, sheet ACM Daily, column ACMTP10 (10y). Updated daily, free download, no API key."
+  },
+  {
+   "part": "Term premium and risk-neutral",
+   "leg": "2y risk-neutral yield (ACM)",
+   "series_id": "US.S6.RN_2Y",
+   "title": "2y risk-neutral yield (ACM)",
+   "latest_date": "2026-12-22",
+   "latest_value": 4.642310473699779,
+   "units": "percent",
+   "freq": "D",
+   "source": "NY Fed ACM",
+   "source_series_id": "ACMRNY02",
+   "adapter": "acm",
+   "source_url": "https://www.newyorkfed.org/research/data_indicators/term-premia-tabs",
+   "revision_class": "routine",
+   "status": "present",
+   "note": "Model-based expected short rate path from the ACM model, column ACMRNY02. Risk-neutral yield equals term premium plus risk-neutral yield."
+  },
+  {
+   "part": "Term premium and risk-neutral",
+   "leg": "5y risk-neutral yield (ACM)",
+   "series_id": "US.S6.RN_5Y",
+   "title": "5y risk-neutral yield (ACM)",
+   "latest_date": "2026-12-22",
+   "latest_value": 4.531269084891519,
+   "units": "percent",
+   "freq": "D",
+   "source": "NY Fed ACM",
+   "source_series_id": "ACMRNY05",
+   "adapter": "acm",
+   "source_url": "https://www.newyorkfed.org/research/data_indicators/term-premia-tabs",
+   "revision_class": "routine",
+   "status": "present",
+   "note": "Model-based expected short rate path from the ACM model, column ACMRNY05."
+  },
+  {
+   "part": "Term premium and risk-neutral",
+   "leg": "10y risk-neutral yield (ACM)",
+   "series_id": "US.S6.RN_10Y",
+   "title": "10y risk-neutral yield (ACM)",
+   "latest_date": "2026-12-22",
+   "latest_value": 4.388829633077282,
+   "units": "percent",
+   "freq": "D",
+   "source": "NY Fed ACM",
+   "source_series_id": "ACMRNY10",
+   "adapter": "acm",
+   "source_url": "https://www.newyorkfed.org/research/data_indicators/term-premia-tabs",
+   "revision_class": "routine",
+   "status": "present",
+   "note": "Model-based expected short rate path from the ACM model, column ACMRNY10. Nominal 10y minus 10y term premium equals this yield."
+  },
+  {
+   "part": "Spreads and curvature",
+   "leg": "2s10s",
+   "series_id": "US.S6.SPREAD_2S10S",
+   "title": "2s10s spread",
+   "latest_date": "2026-12-23",
+   "latest_value": 0.17,
+   "units": "percent",
+   "freq": "D",
+   "source": "Derived",
+   "source_series_id": "US.S6.UST_10Y minus US.S6.UST_2Y",
+   "adapter": "derived",
+   "source_url": null,
+   "revision_class": "never",
+   "status": "derived",
+   "note": "10y minus 2y, percentage points. Multiply by 100 for basis points."
+  },
+  {
+   "part": "Spreads and curvature",
+   "leg": "3m10y",
+   "series_id": "US.S6.SPREAD_3M10Y",
+   "title": "3m10y spread",
+   "latest_date": "2026-12-23",
+   "latest_value": 0.57,
+   "units": "percent",
+   "freq": "D",
+   "source": "Derived",
+   "source_series_id": "US.S6.UST_10Y minus US.S6.UST_3M",
+   "adapter": "derived",
+   "source_url": null,
+   "revision_class": "never",
+   "status": "derived",
+   "note": "10y minus 3m, percentage points."
+  },
+  {
+   "part": "Spreads and curvature",
+   "leg": "5s30s",
+   "series_id": "US.S6.SPREAD_5S30S",
+   "title": "5s30s spread",
+   "latest_date": "2026-12-23",
+   "latest_value": 0.55,
+   "units": "percent",
+   "freq": "D",
+   "source": "Derived",
+   "source_series_id": "US.S6.UST_30Y minus US.S6.UST_5Y",
+   "adapter": "derived",
+   "source_url": null,
+   "revision_class": "never",
+   "status": "derived",
+   "note": "30y minus 5y, percentage points."
+  },
+  {
+   "part": "Spreads and curvature",
+   "leg": "2s5s10s curvature",
+   "series_id": "US.S6.CURV_2S5S10S",
+   "title": "2s5s10s curvature",
+   "latest_date": "2026-12-23",
+   "latest_value": -0.15,
+   "units": "percent",
+   "freq": "D",
+   "source": "Derived",
+   "source_series_id": "2*US.S6.UST_5Y minus US.S6.UST_2Y minus US.S6.UST_10Y",
+   "adapter": "derived",
+   "source_url": null,
+   "revision_class": "never",
+   "status": "derived",
+   "note": "2 times 5y minus 2y minus 10y, percentage points. Positive means the belly is rich to the wings."
+  },
+  {
+   "part": "Cross-checks",
+   "leg": "Broad dollar, 3m change",
+   "series_id": "US.S5.DOLLAR_BROAD_CHG3M",
+   "title": "Broad dollar, 3-month change",
+   "latest_date": "2026-12-18",
+   "latest_value": 5.472,
+   "units": "percent",
+   "freq": "D",
+   "source": "Derived",
+   "source_series_id": "DTWEXBGS 3m change",
+   "adapter": "derived",
+   "source_url": null,
+   "revision_class": "routine",
+   "status": "derived",
+   "note": "Percent change over 63 trading days."
+  },
+  {
+   "part": "Cross-checks",
+   "leg": "Broad dollar, 10y percentile",
+   "series_id": "US.S5.DOLLAR_BROAD_PCT",
+   "title": "Broad dollar, 10-year percentile",
+   "latest_date": "2026-12-18",
+   "latest_value": 94.8,
+   "units": "percentile",
+   "freq": "D",
+   "source": "Derived",
+   "source_series_id": "DTWEXBGS percentile",
+   "adapter": "derived",
+   "source_url": null,
+   "revision_class": "routine",
+   "status": "derived",
+   "note": "Percentile of the level against its trailing 10-year history."
+  },
+  {
+   "part": "Supply and demand",
+   "leg": "Treasury auctions (2y, 10y, 30y)",
+   "series_id": "US.RC.AUCTIONS",
+   "title": "Auction results: bid-to-cover, dealer and indirect shares",
+   "latest_date": "2026-09-22",
+   "latest_value": null,
+   "units": "ratio / share",
+   "freq": "event",
+   "source": "US Treasury FiscalData",
+   "source_series_id": "auctions_query",
+   "adapter": "auctions",
+   "source_url": "https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/",
+   "revision_class": "never",
+   "status": "present",
+   "note": "Auction results as published. High yield is shown as published and is not used in any score."
+  }
+ ],
+ "missing_legs": [
+  {
+   "part": "Supply and demand",
+   "leg": "Foreign holdings of Treasuries",
+   "reason": "Treasury TIC major foreign holders. The MFH files served on 24 December 2026 are stale (mfh.txt shows January 2023, mfhhis01.txt shows December 2025), so they cannot carry a current series. Not wired."
+  },
+  {
+   "part": "Supply and demand",
+   "leg": "Fed holdings of Treasuries",
+   "reason": "No primary H.4.1 adapter is wired. Fed total assets enter through net liquidity on the policy tile."
+  },
+  {
+   "part": "Cross-checks",
+   "leg": "Credit spreads",
+   "reason": "ICE BofA option-adjusted spreads are licensed and hosted on FRED as a convenience read only. Not stored under the licence policy. Shown as a gap, not proxied."
+  }
+ ],
+ "auctions": [
+  {
+   "auction_date": "2026-09-22",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": 4.787,
+   "bid_to_cover": 2.63,
+   "offering_amt": 69000000000.0,
+   "total_accepted": 79388014800.0,
+   "dealer_share": 0.11246521307395131,
+   "indirect_share": 0.4927233172229418,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-08-25",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": 4.204,
+   "bid_to_cover": 2.6,
+   "offering_amt": 69000000000.0,
+   "total_accepted": 77870538900.0,
+   "dealer_share": 0.09530639064320126,
+   "indirect_share": 0.577347736834527,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-08-13",
+   "security_type": "Bond",
+   "security_term": "30-Year",
+   "high_yield": 5.216,
+   "bid_to_cover": 2.39,
+   "offering_amt": 25000000000.0,
+   "total_accepted": 31323533800.0,
+   "dealer_share": 0.09152016558233925,
+   "indirect_share": 0.5314765283602836,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Bond,security_term:eq:30-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-08-12",
+   "security_type": "Note",
+   "security_term": "10-Year",
+   "high_yield": 4.683,
+   "bid_to_cover": 2.53,
+   "offering_amt": 42000000000.0,
+   "total_accepted": 52623557100.0,
+   "dealer_share": 0.06836881043907996,
+   "indirect_share": 0.6097637211985428,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:10-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-07-29",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": null,
+   "bid_to_cover": 3.37,
+   "offering_amt": 30000000000.0,
+   "total_accepted": 33317226800.0,
+   "dealer_share": 0.3307057957176676,
+   "indirect_share": 0.5685741287447129,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-07-27",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": 4.315,
+   "bid_to_cover": 2.66,
+   "offering_amt": 69000000000.0,
+   "total_accepted": 76628842100.0,
+   "dealer_share": 0.08274747505286915,
+   "indirect_share": 0.5005299695113101,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-07-23",
+   "security_type": "Note",
+   "security_term": "10-Year",
+   "high_yield": 2.438,
+   "bid_to_cover": 2.3,
+   "offering_amt": 21000000000.0,
+   "total_accepted": 23321784700.0,
+   "dealer_share": 0.08819822438374539,
+   "indirect_share": 0.5828820639099717,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:10-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-06-23",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": 4.189,
+   "bid_to_cover": 2.64,
+   "offering_amt": 69000000000.0,
+   "total_accepted": 79328705800.0,
+   "dealer_share": 0.0878180216070032,
+   "indirect_share": 0.4755707863823489,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-05-26",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": 4.071,
+   "bid_to_cover": 2.64,
+   "offering_amt": 69000000000.0,
+   "total_accepted": 79180503700.0,
+   "dealer_share": 0.10638058115813678,
+   "indirect_share": 0.4962588157923022,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-05-13",
+   "security_type": "Bond",
+   "security_term": "30-Year",
+   "high_yield": 5.046,
+   "bid_to_cover": 2.3,
+   "offering_amt": 25000000000.0,
+   "total_accepted": 30936165500.0,
+   "dealer_share": 0.09396962917075162,
+   "indirect_share": 0.5369030496038689,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Bond,security_term:eq:30-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-05-12",
+   "security_type": "Note",
+   "security_term": "10-Year",
+   "high_yield": 4.468,
+   "bid_to_cover": 2.4,
+   "offering_amt": 42000000000.0,
+   "total_accepted": 51972791100.0,
+   "dealer_share": 0.09649279736296479,
+   "indirect_share": 0.5151833764032735,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:10-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-04-28",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": null,
+   "bid_to_cover": 3.52,
+   "offering_amt": 30000000000.0,
+   "total_accepted": 33775865800.0,
+   "dealer_share": 0.30422935894066705,
+   "indirect_share": 0.5830500427912051,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-04-27",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": 3.812,
+   "bid_to_cover": 2.65,
+   "offering_amt": 69000000000.0,
+   "total_accepted": 77684221100.0,
+   "dealer_share": 0.10440241126392655,
+   "indirect_share": 0.4968555963290723,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-03-24",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": 3.936,
+   "bid_to_cover": 2.44,
+   "offering_amt": 69000000000.0,
+   "total_accepted": 76129743700.0,
+   "dealer_share": 0.2167864910334645,
+   "indirect_share": 0.5336246455798852,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-02-24",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": 3.455,
+   "bid_to_cover": 2.63,
+   "offering_amt": 69000000000.0,
+   "total_accepted": 77265995400.0,
+   "dealer_share": 0.08718601197235078,
+   "indirect_share": 0.4968831605837307,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-02-19",
+   "security_type": "Bond",
+   "security_term": "30-Year",
+   "high_yield": 2.473,
+   "bid_to_cover": 2.75,
+   "offering_amt": 9000000000.0,
+   "total_accepted": 9000008600.0,
+   "dealer_share": 0.024777754101257193,
+   "indirect_share": 0.7798743325645267,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Bond,security_term:eq:30-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-02-12",
+   "security_type": "Bond",
+   "security_term": "30-Year",
+   "high_yield": 4.75,
+   "bid_to_cover": 2.66,
+   "offering_amt": 25000000000.0,
+   "total_accepted": 32083920100.0,
+   "dealer_share": 0.04576872138514022,
+   "indirect_share": 0.5441446975801439,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Bond,security_term:eq:30-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-02-11",
+   "security_type": "Note",
+   "security_term": "10-Year",
+   "high_yield": 4.177,
+   "bid_to_cover": 2.39,
+   "offering_amt": 42000000000.0,
+   "total_accepted": 53900905800.0,
+   "dealer_share": 0.10381458190633969,
+   "indirect_share": 0.5009587983584498,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:10-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-01-28",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": null,
+   "bid_to_cover": 3.16,
+   "offering_amt": 30000000000.0,
+   "total_accepted": 32114030900.0,
+   "dealer_share": 0.31975213675216335,
+   "indirect_share": 0.6136259898784615,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-01-26",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": 3.58,
+   "bid_to_cover": 2.75,
+   "offering_amt": 69000000000.0,
+   "total_accepted": 73862272800.0,
+   "dealer_share": 0.06811494974738985,
+   "indirect_share": 0.5985022031436866,
+   "reopening": "Yes",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2026-01-22",
+   "security_type": "Note",
+   "security_term": "10-Year",
+   "high_yield": 1.94,
+   "bid_to_cover": 2.38,
+   "offering_amt": 21000000000.0,
+   "total_accepted": 21000013300.0,
+   "dealer_share": 0.12130182793741373,
+   "indirect_share": 0.6699335042802091,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:10-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2025-12-22",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": 3.499,
+   "bid_to_cover": 2.54,
+   "offering_amt": 69000000000.0,
+   "total_accepted": 76353747100.0,
+   "dealer_share": 0.11461650976393273,
+   "indirect_share": 0.4787253853059426,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2025-11-24",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": 3.489,
+   "bid_to_cover": 2.68,
+   "offering_amt": 69000000000.0,
+   "total_accepted": 76890422900.0,
+   "dealer_share": 0.09993442239215464,
+   "indirect_share": 0.5189623492108534,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2025-11-13",
+   "security_type": "Bond",
+   "security_term": "30-Year",
+   "high_yield": 4.694,
+   "bid_to_cover": 2.29,
+   "offering_amt": 25000000000.0,
+   "total_accepted": 28893800900.0,
+   "dealer_share": 0.12528029844630098,
+   "indirect_share": 0.6129009492828615,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Bond,security_term:eq:30-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2025-11-12",
+   "security_type": "Note",
+   "security_term": "10-Year",
+   "high_yield": 4.074,
+   "bid_to_cover": 2.43,
+   "offering_amt": 42000000000.0,
+   "total_accepted": 48541627100.0,
+   "dealer_share": 0.09012198933891938,
+   "indirect_share": 0.5777174329617806,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:10-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2025-10-29",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": null,
+   "bid_to_cover": 3.63,
+   "offering_amt": 30000000000.0,
+   "total_accepted": 31722704700.0,
+   "dealer_share": 0.3295589105300974,
+   "indirect_share": 0.6016315500361481,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2025-10-27",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": 3.504,
+   "bid_to_cover": 2.59,
+   "offering_amt": 69000000000.0,
+   "total_accepted": 72962136800.0,
+   "dealer_share": 0.1086626618643658,
+   "indirect_share": 0.5034990148479314,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2025-09-23",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": 3.571,
+   "bid_to_cover": 2.51,
+   "offering_amt": 69000000000.0,
+   "total_accepted": 72810112800.0,
+   "dealer_share": 0.10835555249956981,
+   "indirect_share": 0.54472179034998,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2025-08-26",
+   "security_type": "Note",
+   "security_term": "2-Year",
+   "high_yield": 3.641,
+   "bid_to_cover": 2.69,
+   "offering_amt": 69000000000.0,
+   "total_accepted": 77327624900.0,
+   "dealer_share": 0.08611864141193867,
+   "indirect_share": 0.5047672710816701,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Note,security_term:eq:2-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  },
+  {
+   "auction_date": "2025-08-07",
+   "security_type": "Bond",
+   "security_term": "30-Year",
+   "high_yield": 4.813,
+   "bid_to_cover": 2.27,
+   "offering_amt": 25000000000.0,
+   "total_accepted": 33484349300.0,
+   "dealer_share": 0.13011974522676478,
+   "indirect_share": 0.4436725607805077,
+   "reopening": "No",
+   "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=security_type:eq:Bond,security_term:eq:30-Year,auction_date:gte:2016-01-01&fields=auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening&sort=auction_date&page[size]=1000"
+  }
+ ]
+}

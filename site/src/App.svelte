@@ -7,6 +7,7 @@
   import Board from "./components/Board.svelte";
   import InflationCockpit from "./components/InflationCockpit.svelte";
   import RatesPanel from "./components/RatesPanel.svelte";
+  import RatesComplex from "./components/RatesComplex.svelte";
   import ReleaseLedger from "./components/ReleaseLedger.svelte";
   import GlossaryPage from "./components/GlossaryPage.svelte";
   import RulePanel from "./components/RulePanel.svelte";
@@ -16,7 +17,7 @@
   const NAV = [
     ["board", "Board"],
     ["inflation", "Inflation cockpit"],
-    ["rates", "Rates and curve"],
+    ["rates", "US rate complex"],
     ["edges", "Edges"],
     ["releases", "Releases"],
     ["glossary", "Glossary"],
@@ -114,7 +115,11 @@
     {:else if route === "inflation"}
       <InflationCockpit {board} {seriesMap} />
     {:else if route === "rates"}
-      <RatesPanel {board} {seriesMap} />
+      {#if data.rates}
+        <RatesComplex rates={data.rates} {seriesMap} {board} {annotate} />
+      {:else}
+        <RatesPanel {board} {seriesMap} />
+      {/if}
     {:else if route === "edges"}
       <EdgesPanel graph={data.graph} {annotate} />
     {:else if route === "releases"}
@@ -124,10 +129,10 @@
     {/if}
 
     <div class="footer-note">
-      Macro Desk, United States module. Sources: US Treasury, NY Fed, Treasury DTS, BLS, BEA, and DOL via FRED as an
-      ephemeral convenience read. Labels are outputs of rule version 1.0 in <span class="small">docs/12</span>; they are
-      descriptions of the current state, not forecasts. Every tile opens its rule, inputs, timing, sources and how the
-      rule has scored against naive benchmarks.
+      Macro Desk, United States module. Sources: US Treasury, NY Fed, Treasury DTS, Treasury FiscalData, BLS, BEA, and DOL
+      via FRED as an ephemeral convenience read. Labels are outputs of rule version 1.0 in <span class="small">docs/12</span>
+      and the rate complex rule in <span class="small">docs/13</span>; they are descriptions of the current state, not
+      forecasts. Every tile opens its rule, inputs, timing, sources and how the rule has scored against naive benchmarks.
     </div>
   {/if}
 </main>

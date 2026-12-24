@@ -45,6 +45,17 @@ REFERENCE = {
     "US.T5.MARKET_PRICING": ("ust10y_chg63_bp", "63-trading-day change in the 10y yield, basis points"),
 }
 
+# Object rules (docs/13). Reported separately from the five tile rules.
+OBJECT_ORDINAL = {
+    "US.R1.RATES": {"Low": -1, "Mid": 0, "High": 1},
+}
+OBJECT_TRIAL = {
+    "US.R1.RATES": "RT-US-007",
+}
+OBJECT_REFERENCE = {
+    "US.R1.RATES": ("ust10y_level", "10-year nominal yield level, percent"),
+}
+
 VINTAGE_NOTE = ("Latest-vintage values with publication lags; the RTDSM archive is not wired yet, "
                 "so this is not a vintage-first replay.")
 
@@ -59,6 +70,8 @@ def _input_feature(ev: dict, series_id: str, key: str):
 def reference_value(rule_id: str, ev: dict):
     """The numeric feature whose direction a label change is supposed to call."""
     f = ev.get("features") or {}
+    if rule_id in OBJECT_REFERENCE:
+        return f.get(OBJECT_REFERENCE[rule_id][0])
     if rule_id == "US.T1.GROWTH_SLACK":
         return f.get("score_sum")
     if rule_id == "US.T2.INFLATION":
@@ -76,13 +89,15 @@ def reference_value(rule_id: str, ev: dict):
 
 def summarize(rule_id: str, rows: list[dict]) -> dict:
     """rows: [{as_of, label, ref}] in date order. Returns the benchmark report."""
-    ordmap = ORDINAL[rule_id]
+    ordmap = ORDINAL.get(rule_id) or OBJECT_ORDINAL[rule_id]
+    trial_id = TRIAL.get(rule_id) or OBJECT_TRIAL.get(rule_id)
+    ref_label = (REFERENCE.get(rule_id) or OBJECT_REFERENCE[rule_id])[1]
     clean = [r for r in rows if r.get("label") in ordmap]
     stale = sum(1 for r in rows if r.get("label") == "stale")
     incomplete = sum(1 for r in clean if r.get("incomplete"))
     n = len(clean)
     out: dict = {
-        "rule_id": rule_id, "trial_id": TRIAL.get(rule_id),
+        "rule_id": rule_id, "trial_id": trial_id,
         "sample": {"start": clean[0]["as_of"] if clean else None, "end": clean[-1]["as_of"] if clean else None,
                    "months": n, "stale_months": stale, "months_missing_an_input": incomplete},
         "vintage_policy": VINTAGE_NOTE,
@@ -136,28 +151,34 @@ def summarize(rule_id: str, rows: list[dict]) -> dict:
     out["hit_rate"] = {
         "horizon_months": HORIZON_MONTHS, "n": total, "hits": hits, "flat": flat,
         "rate": round(hits / total, 4) if total else None, "coin_flip": 0.5,
-        "reference_feature": REFERENCE[rule_id][1],
+        "reference_feature": ref_label,
     }
     return out
 
 
+def _rows_for(conn: sqlite3.Connection, rule_id: str) -> list[dict]:
+    rows = []
+    for r in conn.execute(
+        "SELECT as_of, label, evidence FROM state_record WHERE rule_id=? ORDER BY as_of", (rule_id,)
+    ):
+        try:
+            ev = json.loads(r["evidence"])
+        except (TypeError, ValueError):
+            ev = {}
+        incomplete = bool(ev.get("missing")) or ev.get("sublabel") == "insufficient"
+        rows.append({"as_of": r["as_of"], "label": r["label"], "incomplete": incomplete,
+                     "ref": reference_value(rule_id, ev)})
+    return rows
+
+
 def compute(conn: sqlite3.Connection) -> dict:
     """Build the benchmark report for every tile rule from the stored state records."""
-    report: dict = {}
-    for rule_id in ORDINAL:
-        rows = []
-        for r in conn.execute(
-            "SELECT as_of, label, evidence FROM state_record WHERE rule_id=? ORDER BY as_of", (rule_id,)
-        ):
-            try:
-                ev = json.loads(r["evidence"])
-            except (TypeError, ValueError):
-                ev = {}
-            incomplete = bool(ev.get("missing")) or ev.get("sublabel") == "insufficient"
-            rows.append({"as_of": r["as_of"], "label": r["label"], "incomplete": incomplete,
-                         "ref": reference_value(rule_id, ev)})
-        report[rule_id] = summarize(rule_id, rows)
-    return report
+    return {rule_id: summarize(rule_id, _rows_for(conn, rule_id)) for rule_id in ORDINAL}
+
+
+def compute_object(conn: sqlite3.Connection, rule_id: str) -> dict:
+    """Benchmark report for an object rule (docs/13)."""
+    return summarize(rule_id, _rows_for(conn, rule_id))
 
 
 def record(conn: sqlite3.Connection) -> dict:
@@ -177,3 +198,18 @@ def record(conn: sqlite3.Connection) -> dict:
         )
     conn.commit()
     return report
+
+
+def record_object(conn: sqlite3.Connection, rule_id: str = "US.R1.RATES") -> dict:
+    """Write the object rule benchmark to its trial row."""
+    rep = compute_object(conn, rule_id)
+    tid = OBJECT_TRIAL.get(rule_id)
+    if tid:
+        notes = ("First evaluation 2026-12-24: reported against naive benchmarks; not a pass or fail. "
+                 + VINTAGE_NOTE)
+        conn.execute(
+            "UPDATE rule_trial SET metrics_json=?, outcome='evaluated', notes=? WHERE trial_id=?",
+            (json.dumps(rep, ensure_ascii=False), notes, tid),
+        )
+        conn.commit()
+    return rep

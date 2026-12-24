@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-24T10:37:20Z",
+ "generated_at": "2026-12-24T16:31:30Z",
  "as_of": "2026-12-23",
  "tiles": [
   {
@@ -10,8 +10,8 @@
    "label": "Expanding",
    "sublabel": null,
    "as_of": "2026-12-23",
-   "data_cutoff": "2026-12-12",
-   "computed_at": "2026-12-24T10:37:13Z",
+   "data_cutoff": "2026-12-19",
+   "computed_at": "2026-12-24T16:29:36Z",
    "text": "Expanding when at least two of four gauges are strong (GDP 2q average at least 2.0 percent, payrolls 3-month average at least 100k, unemployment 3-month change at most 0.0 pp, claims 4-week average percentile at most 40). Contracting when at least two are weak (GDP below 1.0, payrolls below 50k, unemployment at least +0.3 pp, claims at least 80th) or when the Sahm rule is at least 0.50 pp. Otherwise Neutral.",
    "evidence": {
     "features": {
@@ -50,7 +50,7 @@
      },
      {
       "series_id": "US.S2.CLAIMS",
-      "obs_date": "2026-12-12",
+      "obs_date": "2026-12-19",
       "value": 0.0,
       "feature": {
        "percentile_4wk_avg": 0.0
@@ -63,7 +63,7 @@
     "veto": false,
     "ragged_edge": {
      "as_of": "2026-12-23",
-     "data_cutoff": "2026-12-12",
+     "data_cutoff": "2026-12-19",
      "inputs": [
       {
        "series_id": "US.S1.GDP_REAL",
@@ -88,8 +88,8 @@
       },
       {
        "series_id": "US.S2.CLAIMS",
-       "last_obs_date": "2026-12-12",
-       "age_days": 11,
+       "last_obs_date": "2026-12-19",
+       "age_days": 4,
        "freq": "W",
        "stale": false
       }
@@ -932,7 +932,7 @@
    "sublabel": null,
    "as_of": "2026-12-23",
    "data_cutoff": "2026-12-23",
-   "computed_at": "2026-12-24T10:37:13Z",
+   "computed_at": "2026-12-24T16:29:36Z",
    "text": "Rising when at least two of three gauges are hot: core CPI or core PCE 3-month annualized at least 2.5 percent; 10y breakeven up at least 0.20 pp in 3 months or at the 80th percentile. Easing when at least two are cool: cores at or below 2.0 percent; breakeven at or below the 40th percentile. Otherwise Sticky.",
    "evidence": {
     "features": {
@@ -1844,8 +1844,8 @@
    "label": "Tightening",
    "sublabel": "Ample",
    "as_of": "2026-12-23",
-   "data_cutoff": "2026-12-22",
-   "computed_at": "2026-12-24T10:37:13Z",
+   "data_cutoff": "2026-12-23",
+   "computed_at": "2026-12-24T16:29:36Z",
    "text": "Policy: Tightening when EFFR 3-month change is at least +25 bp, Easing at most -25 bp, else On hold. Liquidity: Ample when the 13-week change in net liquidity is at the 60th percentile or above, Tight at the 30th or below, else Neutral.",
    "evidence": {
     "features": {
@@ -1856,7 +1856,7 @@
     "inputs": [
      {
       "series_id": "US.S4.EFFR",
-      "obs_date": "2026-12-22",
+      "obs_date": "2026-12-23",
       "value": 4.14,
       "feature": {
        "chg3m_bp": 26.0
@@ -1879,12 +1879,12 @@
     "veto": false,
     "ragged_edge": {
      "as_of": "2026-12-23",
-     "data_cutoff": "2026-12-22",
+     "data_cutoff": "2026-12-23",
      "inputs": [
       {
        "series_id": "US.S4.EFFR",
-       "last_obs_date": "2026-12-22",
-       "age_days": 1,
+       "last_obs_date": "2026-12-23",
+       "age_days": 0,
        "freq": "D",
        "stale": false
       },
@@ -2722,7 +2722,7 @@
    "sublabel": "High",
    "as_of": "2026-12-23",
    "data_cutoff": "2026-12-23",
-   "computed_at": "2026-12-24T10:37:13Z",
+   "computed_at": "2026-12-24T16:29:36Z",
    "text": "Strengthening when the broad dollar is up at least 1.5 percent over 3 months, Weakening at most -1.5 percent, else Steady. Position: High at the 80th percentile or above, Low at the 20th or below, else Mid.",
    "evidence": {
     "features": {},
@@ -3607,7 +3607,7 @@
    "sublabel": null,
    "as_of": "2026-12-23",
    "data_cutoff": "2026-12-23",
-   "computed_at": "2026-12-24T10:37:13Z",
+   "computed_at": "2026-12-24T16:29:36Z",
    "text": "Rising when the 10y nominal is up at least 15 bp over 63 trading days, Falling at most -15 bp, else Range-bound. Driver: real-led or breakeven-led by the larger absolute change. Curve panel labels all ten pairs on two axes with 10 bp cutoffs.",
    "evidence": {
     "features": {

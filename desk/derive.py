@@ -110,3 +110,66 @@ def compute_dollar(conn, dtw: list[tuple[str, float]], run_id) -> int:
     n1 = _write(conn, "US.S5.DOLLAR_BROAD_CHG3M", chg, run_id)
     n2 = _write(conn, "US.S5.DOLLAR_BROAD_PCT", pct, run_id)
     return n1 + n2
+
+
+# ---------------------------------------------------------------- rate complex (docs/13)
+
+
+def _pair(conn, a_id: str, b_id: str, fn) -> list[tuple[str, float]]:
+    """Apply fn(a, b) on the dates where both series have a value."""
+    a = dict(latest_series(conn, a_id))
+    b = dict(latest_series(conn, b_id))
+    rows = []
+    for d in sorted(set(a) & set(b)):
+        try:
+            v = fn(a[d], b[d])
+        except (ZeroDivisionError, ValueError):
+            continue
+        if v == v:  # not NaN
+            rows.append((d, round(v, 4)))
+    return rows
+
+
+def _forward(short_pct: float, long_pct: float, n_short: float, n_long: float) -> float:
+    """Forward rate between two par yields treated as zero-coupon, in percent."""
+    growth = ((1.0 + long_pct / 100.0) ** n_long / (1.0 + short_pct / 100.0) ** n_short)
+    return (growth ** (1.0 / (n_long - n_short)) - 1.0) * 100.0
+
+
+def compute_breakeven_pair(conn, nominal_id: str, real_id: str, out_id: str, run_id) -> int:
+    rows = _pair(conn, nominal_id, real_id, lambda n, r: n - r)
+    return _write(conn, out_id, rows, run_id)
+
+
+def compute_forward_breakeven(conn, run_id) -> int:
+    rows = _pair(conn, "US.S6.BREAKEVEN_5Y", "US.S6.BREAKEVEN_10Y",
+                 lambda b5, b10: _forward(b5, b10, 5.0, 10.0))
+    return _write(conn, "US.S6.BE_5Y5Y", rows, run_id)
+
+
+def compute_forwards(conn, run_id) -> int:
+    n = 0
+    n += _write(conn, "US.S6.FWD_1Y1Y", _pair(conn, "US.S6.UST_1Y", "US.S6.UST_2Y",
+                                              lambda y1, y2: _forward(y1, y2, 1.0, 2.0)), run_id)
+    n += _write(conn, "US.S6.FWD_2Y1Y", _pair(conn, "US.S6.UST_2Y", "US.S6.UST_3Y",
+                                              lambda y2, y3: _forward(y2, y3, 2.0, 3.0)), run_id)
+    n += _write(conn, "US.S6.FWD_5Y5Y", _pair(conn, "US.S6.UST_5Y", "US.S6.UST_10Y",
+                                              lambda y5, y10: _forward(y5, y10, 5.0, 10.0)), run_id)
+    return n
+
+
+def compute_spreads(conn, run_id) -> int:
+    n = 0
+    n += _write(conn, "US.S6.SPREAD_2S10S", _pair(conn, "US.S6.UST_2Y", "US.S6.UST_10Y",
+                                                  lambda y2, y10: y10 - y2), run_id)
+    n += _write(conn, "US.S6.SPREAD_3M10Y", _pair(conn, "US.S6.UST_3M", "US.S6.UST_10Y",
+                                                  lambda y3m, y10: y10 - y3m), run_id)
+    n += _write(conn, "US.S6.SPREAD_5S30S", _pair(conn, "US.S6.UST_5Y", "US.S6.UST_30Y",
+                                                  lambda y5, y30: y30 - y5), run_id)
+    # curvature needs three legs on the same date
+    y2 = dict(latest_series(conn, "US.S6.UST_2Y"))
+    y5 = dict(latest_series(conn, "US.S6.UST_5Y"))
+    y10 = dict(latest_series(conn, "US.S6.UST_10Y"))
+    curv = [(d, round(2.0 * y5[d] - y2[d] - y10[d], 4)) for d in sorted(set(y2) & set(y5) & set(y10))]
+    n += _write(conn, "US.S6.CURV_2S5S10S", curv, run_id)
+    return n

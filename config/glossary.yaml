@@ -18,7 +18,7 @@
 # only, never buy, sell, or forecast.
 
 version: 1
-updated: 2026-12-23
+updated: 2026-12-24
 
 terms:
 
@@ -407,4 +407,67 @@ terms:
     how_to_read: "A causal label is a licence to act, so it is the hardest to earn: a claim card with a design, six design tests and falsification checks. No US edge is causal today."
     technical: "edge_type = causal. Requires a causal claim card (status proposed, estimated or validated) with treatment, contrast, time_zero, design, adjustment_set and the design tests. Source: docs/09 section 2; docs/10 section 8.3."
     source: "docs/09 section 2; docs/10 section 8.3"
+    since: 2026-12-24
+
+  - id: rate_complex
+    label: Rate complex
+    layer: rates_and_curve
+    plain: "All the US interest rates together: the policy rate, the curve from bills to 30 years, real yields, inflation compensation, term premium and the demand for new bonds."
+    how_to_read: "One yield is not the complex. Read the level, the shape, the real and breakeven split, and what is priced in, then say where the parts disagree."
+    technical: "Object US.R1.RATES (docs/13). Legs: policy rate and path; bill and front end; curve 2y to 30y; real yields; breakevens; term premium and risk-neutral yields; spreads; supply and demand; cross-checks. Rule version 1.0, trial RT-US-007."
+    source: "docs/13; docs/00 section 7.1; docs/11 section 1"
+    since: 2026-12-24
+
+  - id: risk_neutral_yield
+    label: Risk-neutral yield
+    layer: rates_and_curve
+    plain: "The average short rate the market expects over the life of a bond, with no extra charge for uncertainty."
+    how_to_read: "It is the expected path part of a long yield. A long yield above it is the term premium. It is a model estimate, not a promise."
+    technical: "Nominal yield minus the term premium. Desk series: ACM risk-neutral yields at 2y, 5y and 10y (columns ACMRNY02, ACMRNY05, ACMRNY10), same file as the ACM term premium. Source: NY Fed ACM."
+    source: "NY Fed ACM; docs/11 section 2"
+    since: 2026-12-24
+
+  - id: five_year_five_year
+    label: 5y5y forward
+    layer: rates_and_curve
+    plain: "The rate or inflation the market prices for the five years that start five years from now."
+    how_to_read: "It strips out the next five years, so it shows what is priced further out. It is a break-even, not a forecast, and it carries risk premia."
+    technical: "From the 5y and 10y yields, treated as zero-coupon: ((1+y10)^10 / (1+y5)^5)^(1/5) - 1. Stored as US.S6.FWD_5Y5Y (nominal) and US.S6.BE_5Y5Y (breakeven). Approximate for nominal par yields. Source: docs/13 section 3."
+    source: "docs/13; Capital Flows Interest Rates Primer"
+    since: 2026-12-24
+
+  - id: curve_curvature
+    label: Curvature
+    layer: rates_and_curve
+    plain: "How much the middle of the curve bends away from the straight line between the short and long ends."
+    how_to_read: "Positive means the belly yields more than the wings, negative means it yields less. It is a shape read, not a direction call."
+    technical: "2s5s10s = 2 times the 5y minus the 2y minus the 10y, in percentage points (multiply by 100 for basis points). Stored as US.S6.CURV_2S5S10S. Source: docs/13 section 3."
+    source: "docs/13; Bond Market primer"
+    since: 2026-12-24
+
+  - id: bid_to_cover
+    label: Bid-to-cover ratio
+    layer: liquidity_and_policy
+    plain: "How many dollars of bids came in for every dollar of bonds the Treasury sold at auction."
+    how_to_read: "Above about 2.5 is strong demand for that tenor, near or below 2 is weak. One auction is noisy; read the run of them."
+    technical: "Total tendered divided by total accepted at a Treasury auction. Source: Treasury FiscalData auctions_query, stored in the auction table (docs/13 section 2)."
+    source: "US Treasury FiscalData"
+    since: 2026-12-24
+
+  - id: dealer_share
+    label: Dealer share
+    layer: liquidity_and_policy
+    plain: "The share of an auction that primary dealers had to buy because other bidders did not take it."
+    how_to_read: "A higher share means weaker demand elsewhere. Compare with the recent average for the same tenor."
+    technical: "Primary dealer accepted divided by total accepted at a Treasury auction. Source: Treasury FiscalData auctions_query."
+    source: "US Treasury FiscalData"
+    since: 2026-12-24
+
+  - id: object_page
+    label: Object page
+    layer: method_and_rules
+    plain: "The page for one thing the desk reads, such as the rate complex or inflation, answering the seven questions."
+    how_to_read: "The board is the directory. The object page is where the read lives. Every number reaches its source in at most three clicks."
+    technical: "Object pages are the product (D47). An object is a complex, not a single series (D49). Seven questions: identity, position, direction, composition, drivers, uncertainty, priced in, plus what would change the read. Source: docs/00 sections 2 and 12."
+    source: "docs/00 section 2; docs/13"
     since: 2026-12-24

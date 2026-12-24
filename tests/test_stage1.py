@@ -219,11 +219,12 @@ def test_ephemeral_series_writes_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "RAW", tmp_path / "raw")
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "t.sqlite")
     monkeypatch.setattr(store, "RAW", tmp_path / "raw")
-    monkeypatch.setattr(pipeline, "core_series", lambda: [{
+    monkeypatch.setattr(pipeline, "fetch_series", lambda: [{
         "id": "US.S5.DOLLAR_BROAD", "title": "Broad dollar", "adapter": "fred_csv",
         "policy": "ephemeral", "store": "none", "source_series_id": "DTWEXBGS",
         "freq": "D", "units": "index", "source": "FRED convenience",
     }])
+    monkeypatch.setattr(adapters, "fetch_auctions", lambda terms, start="2016-01-01": {"chunks": [], "rows": []})
     monkeypatch.setattr(adapters, "fetch_fred_csv", lambda sid: [("2026-01-02", 120.0), ("2026-01-05", 121.0)])
     conn = pipeline.init()
     res = pipeline.fetch_all(conn)

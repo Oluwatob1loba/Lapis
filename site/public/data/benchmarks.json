@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-24T10:37:20Z",
+ "generated_at": "2026-12-24T16:31:31Z",
  "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
  "rules": {
   "US.T1.GROWTH_SLACK": {

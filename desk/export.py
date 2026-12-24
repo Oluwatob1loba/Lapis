@@ -5,9 +5,67 @@ import json
 import sqlite3
 from datetime import date
 
-from . import benchmarks, graph
+from . import benchmarks, graph, rules as rules_mod
 from .config import SITE_DATA, load_glossary, load_series, utcnow
 from .rules import PAIRS, RULES, RULE_VERSION, rule_hash
+
+# Rate complex leg map (docs/13 section 2). (part, label, series_id)
+RATE_LEGS = [
+    ("Policy rate and path", "Effective fed funds rate", "US.S4.EFFR"),
+    ("Policy rate and path", "1y1y forward (par, approx)", "US.S6.FWD_1Y1Y"),
+    ("Policy rate and path", "2y1y forward (par, approx)", "US.S6.FWD_2Y1Y"),
+    ("Policy rate and path", "5y5y forward (par, approx)", "US.S6.FWD_5Y5Y"),
+    ("Bill and front end", "3m bill", "US.S6.UST_3M"),
+    ("Bill and front end", "6m bill", "US.S6.UST_6M"),
+    ("Bill and front end", "1y", "US.S6.UST_1Y"),
+    ("Curve", "2y", "US.S6.UST_2Y"),
+    ("Curve", "3y", "US.S6.UST_3Y"),
+    ("Curve", "5y", "US.S6.UST_5Y"),
+    ("Curve", "7y", "US.S6.UST_7Y"),
+    ("Curve", "10y", "US.S6.UST_10Y"),
+    ("Curve", "20y", "US.S6.UST_20Y"),
+    ("Curve", "30y", "US.S6.UST_30Y"),
+    ("Real yields", "5y real", "US.S6.UST_5Y_REAL"),
+    ("Real yields", "10y real", "US.S6.UST_10Y_REAL"),
+    ("Real yields", "20y real", "US.S6.UST_20Y_REAL"),
+    ("Real yields", "30y real", "US.S6.UST_30Y_REAL"),
+    ("Breakevens", "5y breakeven", "US.S6.BREAKEVEN_5Y"),
+    ("Breakevens", "10y breakeven", "US.S6.BREAKEVEN_10Y"),
+    ("Breakevens", "20y breakeven", "US.S6.BREAKEVEN_20Y"),
+    ("Breakevens", "30y breakeven", "US.S6.BREAKEVEN_30Y"),
+    ("Breakevens", "5y5y forward breakeven", "US.S6.BE_5Y5Y"),
+    ("Term premium and risk-neutral", "2y term premium (ACM)", "US.S6.TERM_PREM_2Y"),
+    ("Term premium and risk-neutral", "5y term premium (ACM)", "US.S6.TERM_PREM_5Y"),
+    ("Term premium and risk-neutral", "10y term premium (ACM)", "US.S6.TERM_PREM_10Y"),
+    ("Term premium and risk-neutral", "2y risk-neutral yield (ACM)", "US.S6.RN_2Y"),
+    ("Term premium and risk-neutral", "5y risk-neutral yield (ACM)", "US.S6.RN_5Y"),
+    ("Term premium and risk-neutral", "10y risk-neutral yield (ACM)", "US.S6.RN_10Y"),
+    ("Spreads and curvature", "2s10s", "US.S6.SPREAD_2S10S"),
+    ("Spreads and curvature", "3m10y", "US.S6.SPREAD_3M10Y"),
+    ("Spreads and curvature", "5s30s", "US.S6.SPREAD_5S30S"),
+    ("Spreads and curvature", "2s5s10s curvature", "US.S6.CURV_2S5S10S"),
+    ("Cross-checks", "Broad dollar, 3m change", "US.S5.DOLLAR_BROAD_CHG3M"),
+    ("Cross-checks", "Broad dollar, 10y percentile", "US.S5.DOLLAR_BROAD_PCT"),
+]
+
+# Legs that exist in the object but have no stored series yet (docs/13 section 2).
+MISSING_LEGS = [
+    ("Supply and demand", "Foreign holdings of Treasuries",
+     "Treasury TIC major foreign holders. The MFH files served on 24 December 2026 are stale (mfh.txt shows January 2023, mfhhis01.txt shows December 2025), so they cannot carry a current series. Not wired."),
+    ("Supply and demand", "Fed holdings of Treasuries",
+     "No primary H.4.1 adapter is wired. Fed total assets enter through net liquidity on the policy tile."),
+    ("Cross-checks", "Credit spreads",
+     "ICE BofA option-adjusted spreads are licensed and hosted on FRED as a convenience read only. Not stored under the licence policy. Shown as a gap, not proxied."),
+]
+
+SOURCE_URLS = {
+    "treasury_nominal": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+    "treasury_real": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
+    "acm": "https://www.newyorkfed.org/research/data_indicators/term-premia-tabs",
+    "nyfed_effr": "https://www.newyorkfed.org/markets/reference-rates/effr",
+    "fred_csv": "https://fred.stlouisfed.org/series/DTWEXBGS",
+    "auctions": "https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/",
+}
 
 
 def _series_obs(conn, series_id, since="2016-01-01"):
@@ -24,6 +82,69 @@ def _latest_state(conn, rule_id):
         "SELECT * FROM state_record WHERE rule_id=? ORDER BY as_of DESC LIMIT 1", (rule_id,)
     ).fetchone()
     return r
+
+
+def _latest_obs(conn, series_id):
+    r = conn.execute(
+        """SELECT obs_date, value FROM observation WHERE series_id=?
+           ORDER BY obs_date DESC, published_at DESC LIMIT 1""", (series_id,)).fetchone()
+    return [r["obs_date"], r["value"]] if r else None
+
+
+def build_rates(conn, out_dir) -> dict:
+    """Write rates.json: the US rate complex object read, legs, missing legs, auctions, benchmark."""
+    rule = rules_mod.OBJECT_RULES[0]
+    rid = rule["id"]
+    reg = {s["id"]: s for s in load_series()}
+    r = conn.execute("SELECT * FROM state_record WHERE rule_id=? ORDER BY as_of DESC LIMIT 1", (rid,)).fetchone()
+    if not r:
+        return {}
+    ev = json.loads(r["evidence"])
+    hist = [{"as_of": x["as_of"], "label": x["label"]}
+            for x in conn.execute(
+                "SELECT as_of, label FROM state_record WHERE rule_id=? AND rule_version=? ORDER BY as_of",
+                (rid, r["rule_version"]))]
+    auctions = [dict(x) for x in conn.execute(
+        """SELECT auction_date, security_type, security_term, high_yield, bid_to_cover, offering_amt,
+                  total_accepted, dealer_share, indirect_share, reopening, source_url
+           FROM auction ORDER BY auction_date DESC, security_term LIMIT 30""")]
+    legs = []
+    for part, label, sid in RATE_LEGS:
+        meta = reg.get(sid, {})
+        latest = _latest_obs(conn, sid)
+        status = "missing" if latest is None else ("derived" if meta.get("policy") == "derived" else "present")
+        legs.append({
+            "part": part, "leg": label, "series_id": sid, "title": meta.get("title"),
+            "latest_date": latest[0] if latest else None, "latest_value": latest[1] if latest else None,
+            "units": meta.get("units"), "freq": meta.get("freq"), "source": meta.get("source"),
+            "source_series_id": meta.get("source_series_id"), "adapter": meta.get("adapter"),
+            "source_url": SOURCE_URLS.get(meta.get("adapter")),
+            "revision_class": meta.get("revision_class"), "status": status, "note": meta.get("note", ""),
+        })
+    legs.append({
+        "part": "Supply and demand", "leg": "Treasury auctions (2y, 10y, 30y)", "series_id": "US.RC.AUCTIONS",
+        "title": "Auction results: bid-to-cover, dealer and indirect shares",
+        "latest_date": auctions[0]["auction_date"] if auctions else None, "latest_value": None,
+        "units": "ratio / share", "freq": "event", "source": "US Treasury FiscalData",
+        "source_series_id": "auctions_query", "adapter": "auctions",
+        "source_url": SOURCE_URLS["auctions"], "revision_class": "never",
+        "status": "present" if auctions else "missing",
+        "note": "Auction results as published. High yield is shown as published and is not used in any score.",
+    })
+    doc = {
+        "generated_at": utcnow(), "as_of": r["as_of"],
+        "rule": {"id": rid, "version": r["rule_version"], "title": rule["title"], "text": rule["text"],
+                 "inputs": rule["inputs"], "sha256": rule_hash(rule)},
+        "read": {"label": r["label"], "sublabel": ev.get("sublabel"), "as_of": r["as_of"],
+                 "data_cutoff": r["data_cutoff"], "computed_at": r["computed_at"],
+                 "evidence": ev, "history": hist},
+        "benchmark": benchmarks.compute_object(conn, rid),
+        "legs": legs,
+        "missing_legs": [{"part": p, "leg": l, "reason": why} for p, l, why in MISSING_LEGS],
+        "auctions": auctions,
+    }
+    (out_dir / "rates.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    return {"as_of": r["as_of"], "legs": len(legs), "auctions": len(auctions)}
 
 
 def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
@@ -100,8 +221,9 @@ def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
             "ragged_edge": ev.get("ragged_edge"),
         })
     (out_dir / "provenance.json").write_text(json.dumps({"tiles": prov}, ensure_ascii=False, indent=1), encoding="utf-8")
+    rates = build_rates(conn, out_dir)
     return {"tiles": len(tiles), "series": len(series_out), "as_of": as_of, "benchmarks": len(bench),
-            "edges": len(graph_out["edges"])}
+            "edges": len(graph_out["edges"]), "rates_legs": rates.get("legs", 0)}
 
 
 def _sublabel(tile, ev):

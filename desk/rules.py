@@ -324,6 +324,189 @@ RULES = [
 ]
 
 
+# ---------------------------------------------------------------- object rules (docs/13)
+
+
+def _pct_window(obs, n=2520):
+    """Percentile of the latest value against its trailing n observations, excluding itself."""
+    if len(obs) < 260:
+        return None
+    window = [v for _, v in obs[max(0, len(obs) - n - 1):-1]]
+    return round(pct_rank(window, obs[-1][1]), 1) if window else None
+
+
+def _bucket(p):
+    if p is None:
+        return None
+    return "High" if p >= 80 else ("Low" if p <= 20 else "Mid")
+
+
+def r1_rates(book: Book, as_of: str) -> dict:
+    """US rate complex, docs/13. Vector first, headline earned (Low/Mid/High on the 10y percentile)."""
+    inputs, missing = [], []
+
+    def take(sid, min_n=1):
+        o = book.upto(sid, as_of)
+        if len(o) < min_n:
+            missing.append(sid)
+            return None
+        return o
+
+    y10 = take("US.S6.UST_10Y", 64)
+    real = take("US.S6.UST_10Y_REAL", 64)
+    be = take("US.S6.BREAKEVEN_10Y", 64)
+    tp = take("US.S6.TERM_PREM_10Y", 64)
+    rn10 = take("US.S6.RN_10Y", 1)
+    s2s10s = take("US.S6.SPREAD_2S10S", 64)
+    s3m10y = take("US.S6.SPREAD_3M10Y", 64)
+    s5s30s = take("US.S6.SPREAD_5S30S", 64)
+    curv = take("US.S6.CURV_2S5S10S", 1)
+    y2 = take("US.S6.UST_2Y", 64)
+    y3m = take("US.S6.UST_3M", 1)
+    y5 = take("US.S6.UST_5Y", 1)
+    y30 = take("US.S6.UST_30Y", 1)
+    effr = take("US.S4.EFFR", 64)
+    f1y1y = take("US.S6.FWD_1Y1Y", 1)
+    f2y1y = take("US.S6.FWD_2Y1Y", 1)
+    f5y5y = take("US.S6.FWD_5Y5Y", 1)
+    be5y5y = take("US.S6.BE_5Y5Y", 64)
+
+    if not (y10 and real and be):
+        return {"label": "insufficient", "sublabel": None, "inputs": [], "missing": missing,
+                "features": {}, "breadth": "insufficient", "veto": False}
+
+    p10 = _pct_window(y10)
+    p_real = _pct_window(real)
+    p_be = _pct_window(be)
+    p_tp = _pct_window(tp) if tp else None
+    label = _bucket(p10) or "Mid"
+
+    chg63 = (y10[-1][1] - y10[-64][1]) * 100.0
+    real_chg63 = (real[-1][1] - real[-64][1]) * 100.0
+    be_chg63 = (be[-1][1] - be[-64][1]) * 100.0
+    momentum = "Rising" if chg63 >= 15 else ("Falling" if chg63 <= -15 else "Range-bound")
+    driver = None
+    if momentum in ("Rising", "Falling"):
+        driver = "real-led" if abs(real_chg63) >= abs(be_chg63) else "breakeven-led"
+    tp_chg63 = (tp[-1][1] - tp[-64][1]) * 100.0 if tp else None
+
+    two_minus_effr = (y2[-1][1] - effr[-1][1]) * 100.0 if (y2 and effr) else None
+    path_label = None
+    if two_minus_effr is not None:
+        path_label = "Cuts" if two_minus_effr <= -25 else ("Hikes" if two_minus_effr >= 25 else "On hold")
+
+    s2_bp = s2s10s[-1][1] * 100.0
+    s2_chg63 = (s2s10s[-1][1] - s2s10s[-64][1]) * 100.0
+    curve_label = "Inverted" if s2_bp < 0 else ("Flat" if s2_bp < 50 else "Steep")
+    curve_mom = "Steepening" if s2_chg63 >= 10 else ("Flattening" if s2_chg63 <= -10 else "Stable")
+
+    # read-change flags, pre-registered in docs/13 section 4
+    flags = []
+    if len(y10) >= 22:
+        v = (y10[-1][1] - y10[-22][1]) * 100.0
+        flags.append({"id": "F1", "text": "10y moves at least 25 bp in 21 trading days",
+                      "active": abs(v) >= 25.0, "value": round(v, 1), "unit": "bp"})
+    flags.append({"id": "F2", "text": "2s10s moves at least 15 bp in 63 trading days",
+                  "active": abs(s2_chg63) >= 15.0, "value": round(s2_chg63, 1), "unit": "bp"})
+    if tp_chg63 is not None:
+        flags.append({"id": "F3", "text": "term premium moves at least 20 bp in 63 days while the real yield moves less than 10 bp",
+                      "active": abs(tp_chg63) >= 20.0 and abs(real_chg63) < 10.0,
+                      "value": round(tp_chg63, 1), "unit": "bp"})
+    flags.append({"id": "F4", "text": "10y real yield moves at least 25 bp in 63 trading days",
+                  "active": abs(real_chg63) >= 25.0, "value": round(real_chg63, 1), "unit": "bp"})
+    if be5y5y:
+        v = (be5y5y[-1][1] - be5y5y[-64][1]) * 100.0
+        flags.append({"id": "F5", "text": "5y5y forward breakeven moves at least 15 bp in 63 trading days",
+                      "active": abs(v) >= 15.0, "value": round(v, 1), "unit": "bp"})
+    if y2 and effr:
+        v = ((y2[-1][1] - effr[-1][1]) - (y2[-64][1] - effr[-64][1])) * 100.0
+        flags.append({"id": "F6", "text": "2y minus EFFR moves at least 25 bp in 63 trading days",
+                      "active": abs(v) >= 25.0, "value": round(v, 1), "unit": "bp"})
+
+    dims = {
+        "level": {"value": round(y10[-1][1], 3), "percentile": p10, "label": _bucket(p10)},
+        "real": {"value": round(real[-1][1], 3), "percentile": p_real, "label": _bucket(p_real)},
+        "breakeven": {"value": round(be[-1][1], 3), "percentile": p_be, "label": _bucket(p_be)},
+        "term_premium": {"value": round(tp[-1][1], 3) if tp else None, "percentile": p_tp,
+                         "label": _bucket(p_tp)},
+        "curve": {"spread_2s10s_bp": round(s2_bp, 1),
+                  "spread_3m10y_bp": round(s3m10y[-1][1] * 100.0, 1),
+                  "spread_5s30s_bp": round(s5s30s[-1][1] * 100.0, 1),
+                  "curvature_2s5s10s_bp": round(curv[-1][1] * 100.0, 1),
+                  "label": curve_label},
+        "priced_path": {"two_year_minus_effr_bp": None if two_minus_effr is None else round(two_minus_effr, 1),
+                        "fwd_1y1y": round(f1y1y[-1][1], 3) if f1y1y else None,
+                        "fwd_2y1y": round(f2y1y[-1][1], 3) if f2y1y else None,
+                        "fwd_5y5y": round(f5y5y[-1][1], 3) if f5y5y else None,
+                        "label": path_label},
+        "momentum": {"chg63_bp": round(chg63, 1), "real_chg63_bp": round(real_chg63, 1),
+                     "breakeven_chg63_bp": round(be_chg63, 1),
+                     "term_premium_chg63_bp": None if tp_chg63 is None else round(tp_chg63, 1),
+                     "label": momentum, "driver": driver},
+        "curve_momentum": {"spread_2s10s_chg63_bp": round(s2_chg63, 1), "label": curve_mom},
+    }
+    identities = {
+        "nominal_minus_real_minus_breakeven_pp": round(y10[-1][1] - real[-1][1] - be[-1][1], 4),
+        "nominal_minus_rn_minus_tp_pp": (round(y10[-1][1] - rn10[-1][1] - tp[-1][1], 4)
+                                         if (rn10 and tp) else None),
+    }
+    features = {
+        "dimensions": dims,
+        "flags": flags,
+        "identities": identities,
+        "ust10y_level": round(y10[-1][1], 3),
+        "ust10y_percentile": p10,
+        "ust10y_chg63_bp": round(chg63, 1),
+        "real_10y_percentile": p_real,
+        "breakeven_10y_percentile": p_be,
+        "term_premium_10y_percentile": p_tp,
+        "spread_2s10s_bp": round(s2_bp, 1),
+        "spread_2s10s_chg63_bp": round(s2_chg63, 1),
+        "two_minus_effr_bp": None if two_minus_effr is None else round(two_minus_effr, 1),
+        "be_5y5y": round(be5y5y[-1][1], 3) if be5y5y else None,
+    }
+
+    def add(sid, obs, value, feat):
+        inputs.append(_input(sid, obs, value, feat, None))
+
+    add("US.S6.UST_10Y", y10, round(y10[-1][1], 3), {"chg63_bp": round(chg63, 1), "percentile": p10})
+    add("US.S6.UST_10Y_REAL", real, round(real[-1][1], 3), {"chg63_bp": round(real_chg63, 1), "percentile": p_real})
+    add("US.S6.BREAKEVEN_10Y", be, round(be[-1][1], 3), {"chg63_bp": round(be_chg63, 1), "percentile": p_be})
+    if tp:
+        add("US.S6.TERM_PREM_10Y", tp, round(tp[-1][1], 3),
+            {"chg63_bp": None if tp_chg63 is None else round(tp_chg63, 1), "percentile": p_tp})
+    if rn10:
+        add("US.S6.RN_10Y", rn10, round(rn10[-1][1], 3), {})
+    add("US.S6.SPREAD_2S10S", s2s10s, round(s2s10s[-1][1], 4), {"bp": round(s2_bp, 1), "chg63_bp": round(s2_chg63, 1)})
+    add("US.S6.SPREAD_3M10Y", s3m10y, round(s3m10y[-1][1], 4), {"bp": round(s3m10y[-1][1] * 100.0, 1)})
+    add("US.S6.SPREAD_5S30S", s5s30s, round(s5s30s[-1][1], 4), {"bp": round(s5s30s[-1][1] * 100.0, 1)})
+    add("US.S6.CURV_2S5S10S", curv, round(curv[-1][1], 4), {"bp": round(curv[-1][1] * 100.0, 1)})
+    if y2:
+        add("US.S6.UST_2Y", y2, round(y2[-1][1], 3), {"two_minus_effr_bp": None if two_minus_effr is None else round(two_minus_effr, 1)})
+    if effr:
+        add("US.S4.EFFR", effr, round(effr[-1][1], 3), {})
+    for sid, obs in (("US.S6.UST_3M", y3m), ("US.S6.UST_5Y", y5), ("US.S6.UST_30Y", y30),
+                     ("US.S6.FWD_1Y1Y", f1y1y), ("US.S6.FWD_2Y1Y", f2y1y), ("US.S6.FWD_5Y5Y", f5y5y),
+                     ("US.S6.BE_5Y5Y", be5y5y)):
+        if obs:
+            add(sid, obs, round(obs[-1][1], 3), {})
+
+    total = 6
+    present = sum(1 for x in (y10, real, be, tp, s2s10s, effr) if x)
+    return {"label": label, "sublabel": driver, "inputs": inputs, "missing": missing,
+            "features": features, "breadth": f"{present} of {total} core inputs present", "veto": False}
+
+
+OBJECT_RULES = [
+    {"id": "US.R1.RATES", "tile": "rates_complex", "title": "US rate complex", "fn": r1_rates, "object": True,
+     "inputs": ["US.S6.UST_10Y", "US.S6.UST_10Y_REAL", "US.S6.BREAKEVEN_10Y", "US.S6.TERM_PREM_10Y",
+                "US.S6.RN_10Y", "US.S6.SPREAD_2S10S", "US.S6.SPREAD_3M10Y", "US.S6.SPREAD_5S30S",
+                "US.S6.CURV_2S5S10S", "US.S6.UST_2Y", "US.S6.UST_3M", "US.S6.UST_5Y", "US.S6.UST_30Y",
+                "US.S4.EFFR", "US.S6.FWD_1Y1Y", "US.S6.FWD_2Y1Y", "US.S6.FWD_5Y5Y", "US.S6.BE_5Y5Y"],
+     "text": "US rate complex (docs/13). Headline: 10y nominal percentile against trailing 10 years; High at or above 80, Low at or below 20, else Mid. Vector: real stance, inflation compensation and term premium each High/Mid/Low on the same percentile rule; curve Inverted below 0 bp 2s10s, Flat from 0 to below 50, Steep at or above 50; priced path Cuts at or below -25 bp 2y minus EFFR, Hikes at or above +25, else On hold; momentum Rising at or above +15 bp in 63 trading days, Falling at or below -15, else Range-bound, driver real-led or breakeven-led by the larger absolute change; curve momentum Steepening at or above +10 bp, Flattening at or below -10, else Stable. Flags F1 to F6 as in docs/13 section 4. Missing legs are listed; insufficient when the 10y nominal, real or breakeven is absent."},
+]
+
+
 def rule_hash(rule: dict) -> str:
     return hashlib.sha256(canonical({"id": rule["id"], "version": RULE_VERSION, "text": rule["text"],
                                      "inputs": rule["inputs"]}).encode("utf-8")).hexdigest()
@@ -351,7 +534,7 @@ def evaluate(conn: sqlite3.Connection, history_start: str = "2022-01-01") -> lis
     as_ofs = sorted(set(d for d in as_ofs if d <= latest) | {latest})
     computed_at = utcnow()
     records = []
-    for rule in RULES:
+    for rule in RULES + OBJECT_RULES:
         rh = rule_hash(rule)
         prev = conn.execute(
             "SELECT definition_sha256 FROM state_rule WHERE rule_id=? AND version=?",
