@@ -1,6 +1,6 @@
 # Problem definition, version 1.0
 
-Status: the front door for the whole desk. Written 24 December 2026. It supersedes the Stage 0 brief v0.5 (`00_problem_definition.html`) and is the definition of what we are building. `docs/02_state_variable_framework.md` stays as the detailed variable inventory. Changes to this document are decisions, recorded in the project's decision log, which is kept locally and not published.
+Status: the front door for the whole desk. Written 24 December 2026. It supersedes the Stage 0 brief v0.5 (`00_problem_definition.html`) and is the definition of what we are building. `docs/02_state_variable_framework.md` stays as the detailed variable inventory. Changes to this document are recorded as decisions.
 
 How to read it: sections 1 to 5 are the definition and standards in plain words. Sections 6 to 8 are scope, the per-piece detail and data rules. Sections 9 to 12 are done-tests, adaptation, open items and what changes in the current build.
 

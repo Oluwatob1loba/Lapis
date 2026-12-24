@@ -80,8 +80,7 @@ Repo: `github.com/Oluwatob1loba/Lapis` (public). `.github/workflows/pages.yml` b
 - `03_domain_sources.html` - Domain layer visual summary: nine changes, promotion test, China credit flow, Nigeria break timeline, oil shocks, stablecoins.
 - `04_rates_and_explanations.html` - Round 3.8 visual summary: four rates blocks, four curve regimes, the risk curve, the basis, and a tooltip with its explanation lines.
 - `05_round4_state_rules.html` - Round 4 visual summary: the five US tile rules, thresholds, the curve classifier, the 12 edges, the checklist, and the scenario register.
-- `docs/` - the written record: state variable framework (`02`), visualization and provenance (`03`), graph engineering (`04`), book and source notes (`05`), adversarial review (`06`), R&D log (`07`), stack and build plan (`08`), method sources (`09`), domain sources (`10`), rates layer (`11`), US state rules (`12`). The decision log (`01`) is kept locally and not published.
-- `BUILD_PROMPT.md` - the prompt to hand a fresh agent session for a build: the standard, the breadth rule, the working rules and the report format.
+- `docs/` - the written record: state variable framework (`02`), visualization and provenance (`03`), graph engineering (`04`), book and source notes (`05`), adversarial review (`06`), R&D log (`07`), stack and build plan (`08`), method sources (`09`), domain sources (`10`), rates layer (`11`), US state rules (`12`).
 - `config/glossary.yaml` - one entry per technical term (43 terms): plain line, how-to-read line, technical line. Every tooltip reads from it.
 - `config/graph/edges.yaml` and `config/graph/claims/` - the twelve US edges and the six rung 0 claim cards, hashed and validated.
 - `config/series/US.toml` - US series registry: 19 core series plus 3 derived feature series, each with source, adapter, store policy, revision class and vintage source.
