@@ -7,3 +7,6 @@ __pycache__/
 site/node_modules/
 site/dist/
 .workbuddy-ai/
+
+# private decision log (kept locally, never published)
+docs/01_scope_and_decisions.md

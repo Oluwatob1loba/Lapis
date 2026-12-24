@@ -1,6 +1,6 @@
 # Problem definition, version 1.0
 
-Status: the front door for the whole desk. Written 24 December 2026. It supersedes the Stage 0 brief v0.5 (`00_problem_definition.html`) and is the definition of what we are building. `docs/02_state_variable_framework.md` stays as the detailed variable inventory. Changes to this document are decisions, recorded in `docs/01_scope_and_decisions.md`.
+Status: the front door for the whole desk. Written 24 December 2026. It supersedes the Stage 0 brief v0.5 (`00_problem_definition.html`) and is the definition of what we are building. `docs/02_state_variable_framework.md` stays as the detailed variable inventory. Changes to this document are decisions, recorded in the project's decision log, which is kept locally and not published.
 
 How to read it: sections 1 to 5 are the definition and standards in plain words. Sections 6 to 8 are scope, the per-piece detail and data rules. Sections 9 to 12 are done-tests, adaptation, open items and what changes in the current build.
 
@@ -94,12 +94,13 @@ Everything in focus is an **object**: anything a person can ask "what is going o
 - **Economy**: the domains of one country, plus its structural facts and data-quality notes.
 - **Cross-object**: the links between objects (identity, hypothesis, association, causal). Built later.
 
-Four rules keep the levels honest:
+Five rules keep the levels honest:
 
 1. **Recursion.** An object's state read uses its components and series. A domain's read is a synthesis of its object reads. An economy's read is a synthesis of its domain reads.
 2. **No higher level may assert what a lower level cannot show.** If the economy page says "inflation is rising", the inflation page and the component series must show it.
 3. **Granularity.** The user can stop at any level. The board is the front door, the object page is where the read lives, the series is one click below.
 4. **Objects earn their place.** A new object needs a free source, a definition and a state read. The list grows; the questions do not change.
+5. **An object is a complex, not a single series.** No single instrument stands in for an object. The rates object is the whole rate complex: the policy rate and the expected path, the bill and the curve, real yields, breakevens, the term premium, the spreads, supply and demand at auction. A page for one instrument is a view inside the object, never the object. The same holds in every country: US growth is not payrolls, US inflation is not core CPI, Nigeria's external is not the official naira rate, oil is not the front-month price, cocoa is not one price series. Every object page states which legs exist, which are missing and which disagree.
 
 ### 2.4 The horizon
 
@@ -112,9 +113,9 @@ The horizon is 3, 6 and 12 months. It is the window over which the user will act
 
 No forecast. The desk does not say what the 10-year yield will be in 12 months. It says what the yield is now, what it is made of, what is moving it, what is priced in, and what would change the read. That is what "state awareness on a 3, 6 and 12 month view" means.
 
-### 2.5 Worked example: the state of the US 10-year yield
+### 2.5 Worked example: the 10-year yield, one leg of the US rates complex
 
-23 December 2026. Numbers from the local store. This is the standard for every object.
+23 December 2026. Numbers from the local store. This is the standard for every object. The 10-year is the anchor leg of the rates object, not the whole object: the rate complex covers the curve, real yields, breakevens, term premium, spreads, supply and the expected policy path. The same standard applies to each leg and to the complex as a whole.
 
 | Question | Answer |
 |---|---|
@@ -244,9 +245,11 @@ Each piece below is defined at the level the problem definition needs: the objec
 
 Built and live. 19 core series plus derived measures, five domain rules, 1,022 state records from 2010 to 2026, twelve edges with six claim cards, 33 tests. The board on 23 December 2026 reads: Growth and slack Expanding; Inflation Rising; Policy and liquidity Tightening with Ample liquidity; External stale on the day (last scored 22 December: Strengthening, High); Market pricing Range-bound. The daily record for External is stale because the broad dollar input is 5 days old. That is the missing-and-stale rule working. Whether 5 days is normal for that series is exactly what D48 settles: the stale threshold is set from each series' observed publication lag, not a fixed 3 days.
 
-Objects: growth and labour; inflation; policy and liquidity; the external account and the dollar; market pricing and the curve; the balance sheet (Fed assets, TGA, reverse repo, net liquidity).
+Objects: growth and labour; inflation; policy and liquidity; the external account and the dollar; the rate complex; the balance sheet (Fed assets, TGA, reverse repo, net liquidity).
 
-What is missing: object pages for every object (the core of v1.0; the 10-year yield is the first), the RTDSM vintage backfill, revision sensitivity, primary adapters for claims, Fed assets and the broad dollar, golden values, a formal Playwright suite.
+Each object is a complex, not a series. The rate complex, as the worked case, covers: the policy rate and the expected path; the bill and the front end; the curve from 2y to 30y; real yields across the curve; breakevens and forward inflation; the term premium; curve spreads and shape (2s10s, 3m10y, 5s30s, curvature); supply and demand (auctions, dealer demand, foreign holdings, Fed holdings); and cross-checks (the dollar, credit spreads, policy expectations). Growth is not payrolls alone (output, income, hours, claims, participation, productivity). Inflation is not core CPI alone (headline, core, PCE, wages, expectations, components, shelter, services). External is not the broad dollar alone (trade, current account, TIC flows, the dollar against majors and EM). The balance sheet is not Fed assets alone (TGA, reverse repo, net liquidity, reserves). Each object page shows every leg, which are missing, and which disagree.
+
+What is missing: object pages for every object (the core of v1.0; the rate complex is the first, with the 10-year yield as its anchor view), the RTDSM vintage backfill, revision sensitivity, primary adapters for claims, Fed assets and the broad dollar, golden values, a formal Playwright suite.
 
 Done-test: met for the domain board; object pages pending.
 
@@ -374,7 +377,7 @@ These are implementation choices inside the definition, not holes in it.
 
 The definition has consequences. These are the changes it forces, in order:
 
-1. **Object pages become the product.** The board is the directory. Every object gets a state page with the seven questions. The 10-year yield is the first, built from the worked example in section 2.5.
+1. **Object pages become the product.** The board is the directory. Every object gets a state page with the seven questions. The rate complex is the first, with the 10-year yield as its anchor view, built from the worked example in section 2.5. An object page covers the whole complex, not one instrument.
 2. **Headlines are demoted.** The five domain tiles stay as navigation. Their labels are headlines, not the state. The full read is one click away.
 3. **The top five is retired.** Replaced by user pins, if the user wants them.
 4. **Staleness is per series.** The stale threshold comes from each series' observed publication lag. The 23 December External record is the test case.
