@@ -1,31 +1,35 @@
 # Lapis
 
-A macro dashboard. It shows the state of an economy and explains why it reads that way: every label opens the rule behind it, and every number carries its source.
+A macro dashboard for state awareness. For whatever is in focus (an economy, a yield, a currency, a commodity, an asset) it gives a credible, traceable, unbiased picture of what is going on: what it is, where it stands, which way it is moving, what it is made of, what is moving it, how sure we are, and what is already priced in.
 
-The dashboard is the product. It is built one piece at a time: first define the problem for that piece, then build it. Today one piece works, the United States. The rest of the scope is still to come.
+It does not tell you what to do. It makes you prepared to decide.
+
+The definition of the whole product is `docs/00_problem_definition_v1.md` (24 December 2026). It covers the United States, China, Nigeria, oil, cocoa and assets. The US is built. The rest is defined and next.
 
 ## Where the dashboard stands
 
 | Piece | Problem defined | Built |
 |---|---|---|
-| United States macro | yes | yes, first working version |
-| China macro | no | no |
-| Nigeria macro | no | no |
-| Commodities (oil and cocoa) | no | no |
-| Assets (US equities, NGX equities, crypto) | no | no |
+| United States macro | yes, v1.0 | yes, first working version |
+| China macro | yes, v1.0 | no |
+| Nigeria macro | yes, v1.0 | no |
+| Commodities (oil and cocoa) | yes, v1.0 | no |
+| Assets (US equities, NGX equities, crypto) | yes, v1.0, with the boundary | no |
 
-So the dashboard today answers one question: what is the US economy doing right now, and why. It is usable, and it is one piece out of five. The remaining pieces follow in the order above.
+The US board today reads: Growth and slack Expanding, Inflation Rising, Policy and liquidity Tightening with Ample liquidity, External stale on the day (last scored Strengthening / High), Market pricing Range-bound. These are headlines. The state is the full read behind them.
 
 ## What the dashboard shows today (US)
 
-- **Five state tiles**: Growth and slack, Inflation, Policy and liquidity, External, Market pricing. Each tile shows one plain label (for example Expanding or Rising), its monthly history since 2010, the inputs behind it, and the full rule with thresholds.
+- **Five domain tiles** (navigation): Growth and slack, Inflation, Policy and liquidity, External, Market pricing. Each tile shows one headline (for example Expanding or Rising), its monthly history since 2010, the inputs behind it, and the full rule with thresholds. The headline is a summary, not the state.
 - **Naive benchmarks**: under each history strip sit two comparison rows (repeat last month's label; always the most common label), and the tile and its rule panel report how the rule scores against them: label shares, run lengths, flip rate, and whether the reference feature moved the same way 3 months after a label change.
-- **Top five**: what matters now, with a written reason for each item.
+- **Top five**: what matters now. Retired by v1.0; it becomes the user's own pins, not the desk's view.
 - **Inflation cockpit**: the three inflation gauges side by side.
 - **Rates and curve**: the yield curve now against 63 days ago, real yields and breakevens, the ten curve pairs, and the curve regime.
 - **Edges and claim cards**: the twelve links behind the US reading. Six are arithmetic identities; six are hypotheses, each with a written claim card (mechanism, a prediction that can fail, what would count against it, test window, confounders, why not causal yet). No edge is causal: a causal label needs a design.
 - **Release ledger**: every release with its first value and surprise against the benchmark.
 - **Glossary**: every technical term in plain words, how to read it, and the precise definition.
+
+What v1.0 adds next: an object page for every object, with the seven questions answered (identity, position, direction, composition, drivers, uncertainty, priced in). The US 10-year yield page is first.
 
 Data comes from official free sources (US Treasury, NY Fed, Treasury DTS, BLS, BEA, DOL). The daily build fetches everything itself. Missing data is shown as missing.
 
@@ -69,14 +73,15 @@ Repo: `github.com/Oluwatob1loba/Lapis` (public). `.github/workflows/pages.yml` b
 
 ## Folder map
 
-- `00_problem_definition.html` - Stage 0 brief v0.5. Visual, self-contained.
+- `docs/00_problem_definition_v1.md` - problem definition v1.0, the front door: state awareness, the seven questions, the standards, and the per-piece definitions.
+- `00_problem_definition.html` - Stage 0 brief v0.5 (superseded for the product definition by docs/00_problem_definition_v1.md). Visual, self-contained.
 - `01_stack_blueprint.html` - Round 3 visual blueprint: stack, data flow, provenance, US slice, stages.
 - `02_method_layer.html` - Method layer visual summary: seven changes, edge evidence ladder, state kinds, vintage replay, trial log.
 - `03_domain_sources.html` - Domain layer visual summary: nine changes, promotion test, China credit flow, Nigeria break timeline, oil shocks, stablecoins.
 - `04_rates_and_explanations.html` - Round 3.8 visual summary: four rates blocks, four curve regimes, the risk curve, the basis, and a tooltip with its explanation lines.
 - `05_round4_state_rules.html` - Round 4 visual summary: the five US tile rules, thresholds, the curve classifier, the 12 edges, the checklist, and the scenario register.
 - `docs/` - the written record: scope and decisions (`01`), state variable framework (`02`), visualization and provenance (`03`), graph engineering (`04`), book and source notes (`05`), adversarial review (`06`), R&D log (`07`), stack and build plan (`08`), method sources (`09`), domain sources (`10`), rates layer (`11`), US state rules (`12`).
-- `config/glossary.yaml` - one entry per technical term (39 terms): plain line, how-to-read line, technical line. Every tooltip reads from it.
+- `config/glossary.yaml` - one entry per technical term (43 terms): plain line, how-to-read line, technical line. Every tooltip reads from it.
 - `config/graph/edges.yaml` and `config/graph/claims/` - the twelve US edges and the six rung 0 claim cards, hashed and validated.
 - `config/series/US.toml` - US series registry: 19 core series plus 3 derived feature series, each with source, adapter, store policy, revision class and vintage source.
 - `desk/` - Python package: schema, config, snapshot store, source adapters, derived series, state rules, release ledger, export, CLI.
@@ -100,11 +105,11 @@ Repo: `github.com/Oluwatob1loba/Lapis` (public). `.github/workflows/pages.yml` b
 - Visual means statistical: distributions, contributions, histograms, bands, scatter, heatmaps, small multiples. Not label pills.
 - Provenance on everything: source, series ID, as-of, vintage, transform, status.
 - Primary agencies are the system of record. FRED and ALFRED are ephemeral research tools, never stored. No FRED levels in the public repo.
-- Neutral state labels. No buy or sell colours.
+- Neutral headlines. No buy or sell colours. A headline is not the state; the state read is the seven-question vector.
 - Do not overweight oil in Nigeria. Cocoa is required but is not a primary Nigeria macro driver.
 - Missing data is shown as missing. No silent interpolation.
 - Local only, free public sources, no paid feeds in v0. Free API keys only, kept in a local `.env`.
-- Board capped at five tiles. Top-five "what matters now" layer with written reasons and expiry.
+- The front page groups objects into domains for navigation. That is a menu, not a state count. No desk-chosen top five; the user pins what matters to them.
 - Every variable carries a channel tag: earnings, discount_rate, risk_appetite, or context.
 - Stop rule deferred by the owner. Stage gates pause progress, they do not kill the project.
 
@@ -148,6 +153,6 @@ Repo: `github.com/Oluwatob1loba/Lapis` (public). `.github/workflows/pages.yml` b
 
 The US piece was built in stages: problem definition (Stage 0), stack and source access, method, domain and rates sources, the US state rules (Round 4), then the build itself (Stage 1). The running record, with what was built, what is still open, and the open questions, is in `docs/07_r_and_d_backlog.md`.
 
-Still open for the US: RTDSM vintage backfill, revision-sensitivity comparison, primary adapters for claims, Fed assets and the broad dollar, golden values, a formal Playwright suite.
+Still open for the US: object pages (10-year yield first), RTDSM vintage backfill, revision-sensitivity comparison, primary adapters for claims, Fed assets and the broad dollar, golden values, a formal Playwright suite.
 
-Next: finish the US follow-ups, then China, Nigeria, commodities, assets, in that order.
+Next: build the object pages, starting with the US 10-year yield. Then China, Nigeria, commodities, assets, in that order. The definition is done, so these are execution, not definition rounds.

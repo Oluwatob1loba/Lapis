@@ -1,6 +1,6 @@
 # R&D Backlog and Open Questions
 
-Status: living document. Stage 0 is closed for the US module. Build starts after owner sign-off and Round 4 state rules.
+Status: living document. The whole-desk problem definition is v1.0 (`docs/00_problem_definition_v1.md`, 24 December 2026). The US module is built and live. China is defined and ready to build.
 
 ---
 
@@ -145,11 +145,20 @@ Follow-ups built on 24 December 2026 (claim cards for the twelve US edges):
 - Site: new Edges view (`EdgesPanel.svelte`, nav "Edges"): six hypothesis cards with all fields and glossary-linked text, then the six identity edges with formulas. Glossary gained four terms (claim card, identity edge, hypothesis edge, causal edge), now 43.
 - Tests: 33 pass (11 new in `tests/test_graph.py`; export contract now also checks graph.json). Site checked at 1280 and 420 px: 6 cards, 6 identity rows, 51 glossary links in cards, 0 console errors, 0 overflow.
 
+## Problem definition v1.0 (24 December 2026)
+
+- Owner feedback on 24 December 2026: "a few defined states" risks doing more damage than good; a few must be earned, not forced. The final output is a dashboard for credible, traceable, unbiased state awareness of whatever is in focus (an economy, a yield, inflation, a currency), at every level, not a snapshot and not signals. Public, forkable, adaptable. Free data only. The definition must cover the whole desk, not only the US.
+- `docs/00_problem_definition_v1.md` written: the one job; state awareness defined; the seven questions (identity, position, direction, composition, drivers, uncertainty, priced in); state is a vector not a label; objects, domains and levels; the horizon; a worked example on the US 10-year yield (5.03%, 98.8th percentile, real 2.86 + breakeven 2.17, term premium 0.66, 2s10s +17 bp); unbiased rules U1 to U10; the data and claim chains; credible arrival; the causal ladder and balance-sheet identities; scope by role; per-piece definitions for the US, China, Nigeria, oil, cocoa, US and NGX equities, crypto; data rules; done-tests; how others adapt it; what changes in the current build.
+- Decisions D42 to D48 recorded in docs/01: v1.0 as front door; state is a vector not a label; top five retired in favour of user pins; scope by role; asset boundary; object pages are the product; staleness per series.
+- Research used: the owner's books (Naughton, Pettis, Obstfeld-Rogoff, Eichengreen, Reinhart-Rogoff, Ilmanen, Damodaran, Geman, Kilian, Hamilton, Kim-Nelson, Hyndman, Hernan-Robins, Lopez de Prado, Burniske, Princeton bitcoin, BIS stablecoin papers, Giannone nowcasting, Croushore-Stark, Global Money Notes 1-31, BIS Annual Economic Report June 2026, Biggs-Mayer-Pick, WTO oil volatility); NBS GDP rebasing document (base 2019, N205.09tn in 2019, N372.82tn in 2024, 41.7% above old 2019, services 53.09%, agriculture 25.83%, industry 21.08%, informal 42.5%); NBS CPI rebasing (base 2024 = 100, weights 2023, 934 items, 13 divisions); site reachability checks for NBS, CBN, FMDQ, NGX, NBS China, PBoC, SAFE (reachable), DMO (no response), China Customs (412); DBnomics search probe.
+- Consequence for the next build: object pages are the product. The 10-year yield page is first, built from the worked example. The five domain tiles stay as navigation; their labels are headlines, not the state. The desk-chosen top five is retired. Staleness is set from each series' observed lag.
+- The China build needs no further definition round: objects, sources, caveats and done-test are in docs/00 section 7.2.
+
 ## Stage 2: China module
 
-- NBS, PBOC, SAFE series; five tiles; cross-check proxies; credibility notes.
+- Defined in docs/00 section 7.2. NBS, PBoC, SAFE series; object pages; cross-check proxies; credibility notes.
 - Credit impulse definition; total social financing composition; saving minus investment balance; augmented deficit.
-- Same usable gate.
+- Same done-test as in docs/00 section 9, plus the China cross-checks in section 7.2.
 
 ## Stage 3: Nigeria module
 

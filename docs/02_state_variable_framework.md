@@ -1,6 +1,6 @@
 # State Variable Framework v1
 
-Status: R&D draft. Supersedes the starter list in brief v0.1. Not final. No build yet.
+Status: detailed variable inventory. The product definition is now `docs/00_problem_definition_v1.md` (24 December 2026); this file stays as the inventory of state variables per country and object. Not final.
 
 Purpose: define what the desk measures, how each measurement becomes a state, and how each state is shown honestly. The framework is country-separated for macro. Commodities (oil and cocoa) are separate workstreams with links into countries, not the lens for any country.
 
