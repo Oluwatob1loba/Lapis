@@ -1,0 +1,30 @@
+claim_id: E07
+edge_id: E07
+version: 1
+status: hypothesis
+rung: 0
+trial_id: RT-E01
+title: "Policy rate to the 2-year yield"
+mechanism: >
+  The 2-year yield is the market's average expected policy rate over the next two years plus a
+  small term premium, so a sustained move in the policy rate shifts the expected path with it.
+prediction: >
+  If the effective fed funds rate rises by 100 basis points over 3 months, the 2-year yield rises
+  by at least 50 basis points within 3 months of the move. The same holds in reverse for a fall
+  of 100 basis points.
+against: >
+  In most such episodes the 2-year yield moves the other way, or moves by less than 25 basis
+  points; or the association is negative in a later sub-sample.
+test_window: "2015-01 to 2026-11"
+test_window_note: >
+  The policy rate sits near zero from 2010 to 2015 and barely moves, so the test starts in 2015.
+confounders:
+  - "A term premium shock can move the 2-year yield against the policy rate."
+  - "Forward guidance can move the 2-year yield before the policy rate moves."
+why_not_causal: >
+  The Fed sets the policy rate in response to the same inflation and activity news that move the
+  2-year yield, so the policy rate is not an exogenous treatment. A causal card would need a
+  surprise measure (high-frequency policy surprises), which is not wired.
+source: >
+  docs/12 section 9.4; docs/11 rates layer (expected short rate path plus term premium; the
+  expectations hypothesis is a hypothesis, D33).

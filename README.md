@@ -23,6 +23,7 @@ So the dashboard today answers one question: what is the US economy doing right 
 - **Top five**: what matters now, with a written reason for each item.
 - **Inflation cockpit**: the three inflation gauges side by side.
 - **Rates and curve**: the yield curve now against 63 days ago, real yields and breakevens, the ten curve pairs, and the curve regime.
+- **Edges and claim cards**: the twelve links behind the US reading. Six are arithmetic identities; six are hypotheses, each with a written claim card (mechanism, a prediction that can fail, what would count against it, test window, confounders, why not causal yet). No edge is causal: a causal label needs a design.
 - **Release ledger**: every release with its first value and surprise against the benchmark.
 - **Glossary**: every technical term in plain words, how to read it, and the precise definition.
 
@@ -42,7 +43,7 @@ The licence covers the code, not the data. The dashboard fetches public data on 
 # Python pipeline (from Macro_Desk/)
 .venv/Scripts/python.exe -m desk.cli build      # init, fetch, derive, rules, export, ledger
 .venv/Scripts/python.exe -m desk.cli rules      # re-evaluate the state rules only
-.venv/Scripts/python.exe -m pytest -q           # 22 tests
+.venv/Scripts/python.exe -m pytest -q           # 33 tests
 
 # Site (from Macro_Desk/site/)
 npm install
@@ -76,6 +77,7 @@ Repo: `github.com/Oluwatob1loba/Lapis` (public). `.github/workflows/pages.yml` b
 - `05_round4_state_rules.html` - Round 4 visual summary: the five US tile rules, thresholds, the curve classifier, the 12 edges, the checklist, and the scenario register.
 - `docs/` - the written record: scope and decisions (`01`), state variable framework (`02`), visualization and provenance (`03`), graph engineering (`04`), book and source notes (`05`), adversarial review (`06`), R&D log (`07`), stack and build plan (`08`), method sources (`09`), domain sources (`10`), rates layer (`11`), US state rules (`12`).
 - `config/glossary.yaml` - one entry per technical term (39 terms): plain line, how-to-read line, technical line. Every tooltip reads from it.
+- `config/graph/edges.yaml` and `config/graph/claims/` - the twelve US edges and the six rung 0 claim cards, hashed and validated.
 - `config/series/US.toml` - US series registry: 19 core series plus 3 derived feature series, each with source, adapter, store policy, revision class and vintage source.
 - `desk/` - Python package: schema, config, snapshot store, source adapters, derived series, state rules, release ledger, export, CLI.
 - `tests/` - pytest suite for the rules, curve classifier, store, freeze check and glossary.
@@ -146,6 +148,6 @@ Repo: `github.com/Oluwatob1loba/Lapis` (public). `.github/workflows/pages.yml` b
 
 The US piece was built in stages: problem definition (Stage 0), stack and source access, method, domain and rates sources, the US state rules (Round 4), then the build itself (Stage 1). The running record, with what was built, what is still open, and the open questions, is in `docs/07_r_and_d_backlog.md`.
 
-Still open for the US: claim cards for the edges, RTDSM vintage backfill, revision-sensitivity comparison, primary adapters for claims, Fed assets and the broad dollar, a formal Playwright suite.
+Still open for the US: RTDSM vintage backfill, revision-sensitivity comparison, primary adapters for claims, Fed assets and the broad dollar, golden values, a formal Playwright suite.
 
 Next: finish the US follow-ups, then China, Nigeria, commodities, assets, in that order.

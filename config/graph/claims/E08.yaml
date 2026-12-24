@@ -1,0 +1,29 @@
+claim_id: E08
+edge_id: E08
+version: 1
+status: hypothesis
+rung: 0
+trial_id: RT-E02
+title: "2-year yield to the 10-year yield"
+mechanism: >
+  The long yield is the expected average short rate over ten years plus a term premium, so a
+  move in the 2-year yield changes the expected-path part of the 10-year yield.
+prediction: >
+  If the 2-year yield rises by 100 basis points over 3 months, the 10-year yield rises by at
+  least 30 basis points within 3 months, but by less than the 2-year move.
+against: >
+  The 10-year yield falls while the 2-year yield rises by 100 basis points, or the 10-year yield
+  moves by more than the 2-year yield, in most such episodes.
+test_window: "2010-01 to 2026-11"
+test_window_note: >
+  The full sample. The 2010 to 2015 period is included because both yields still move.
+confounders:
+  - "Term premium shocks move the 10-year yield without the 2-year yield."
+  - "Growth and inflation news move both yields at the same time."
+  - "A flight to safety can pull the 10-year yield down while the 2-year stays put."
+why_not_causal: >
+  Both yields respond to the same growth, inflation and policy news, and term premium shocks
+  hit the long end without touching the 2-year. No instrument or event design is wired.
+source: >
+  docs/12 section 9.4; docs/11 rates layer (the long end is expected short rates plus term
+  premium).

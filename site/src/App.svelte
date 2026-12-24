@@ -10,12 +10,14 @@
   import ReleaseLedger from "./components/ReleaseLedger.svelte";
   import GlossaryPage from "./components/GlossaryPage.svelte";
   import RulePanel from "./components/RulePanel.svelte";
+  import EdgesPanel from "./components/EdgesPanel.svelte";
 
-  const ROUTES = ["board", "inflation", "rates", "releases", "glossary"];
+  const ROUTES = ["board", "inflation", "rates", "edges", "releases", "glossary"];
   const NAV = [
     ["board", "Board"],
     ["inflation", "Inflation cockpit"],
     ["rates", "Rates and curve"],
+    ["edges", "Edges"],
     ["releases", "Releases"],
     ["glossary", "Glossary"],
   ];
@@ -113,6 +115,8 @@
       <InflationCockpit {board} {seriesMap} />
     {:else if route === "rates"}
       <RatesPanel {board} {seriesMap} />
+    {:else if route === "edges"}
+      <EdgesPanel graph={data.graph} {annotate} />
     {:else if route === "releases"}
       <ReleaseLedger releases={data.releases} {seriesMap} />
     {:else if route === "glossary"}

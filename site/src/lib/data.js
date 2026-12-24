@@ -1,5 +1,5 @@
 export async function loadAll() {
-  const names = ["board", "series", "rules", "glossary", "provenance", "releases", "benchmarks"];
+  const names = ["board", "series", "rules", "glossary", "provenance", "releases", "benchmarks", "graph"];
   const out = {};
   await Promise.all(
     names.map(async (n) => {

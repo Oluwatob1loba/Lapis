@@ -4,7 +4,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import date
 
-from . import adapters, benchmarks, derive, export, ledger, rules, store
+from . import adapters, benchmarks, derive, export, graph, ledger, rules, store
 from .config import TODAY, connect, core_series, init_db, load_series, register_series, utcnow
 
 TREASURY_START = 2005
@@ -26,6 +26,7 @@ def init() -> sqlite3.Connection:
     init_db(conn)
     register_series(conn, load_series())
     seed_trials(conn)
+    graph.seed(conn)
     return conn
 
 
@@ -210,6 +211,7 @@ def doctor() -> dict:
         "latest_obs_date": one("SELECT MAX(obs_date) FROM observation"),
         "state_records": one("SELECT COUNT(*) FROM state_record"),
         "rule_trials": one("SELECT COUNT(*) FROM rule_trial"),
+        "edges": one("SELECT COUNT(*) FROM causal_edge"),
         "snapshots": one("SELECT COUNT(*) FROM snapshot"),
     }
 

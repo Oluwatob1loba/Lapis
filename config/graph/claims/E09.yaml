@@ -1,0 +1,29 @@
+claim_id: E09
+edge_id: E09
+version: 1
+status: hypothesis
+rung: 0
+trial_id: RT-E03
+title: "Activity to core inflation"
+mechanism: >
+  Activity above its trend raises demand and wage pressure, which feeds into core services
+  prices with a lag.
+prediction: >
+  If the 3-month average payroll gain is above 150,000 and real GDP grows above 2.5 percent
+  annualized for two consecutive quarters, core PCE inflation (3-month annualized) is higher
+  6 months later than it was at the end of that half-year.
+against: >
+  Core PCE inflation 6 months later is the same or lower after most such periods; or the sign is
+  negative out of sample.
+test_window: "2010-01 to 2026-11"
+test_window_note: >
+  The full sample. Real GDP is quarterly, so the test runs on quarterly origins.
+confounders:
+  - "Supply shocks (energy, shipping, supply chains) move core inflation without a demand change."
+  - "Inflation expectations can move core inflation before activity does."
+  - "Base effects and revisions change the measured starting point."
+why_not_causal: >
+  Activity and inflation respond to common shocks, and the Fed reacts to both. No design that
+  isolates an activity shock is wired.
+source: >
+  docs/12 section 9.4; docs/10 domain rules (activity to inflation is a hypothesis until tested).

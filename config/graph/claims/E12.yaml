@@ -1,0 +1,30 @@
+claim_id: E12
+edge_id: E12
+version: 1
+status: hypothesis
+rung: 0
+trial_id: RT-E06
+title: "2s10s slope to recession"
+mechanism: >
+  An inverted curve signals tight policy and weak expected growth; the prediction is
+  descriptive and is never a state rule (rates rule 4).
+prediction: >
+  If the 2s10s spread stays below zero for 3 consecutive months, a recession (NBER peak-to-
+  trough dates) begins within 24 months.
+against: >
+  No recession begins within 24 months of an inverted episode; or a recession begins without a
+  prior inversion.
+test_window: "2010-01 to 2026-11"
+test_window_note: >
+  This window holds one inversion episode (2019) and one recession (2020). A longer test needs a
+  10-year yield series before 2010. NBER dates are used only to score the prediction, never in
+  real time.
+confounders:
+  - "The lead time between inversion and recession varies widely across episodes."
+  - "The sample is tiny: one or two independent episodes."
+  - "Policy regimes and the term premium differ across cycles."
+why_not_causal: >
+  The slope is an outcome of the same policy and expectations that produce recessions. The
+  prediction is descriptive only.
+source: >
+  docs/12 section 9.4; docs/11 rates layer (regime labels are descriptive).

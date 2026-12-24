@@ -264,8 +264,11 @@ def test_export_contract():
         assert t["evidence"]["inputs"], f"{t['id']} has no inputs"
         assert t["label"] not in ("insufficient", "")
         assert len(t["history"]) > 0
-    for name in ("series.json", "glossary.json", "provenance.json", "releases.json", "benchmarks.json"):
+    for name in ("series.json", "glossary.json", "provenance.json", "releases.json", "benchmarks.json", "graph.json"):
         assert (base / name).exists()
+    graph_doc = json.loads((base / "graph.json").read_text(encoding="utf-8"))
+    assert len(graph_doc["edges"]) == 12
+    assert graph_doc["counts"]["identity"] == 6 and graph_doc["counts"]["hypothesis"] == 6
     bench = json.loads((base / "benchmarks.json").read_text(encoding="utf-8"))
     assert len(bench["rules"]) == 5
     for rid, rep in bench["rules"].items():

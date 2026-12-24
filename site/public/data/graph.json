@@ -1,0 +1,458 @@
+{
+ "generated_at": "2026-12-24T10:37:20Z",
+ "country": "US",
+ "nodes": [
+  {
+   "id": "US.S4.EFFR",
+   "kind": "series",
+   "title": "Effective fed funds rate"
+  },
+  {
+   "id": "US.S3.PCE_CORE",
+   "kind": "series",
+   "title": "Core PCE price index"
+  },
+  {
+   "id": "US.S4.FED_ASSETS",
+   "kind": "series",
+   "title": "Fed total assets (H.4.1)"
+  },
+  {
+   "id": "US.S4.ON_RRP",
+   "kind": "series",
+   "title": "Overnight reverse repo"
+  },
+  {
+   "id": "US.S4.TGA",
+   "kind": "series",
+   "title": "Treasury General Account"
+  },
+  {
+   "id": "US.S6.UST_10Y_REAL",
+   "kind": "series",
+   "title": "10y real Treasury yield"
+  },
+  {
+   "id": "US.S6.BREAKEVEN_10Y",
+   "kind": "series",
+   "title": "10y breakeven inflation"
+  },
+  {
+   "id": "US.S6.UST_10Y",
+   "kind": "series",
+   "title": "10y nominal Treasury yield"
+  },
+  {
+   "id": "US.S6.UST_2Y",
+   "kind": "series",
+   "title": "2y nominal Treasury yield"
+  },
+  {
+   "id": "US.S6.UST_3M",
+   "kind": "series",
+   "title": "3m Treasury bill yield"
+  },
+  {
+   "id": "US.S1.PAYROLLS",
+   "kind": "series",
+   "title": "Nonfarm payrolls"
+  },
+  {
+   "id": "US.S1.GDP_REAL",
+   "kind": "series",
+   "title": "Real GDP"
+  },
+  {
+   "id": "US.S4.NET_LIQ",
+   "kind": "series",
+   "title": "Net liquidity (Fed assets minus ON RRP minus TGA)"
+  },
+  {
+   "id": "US.C.REAL_POLICY_GAP",
+   "kind": "concept",
+   "title": "Real policy gap"
+  },
+  {
+   "id": "US.C.SPREAD_2S10S",
+   "kind": "concept",
+   "title": "2s10s spread"
+  },
+  {
+   "id": "US.C.SPREAD_3M2S",
+   "kind": "concept",
+   "title": "3m2s spread"
+  },
+  {
+   "id": "US.C.SLOPE_VS_POLICY",
+   "kind": "concept",
+   "title": "10y yield minus the policy rate"
+  },
+  {
+   "id": "US.C.RECESSION",
+   "kind": "concept",
+   "title": "NBER recession"
+  }
+ ],
+ "edges": [
+  {
+   "edge_id": "E01",
+   "src": "US.S4.EFFR+US.S3.PCE_CORE",
+   "dst": "US.C.REAL_POLICY_GAP",
+   "edge_type": "identity",
+   "sign": "+/-",
+   "lag_value": 0,
+   "lag_unit": "months",
+   "confidence": "identity",
+   "mechanism": "Arithmetic: gap = EFFR minus core PCE inflation over the last 12 months, in percentage points.",
+   "evidence_refs": "docs/12 section 9.4; docs/11 rates layer",
+   "claim_ref": null,
+   "trial_id": null,
+   "trial": null,
+   "claim": null
+  },
+  {
+   "edge_id": "E02",
+   "src": "US.S4.FED_ASSETS+US.S4.ON_RRP+US.S4.TGA",
+   "dst": "US.S4.NET_LIQ",
+   "edge_type": "identity",
+   "sign": "+/-/-",
+   "lag_value": 0,
+   "lag_unit": "months",
+   "confidence": "identity",
+   "mechanism": "Arithmetic: net liquidity = Fed assets (billions) minus ON RRP minus TGA. No estimation.",
+   "evidence_refs": "docs/12 section 9.4; docs/11 rates layer",
+   "claim_ref": null,
+   "trial_id": null,
+   "trial": null,
+   "claim": null
+  },
+  {
+   "edge_id": "E03",
+   "src": "US.S6.UST_10Y_REAL+US.S6.BREAKEVEN_10Y",
+   "dst": "US.S6.UST_10Y",
+   "edge_type": "identity",
+   "sign": "+",
+   "lag_value": 0,
+   "lag_unit": "months",
+   "confidence": "identity",
+   "mechanism": "Arithmetic decomposition: nominal yield = real yield + breakeven inflation (up to a small compounding term).",
+   "evidence_refs": "docs/12 section 9.4; docs/11 rates layer (attribution before interpretation)",
+   "claim_ref": null,
+   "trial_id": null,
+   "trial": null,
+   "claim": null
+  },
+  {
+   "edge_id": "E04",
+   "src": "US.S6.UST_2Y+US.S6.UST_10Y",
+   "dst": "US.C.SPREAD_2S10S",
+   "edge_type": "identity",
+   "sign": "-/+",
+   "lag_value": 0,
+   "lag_unit": "months",
+   "confidence": "identity",
+   "mechanism": "Arithmetic: 2s10s spread = 10y yield minus 2y yield.",
+   "evidence_refs": "docs/12 section 9.4",
+   "claim_ref": null,
+   "trial_id": null,
+   "trial": null,
+   "claim": null
+  },
+  {
+   "edge_id": "E05",
+   "src": "US.S6.UST_3M+US.S6.UST_2Y",
+   "dst": "US.C.SPREAD_3M2S",
+   "edge_type": "identity",
+   "sign": "-/+",
+   "lag_value": 0,
+   "lag_unit": "months",
+   "confidence": "identity",
+   "mechanism": "Arithmetic: 3m2s spread = 2y yield minus 3m yield.",
+   "evidence_refs": "docs/12 section 9.4",
+   "claim_ref": null,
+   "trial_id": null,
+   "trial": null,
+   "claim": null
+  },
+  {
+   "edge_id": "E06",
+   "src": "US.S6.UST_10Y+US.S4.EFFR",
+   "dst": "US.C.SLOPE_VS_POLICY",
+   "edge_type": "identity",
+   "sign": "+/-",
+   "lag_value": 0,
+   "lag_unit": "months",
+   "confidence": "identity",
+   "mechanism": "Arithmetic: slope against policy = 10y yield minus EFFR.",
+   "evidence_refs": "docs/12 section 9.4",
+   "claim_ref": null,
+   "trial_id": null,
+   "trial": null,
+   "claim": null
+  },
+  {
+   "edge_id": "E07",
+   "src": "US.S4.EFFR",
+   "dst": "US.S6.UST_2Y",
+   "edge_type": "hypothesis",
+   "sign": "+",
+   "lag_value": 3,
+   "lag_unit": "months",
+   "confidence": "unestimated",
+   "mechanism": "The 2-year yield prices the expected policy rate over the next two years plus a small term premium, so a sustained policy move shifts the expected path with it.",
+   "evidence_refs": "docs/12 section 9.4; docs/11 rates layer (D33)",
+   "claim_ref": "E07",
+   "trial_id": "RT-E01",
+   "trial": {
+    "trial_id": "RT-E01",
+    "outcome": "planned",
+    "sample_start": "2015-01-01",
+    "sample_end": "2026-11-30",
+    "embargo_months": 3,
+    "notes": "Rung 0 hypothesis card E07; trial planned (docs/12 section 9.4)."
+   },
+   "claim": {
+    "claim_id": "E07",
+    "title": "Policy rate to the 2-year yield",
+    "version": 1,
+    "status": "hypothesis",
+    "rung": 0,
+    "mechanism": "The 2-year yield is the market's average expected policy rate over the next two years plus a small term premium, so a sustained move in the policy rate shifts the expected path with it.",
+    "prediction": "If the effective fed funds rate rises by 100 basis points over 3 months, the 2-year yield rises by at least 50 basis points within 3 months of the move. The same holds in reverse for a fall of 100 basis points.",
+    "against": "In most such episodes the 2-year yield moves the other way, or moves by less than 25 basis points; or the association is negative in a later sub-sample.",
+    "test_window": "2015-01 to 2026-11",
+    "test_window_note": "The policy rate sits near zero from 2010 to 2015 and barely moves, so the test starts in 2015.",
+    "confounders": [
+     "A term premium shock can move the 2-year yield against the policy rate.",
+     "Forward guidance can move the 2-year yield before the policy rate moves."
+    ],
+    "why_not_causal": "The Fed sets the policy rate in response to the same inflation and activity news that move the 2-year yield, so the policy rate is not an exogenous treatment. A causal card would need a surprise measure (high-frequency policy surprises), which is not wired.",
+    "source": "docs/12 section 9.4; docs/11 rates layer (expected short rate path plus term premium; the expectations hypothesis is a hypothesis, D33).",
+    "file": "config/graph/claims/E07.yaml",
+    "sha256": "8887a4e0418a6760aebcfb6f8fd3ab5e47713f0cd9efa8a0d9200d5379b7d904"
+   }
+  },
+  {
+   "edge_id": "E08",
+   "src": "US.S6.UST_2Y",
+   "dst": "US.S6.UST_10Y",
+   "edge_type": "hypothesis",
+   "sign": "+",
+   "lag_value": 3,
+   "lag_unit": "months",
+   "confidence": "unestimated",
+   "mechanism": "The long yield is the expected average short rate plus a term premium; a move in the 2-year changes the expected path part of the 10-year.",
+   "evidence_refs": "docs/12 section 9.4; docs/11 rates layer",
+   "claim_ref": "E08",
+   "trial_id": "RT-E02",
+   "trial": {
+    "trial_id": "RT-E02",
+    "outcome": "planned",
+    "sample_start": "2010-01-01",
+    "sample_end": "2026-11-30",
+    "embargo_months": 3,
+    "notes": "Rung 0 hypothesis card E08; trial planned (docs/12 section 9.4)."
+   },
+   "claim": {
+    "claim_id": "E08",
+    "title": "2-year yield to the 10-year yield",
+    "version": 1,
+    "status": "hypothesis",
+    "rung": 0,
+    "mechanism": "The long yield is the expected average short rate over ten years plus a term premium, so a move in the 2-year yield changes the expected-path part of the 10-year yield.",
+    "prediction": "If the 2-year yield rises by 100 basis points over 3 months, the 10-year yield rises by at least 30 basis points within 3 months, but by less than the 2-year move.",
+    "against": "The 10-year yield falls while the 2-year yield rises by 100 basis points, or the 10-year yield moves by more than the 2-year yield, in most such episodes.",
+    "test_window": "2010-01 to 2026-11",
+    "test_window_note": "The full sample. The 2010 to 2015 period is included because both yields still move.",
+    "confounders": [
+     "Term premium shocks move the 10-year yield without the 2-year yield.",
+     "Growth and inflation news move both yields at the same time.",
+     "A flight to safety can pull the 10-year yield down while the 2-year stays put."
+    ],
+    "why_not_causal": "Both yields respond to the same growth, inflation and policy news, and term premium shocks hit the long end without touching the 2-year. No instrument or event design is wired.",
+    "source": "docs/12 section 9.4; docs/11 rates layer (the long end is expected short rates plus term premium).",
+    "file": "config/graph/claims/E08.yaml",
+    "sha256": "a53de0e67d756cae124418c64170e10bfce2197bcb65456c2f57023b5e7f1516"
+   }
+  },
+  {
+   "edge_id": "E09",
+   "src": "US.S1.PAYROLLS+US.S1.GDP_REAL",
+   "dst": "US.S3.PCE_CORE",
+   "edge_type": "hypothesis",
+   "sign": "+",
+   "lag_value": 6,
+   "lag_unit": "months",
+   "confidence": "unestimated",
+   "mechanism": "Activity above its trend raises demand and wage pressure, which feeds into core services prices with a lag.",
+   "evidence_refs": "docs/12 section 9.4; docs/10 domain rules",
+   "claim_ref": "E09",
+   "trial_id": "RT-E03",
+   "trial": {
+    "trial_id": "RT-E03",
+    "outcome": "planned",
+    "sample_start": "2010-01-01",
+    "sample_end": "2026-11-30",
+    "embargo_months": 3,
+    "notes": "Rung 0 hypothesis card E09; trial planned (docs/12 section 9.4)."
+   },
+   "claim": {
+    "claim_id": "E09",
+    "title": "Activity to core inflation",
+    "version": 1,
+    "status": "hypothesis",
+    "rung": 0,
+    "mechanism": "Activity above its trend raises demand and wage pressure, which feeds into core services prices with a lag.",
+    "prediction": "If the 3-month average payroll gain is above 150,000 and real GDP grows above 2.5 percent annualized for two consecutive quarters, core PCE inflation (3-month annualized) is higher 6 months later than it was at the end of that half-year.",
+    "against": "Core PCE inflation 6 months later is the same or lower after most such periods; or the sign is negative out of sample.",
+    "test_window": "2010-01 to 2026-11",
+    "test_window_note": "The full sample. Real GDP is quarterly, so the test runs on quarterly origins.",
+    "confounders": [
+     "Supply shocks (energy, shipping, supply chains) move core inflation without a demand change.",
+     "Inflation expectations can move core inflation before activity does.",
+     "Base effects and revisions change the measured starting point."
+    ],
+    "why_not_causal": "Activity and inflation respond to common shocks, and the Fed reacts to both. No design that isolates an activity shock is wired.",
+    "source": "docs/12 section 9.4; docs/10 domain rules (activity to inflation is a hypothesis until tested).",
+    "file": "config/graph/claims/E09.yaml",
+    "sha256": "a2b654e33fc01fa6ef17d8bbf6d0a39f3342081cabdedd9769370cbdd6f7068b"
+   }
+  },
+  {
+   "edge_id": "E10",
+   "src": "US.S4.NET_LIQ",
+   "dst": "US.S6.UST_10Y_REAL",
+   "edge_type": "hypothesis",
+   "sign": "-",
+   "lag_value": 3,
+   "lag_unit": "months",
+   "confidence": "unestimated",
+   "mechanism": "Changes in the Fed balance sheet net of ON RRP and TGA change the supply of reserves and the duration the private sector holds, which moves term premia and real yields.",
+   "evidence_refs": "docs/12 section 9.4; docs/11 rates layer (term premium)",
+   "claim_ref": "E10",
+   "trial_id": "RT-E04",
+   "trial": {
+    "trial_id": "RT-E04",
+    "outcome": "planned",
+    "sample_start": "2022-04-01",
+    "sample_end": "2026-11-30",
+    "embargo_months": 3,
+    "notes": "Rung 0 hypothesis card E10; trial planned (docs/12 section 9.4)."
+   },
+   "claim": {
+    "claim_id": "E10",
+    "title": "Net liquidity to the 10-year real yield",
+    "version": 1,
+    "status": "hypothesis",
+    "rung": 0,
+    "mechanism": "Changes in the Fed balance sheet net of ON RRP and TGA change the supply of reserves and the duration the private sector must hold, which moves term premia and real yields.",
+    "prediction": "If net liquidity rises by 10 percent over 13 weeks, the 10-year real yield falls by at least 10 basis points within the next 3 months. If net liquidity falls by 10 percent over 13 weeks, the 10-year real yield rises by at least 10 basis points.",
+    "against": "The 10-year real yield moves the other way, or moves by less than 5 basis points, in most such episodes.",
+    "test_window": "2022-04 to 2026-11",
+    "test_window_note": "Net liquidity needs the TGA series, and the Treasury DTS extract starts in April 2022.",
+    "confounders": [
+     "TGA moves are fiscal (tax receipts, debt ceiling), not monetary.",
+     "Fed asset changes are announced in advance and priced before they happen.",
+     "The real yield also moves on growth and inflation news."
+    ],
+    "why_not_causal": "Net liquidity is driven by fiscal flows and Fed announcements, not assigned at random. No design is wired.",
+    "source": "docs/12 section 9.4; docs/11 rates layer (term premium channel).",
+    "file": "config/graph/claims/E10.yaml",
+    "sha256": "364c5ba967a0e309e5335696056579fd800da3bf8c0b528b7dd386dfca78e213"
+   }
+  },
+  {
+   "edge_id": "E11",
+   "src": "US.S3.PCE_CORE",
+   "dst": "US.S6.BREAKEVEN_10Y",
+   "edge_type": "hypothesis",
+   "sign": "+",
+   "lag_value": 6,
+   "lag_unit": "months",
+   "confidence": "unestimated",
+   "mechanism": "Persistent core inflation pulls expected inflation, and the 10-year breakeven is expected inflation plus a risk premium.",
+   "evidence_refs": "docs/12 section 9.4; docs/11 rates layer (breakeven)",
+   "claim_ref": "E11",
+   "trial_id": "RT-E05",
+   "trial": {
+    "trial_id": "RT-E05",
+    "outcome": "planned",
+    "sample_start": "2010-01-01",
+    "sample_end": "2026-11-30",
+    "embargo_months": 3,
+    "notes": "Rung 0 hypothesis card E11; trial planned (docs/12 section 9.4)."
+   },
+   "claim": {
+    "claim_id": "E11",
+    "title": "Core PCE inflation to the 10-year breakeven",
+    "version": 1,
+    "status": "hypothesis",
+    "rung": 0,
+    "mechanism": "Persistent core inflation pulls expected inflation, and the 10-year breakeven is expected inflation plus a risk premium.",
+    "prediction": "If core PCE inflation (3-month annualized) rises by 1 percentage point above its average over the previous 6 months, the 10-year breakeven rises by at least 10 basis points within 6 months.",
+    "against": "The breakeven falls, or moves by less than 5 basis points, in most such episodes.",
+    "test_window": "2010-01 to 2026-11",
+    "test_window_note": "The full sample. Core PCE is revised, so the trial uses latest-vintage values until the RTDSM archive is wired.",
+    "confounders": [
+     "The breakeven contains a risk premium that moves with liquidity and with oil prices.",
+     "Oil and food shocks move the breakeven while core inflation is still flat.",
+     "Core PCE is revised after first release."
+    ],
+    "why_not_causal": "The breakeven and core inflation share common shocks, and the risk premium inside the breakeven is not observed. No design is wired.",
+    "source": "docs/12 section 9.4; docs/11 rates layer (breakeven equals expected inflation plus a risk premium).",
+    "file": "config/graph/claims/E11.yaml",
+    "sha256": "6b93b0b87ac23eb8414c9e8f5e907c56eaa6bbe3aa901e660af097cd277fcad3"
+   }
+  },
+  {
+   "edge_id": "E12",
+   "src": "US.C.SPREAD_2S10S",
+   "dst": "US.C.RECESSION",
+   "edge_type": "hypothesis",
+   "sign": "-",
+   "lag_value": 24,
+   "lag_unit": "months",
+   "confidence": "unestimated",
+   "mechanism": "An inverted curve signals tight policy and weak expected growth; the prediction is descriptive and is never a state rule (rates rule 4).",
+   "evidence_refs": "docs/12 section 9.4; docs/11 rates layer",
+   "claim_ref": "E12",
+   "trial_id": "RT-E06",
+   "trial": {
+    "trial_id": "RT-E06",
+    "outcome": "planned",
+    "sample_start": "2010-01-01",
+    "sample_end": "2026-11-30",
+    "embargo_months": 3,
+    "notes": "Rung 0 hypothesis card E12; trial planned (docs/12 section 9.4)."
+   },
+   "claim": {
+    "claim_id": "E12",
+    "title": "2s10s slope to recession",
+    "version": 1,
+    "status": "hypothesis",
+    "rung": 0,
+    "mechanism": "An inverted curve signals tight policy and weak expected growth; the prediction is descriptive and is never a state rule (rates rule 4).",
+    "prediction": "If the 2s10s spread stays below zero for 3 consecutive months, a recession (NBER peak-to- trough dates) begins within 24 months.",
+    "against": "No recession begins within 24 months of an inverted episode; or a recession begins without a prior inversion.",
+    "test_window": "2010-01 to 2026-11",
+    "test_window_note": "This window holds one inversion episode (2019) and one recession (2020). A longer test needs a 10-year yield series before 2010. NBER dates are used only to score the prediction, never in real time.",
+    "confounders": [
+     "The lead time between inversion and recession varies widely across episodes.",
+     "The sample is tiny: one or two independent episodes.",
+     "Policy regimes and the term premium differ across cycles."
+    ],
+    "why_not_causal": "The slope is an outcome of the same policy and expectations that produce recessions. The prediction is descriptive only.",
+    "source": "docs/12 section 9.4; docs/11 rates layer (regime labels are descriptive).",
+    "file": "config/graph/claims/E12.yaml",
+    "sha256": "28ad77d0c052c99d19002ee247e1a78513c9121f82359b798a7888922a255150"
+   }
+  }
+ ],
+ "counts": {
+  "identity": 6,
+  "causal": 0,
+  "association": 0,
+  "hypothesis": 6
+ },
+ "note": "No edge is causal: a causal label needs a design, and no US edge has one yet (docs/12 section 9.4). Identity edges are arithmetic and carry no claim card."
+}

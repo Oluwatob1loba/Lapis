@@ -1,0 +1,29 @@
+claim_id: E11
+edge_id: E11
+version: 1
+status: hypothesis
+rung: 0
+trial_id: RT-E05
+title: "Core PCE inflation to the 10-year breakeven"
+mechanism: >
+  Persistent core inflation pulls expected inflation, and the 10-year breakeven is expected
+  inflation plus a risk premium.
+prediction: >
+  If core PCE inflation (3-month annualized) rises by 1 percentage point above its average over
+  the previous 6 months, the 10-year breakeven rises by at least 10 basis points within 6 months.
+against: >
+  The breakeven falls, or moves by less than 5 basis points, in most such episodes.
+test_window: "2010-01 to 2026-11"
+test_window_note: >
+  The full sample. Core PCE is revised, so the trial uses latest-vintage values until the RTDSM
+  archive is wired.
+confounders:
+  - "The breakeven contains a risk premium that moves with liquidity and with oil prices."
+  - "Oil and food shocks move the breakeven while core inflation is still flat."
+  - "Core PCE is revised after first release."
+why_not_causal: >
+  The breakeven and core inflation share common shocks, and the risk premium inside the
+  breakeven is not observed. No design is wired.
+source: >
+  docs/12 section 9.4; docs/11 rates layer (breakeven equals expected inflation plus a risk
+  premium).

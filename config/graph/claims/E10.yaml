@@ -1,0 +1,29 @@
+claim_id: E10
+edge_id: E10
+version: 1
+status: hypothesis
+rung: 0
+trial_id: RT-E04
+title: "Net liquidity to the 10-year real yield"
+mechanism: >
+  Changes in the Fed balance sheet net of ON RRP and TGA change the supply of reserves and the
+  duration the private sector must hold, which moves term premia and real yields.
+prediction: >
+  If net liquidity rises by 10 percent over 13 weeks, the 10-year real yield falls by at least
+  10 basis points within the next 3 months. If net liquidity falls by 10 percent over 13 weeks,
+  the 10-year real yield rises by at least 10 basis points.
+against: >
+  The 10-year real yield moves the other way, or moves by less than 5 basis points, in most
+  such episodes.
+test_window: "2022-04 to 2026-11"
+test_window_note: >
+  Net liquidity needs the TGA series, and the Treasury DTS extract starts in April 2022.
+confounders:
+  - "TGA moves are fiscal (tax receipts, debt ceiling), not monetary."
+  - "Fed asset changes are announced in advance and priced before they happen."
+  - "The real yield also moves on growth and inflation news."
+why_not_causal: >
+  Net liquidity is driven by fiscal flows and Fed announcements, not assigned at random. No
+  design is wired.
+source: >
+  docs/12 section 9.4; docs/11 rates layer (term premium channel).

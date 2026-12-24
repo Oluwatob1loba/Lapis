@@ -372,3 +372,39 @@ terms:
     technical: "US.T5.MARKET_PRICING v1.0. 10y nominal change over 63 trading days: at least +15 bp Rising, at most -15 bp Falling. Driver: larger absolute change of 10y real or 10y breakeven. Source: docs/12 section 6."
     source: "docs/12 section 6"
     since: 2026-12-23
+
+  - id: claim_card
+    label: "Claim card"
+    layer: edges_and_claims
+    plain: "A short written card for one link between two things: the story behind it, a prediction that can be tested, and what would prove it wrong."
+    how_to_read: "A hypothesis card states the mechanism, the prediction, what would count against it, and the window to test it. A causal card adds a design and is much harder to earn."
+    technical: "Stored as config/graph/claims/<claim_id>.yaml, hashed with sha256, referenced by causal_edge.claim_ref. Hypothesis (rung 0) fields: mechanism, prediction, against, test_window, source. Causal (rung 2) adds treatment, outcome, contrast, time_zero, eligibility, design, adjustment_set, identification_assumptions, positivity_check, selection_notes, sensitivity. Source: docs/09 section 2; docs/10 section 8.3."
+    source: "docs/09 section 2; docs/10 section 8.3"
+    since: 2026-12-24
+
+  - id: identity_edge
+    label: "Identity edge"
+    layer: edges_and_claims
+    plain: "A link that is just arithmetic or a definition, so it cannot be wrong the way a theory can."
+    how_to_read: "An identity edge needs no trial and no claim card. Examples: nominal yield equals real yield plus breakeven; 2s10s spread equals 10y minus 2y."
+    technical: "edge_type = identity. Formula stored in causal_edge.mechanism. Rendering: solid, heaviest (docs/09 section 2)."
+    source: "docs/09 section 2; docs/12 section 9.4"
+    since: 2026-12-24
+
+  - id: hypothesis_edge
+    label: "Hypothesis edge"
+    layer: edges_and_claims
+    plain: "A plausible link that has not been measured yet. It comes with a written prediction and a test."
+    how_to_read: "It becomes an association only after a pre-registered trial passes six checks. Until then the site draws it as a hypothesis and says so."
+    technical: "edge_type = hypothesis. Needs a rung 0 claim card and a planned rule_trial row (RT-E01 to RT-E06). Source: docs/10 section 8.3; docs/12 section 9.4."
+    source: "docs/10 section 8.3; docs/12 section 9.4"
+    since: 2026-12-24
+
+  - id: causal_edge
+    label: "Causal edge"
+    layer: edges_and_claims
+    plain: "A link that claims changing one thing changes the other. It needs a real experiment-like design, so the desk has none yet."
+    how_to_read: "A causal label is a licence to act, so it is the hardest to earn: a claim card with a design, six design tests and falsification checks. No US edge is causal today."
+    technical: "edge_type = causal. Requires a causal claim card (status proposed, estimated or validated) with treatment, contrast, time_zero, design, adjustment_set and the design tests. Source: docs/09 section 2; docs/10 section 8.3."
+    source: "docs/09 section 2; docs/10 section 8.3"
+    since: 2026-12-24

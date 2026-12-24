@@ -303,14 +303,16 @@ No trial has been run yet, so no edge is above hypothesis except the identities.
 | E04 | 2y and 10y to 2s10s spread | identity | identity | none | none | Arithmetic: 10y minus 2y. |
 | E05 | 3m and 2y to 3m2s spread | identity | identity | none | none | Arithmetic: 2y minus 3m. |
 | E06 | 10y and EFFR to slope vs policy | identity | identity | none | none | Arithmetic: 10y minus EFFR. |
-| E07 | EFFR to 2y | hypothesis | association | RT-E01 | none | Priced policy path; expectations hypothesis is a hypothesis (D33). |
-| E08 | 2y to 10y | hypothesis | association | RT-E02 | none | Expected path share of the long yield; term premium is the remainder. |
-| E09 | Payrolls and real GDP to core PCE | hypothesis | association | RT-E03 | none | Activity to inflation. Confounders: supply shocks, expectations. |
-| E10 | Net liquidity to 10y real yield | hypothesis | association | RT-E04 | none | Liquidity and term premium channel. |
-| E11 | Core PCE to 10y breakeven | hypothesis | association | RT-E05 | none | Expectations channel; breakeven includes a risk premium. |
-| E12 | 2s10s slope to recession | hypothesis | hypothesis only | RT-E06 | none | Descriptive only; never a state rule (rates rule 4). |
+| E07 | EFFR to 2y | hypothesis | association | RT-E01 | `claims/E07.yaml` | Priced policy path; expectations hypothesis is a hypothesis (D33). |
+| E08 | 2y to 10y | hypothesis | association | RT-E02 | `claims/E08.yaml` | Expected path share of the long yield; term premium is the remainder. |
+| E09 | Payrolls and real GDP to core PCE | hypothesis | association | RT-E03 | `claims/E09.yaml` | Activity to inflation. Confounders: supply shocks, expectations. |
+| E10 | Net liquidity to 10y real yield | hypothesis | association | RT-E04 | `claims/E10.yaml` | Liquidity and term premium channel. |
+| E11 | Core PCE to 10y breakeven | hypothesis | association | RT-E05 | `claims/E11.yaml` | Expectations channel; breakeven includes a risk premium. |
+| E12 | 2s10s slope to recession | hypothesis | hypothesis only | RT-E06 | `claims/E12.yaml` | Descriptive only; never a state rule (rates rule 4). |
 
-Six identity edges need no trial and no claim card. Six hypothesis edges each have a planned trial row. No edge has a claim card. Oil supply shock to CPI stays a hypothesis until a Kilian decomposition is a series (Stage 4); dollar to core goods inflation is added at Stage 2; term premium to equity discount rates at Stage 5.
+Six identity edges need no trial and no claim card. Six hypothesis edges each have a planned trial row and a rung 0 claim card. No causal claim card is opened in v0: causal needs a design, and no US edge has one yet. Oil supply shock to CPI stays a hypothesis until a Kilian decomposition is a series (Stage 4); dollar to core goods inflation is added at Stage 2; term premium to equity discount rates at Stage 5.
+
+**Built on 24 December 2026.** The twelve edges live in `config/graph/edges.yaml` (18 nodes: 13 series or derived series and 5 concepts) and are seeded into `causal_node` and `causal_edge` by `desk/graph.py`. The six hypothesis cards are `config/graph/claims/E07.yaml` to `E12.yaml`; each is hashed (sha256) and states the mechanism, the prediction, what would count against it, the test window with a note on why it starts where it does, the confounders, why it is not called causal yet, and the source. The planned trial rows RT-E01 to RT-E06 are seeded with the card hash, the prediction, and the window from the card (E07 starts 2015-01, E10 starts 2022-04 because the TGA extract starts then). Validation fails on: a causal edge without a full causal card, an association edge without a non-planned trial, a hypothesis edge without a rung 0 card or a seeded trial, an identity edge carrying a card or trial, an unknown endpoint, or an orphan card. The site has an Edges view listing the six cards and the six identity formulas.
 
 ### 9.5 Benchmark set and evaluation window
 

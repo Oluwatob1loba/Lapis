@@ -221,3 +221,20 @@ table.data td.r, table.data th.r { text-align: right; }
 
 .footer-note { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 .err { padding: 40px; color: var(--down); font-family: var(--mono); font-size: 13px; }
+
+/* edges and claim cards */
+.edges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 8px 0 18px; }
+@media (max-width: 860px) { .edges { grid-template-columns: 1fr; } }
+.edge { border: 1px solid var(--line); border-radius: 6px; background: var(--card); padding: 12px 14px 10px; }
+.edge-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.edge-id { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.edge-title { font-family: var(--serif); font-size: 17px; font-weight: 600; }
+.edge-type { margin-left: auto; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border: 1px dashed var(--line); border-radius: 3px; padding: 1px 6px; }
+.edge-path { font-size: 12px; color: var(--muted); margin: 3px 0 8px; line-height: 1.4; }
+.edge-fields { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 4px 10px; margin: 0; font-size: 13px; }
+.edge-fields dt { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding-top: 2px; }
+.edge-fields dd { margin: 0; color: var(--ink-2); line-height: 1.45; }
+.edge-fields dd ul { margin: 0; padding-left: 16px; }
+.edge-fields dd li { margin: 0 0 2px; }
+.edge-sha { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line-2); font-size: 11px; color: var(--muted); font-family: var(--mono); }
+@media (max-width: 520px) { .edge-fields { grid-template-columns: 1fr; gap: 1px 0; } .edge-fields dd { margin-bottom: 6px; } }

@@ -1,0 +1,185 @@
+# US transmission graph: the first twelve edges (docs/12 section 9.4).
+#
+# Edge types (docs/09 section 2): identity, causal, association, hypothesis.
+#   identity    arithmetic or definitional; needs a formula in `mechanism`, no trial, no card.
+#   hypothesis  plausible mechanism, not estimated; needs a rung 0 claim card in config/graph/claims/.
+#   association estimated stable relationship; needs an evaluated trial row, no card.
+#   causal      needs a full causal claim card (design, adjustment set, positivity check).
+#               No US edge has one yet.
+#
+# `src` and `dst` are node ids below, or series ids from config/series/US.toml.
+# More than one source is joined with "+" (for example "US.S4.FED_ASSETS+US.S4.ON_RRP").
+# `lag_value` and `lag_unit` give the delay from cause to effect; 0 means same period.
+
+version: 1
+updated: 2026-12-24
+country: US
+
+nodes:
+  # series nodes
+  - { id: US.S4.EFFR, kind: series, title: "Effective fed funds rate" }
+  - { id: US.S3.PCE_CORE, kind: series, title: "Core PCE price index" }
+  - { id: US.S4.FED_ASSETS, kind: series, title: "Fed total assets (H.4.1)" }
+  - { id: US.S4.ON_RRP, kind: series, title: "Overnight reverse repo" }
+  - { id: US.S4.TGA, kind: series, title: "Treasury General Account" }
+  - { id: US.S6.UST_10Y_REAL, kind: series, title: "10y real Treasury yield" }
+  - { id: US.S6.BREAKEVEN_10Y, kind: series, title: "10y breakeven inflation" }
+  - { id: US.S6.UST_10Y, kind: series, title: "10y nominal Treasury yield" }
+  - { id: US.S6.UST_2Y, kind: series, title: "2y nominal Treasury yield" }
+  - { id: US.S6.UST_3M, kind: series, title: "3m Treasury bill yield" }
+  - { id: US.S1.PAYROLLS, kind: series, title: "Nonfarm payrolls" }
+  - { id: US.S1.GDP_REAL, kind: series, title: "Real GDP" }
+  - { id: US.S4.NET_LIQ, kind: series, title: "Net liquidity (Fed assets minus ON RRP minus TGA)" }
+  # concept nodes
+  - { id: US.C.REAL_POLICY_GAP, kind: concept, title: "Real policy gap" }
+  - { id: US.C.SPREAD_2S10S, kind: concept, title: "2s10s spread" }
+  - { id: US.C.SPREAD_3M2S, kind: concept, title: "3m2s spread" }
+  - { id: US.C.SLOPE_VS_POLICY, kind: concept, title: "10y yield minus the policy rate" }
+  - { id: US.C.RECESSION, kind: concept, title: "NBER recession" }
+
+edges:
+  # ---- identity edges: arithmetic, no trial, no claim card ----
+  - edge_id: E01
+    src: "US.S4.EFFR+US.S3.PCE_CORE"
+    dst: US.C.REAL_POLICY_GAP
+    edge_type: identity
+    sign: "+/-"
+    lag_value: 0
+    lag_unit: months
+    confidence: identity
+    mechanism: "Arithmetic: gap = EFFR minus core PCE inflation over the last 12 months, in percentage points."
+    evidence_refs: "docs/12 section 9.4; docs/11 rates layer"
+
+  - edge_id: E02
+    src: "US.S4.FED_ASSETS+US.S4.ON_RRP+US.S4.TGA"
+    dst: US.S4.NET_LIQ
+    edge_type: identity
+    sign: "+/-/-"
+    lag_value: 0
+    lag_unit: months
+    confidence: identity
+    mechanism: "Arithmetic: net liquidity = Fed assets (billions) minus ON RRP minus TGA. No estimation."
+    evidence_refs: "docs/12 section 9.4; docs/11 rates layer"
+
+  - edge_id: E03
+    src: "US.S6.UST_10Y_REAL+US.S6.BREAKEVEN_10Y"
+    dst: US.S6.UST_10Y
+    edge_type: identity
+    sign: "+"
+    lag_value: 0
+    lag_unit: months
+    confidence: identity
+    mechanism: "Arithmetic decomposition: nominal yield = real yield + breakeven inflation (up to a small compounding term)."
+    evidence_refs: "docs/12 section 9.4; docs/11 rates layer (attribution before interpretation)"
+
+  - edge_id: E04
+    src: "US.S6.UST_2Y+US.S6.UST_10Y"
+    dst: US.C.SPREAD_2S10S
+    edge_type: identity
+    sign: "-/+"
+    lag_value: 0
+    lag_unit: months
+    confidence: identity
+    mechanism: "Arithmetic: 2s10s spread = 10y yield minus 2y yield."
+    evidence_refs: "docs/12 section 9.4"
+
+  - edge_id: E05
+    src: "US.S6.UST_3M+US.S6.UST_2Y"
+    dst: US.C.SPREAD_3M2S
+    edge_type: identity
+    sign: "-/+"
+    lag_value: 0
+    lag_unit: months
+    confidence: identity
+    mechanism: "Arithmetic: 3m2s spread = 2y yield minus 3m yield."
+    evidence_refs: "docs/12 section 9.4"
+
+  - edge_id: E06
+    src: "US.S6.UST_10Y+US.S4.EFFR"
+    dst: US.C.SLOPE_VS_POLICY
+    edge_type: identity
+    sign: "+/-"
+    lag_value: 0
+    lag_unit: months
+    confidence: identity
+    mechanism: "Arithmetic: slope against policy = 10y yield minus EFFR."
+    evidence_refs: "docs/12 section 9.4"
+
+  # ---- hypothesis edges: rung 0 cards, one planned trial each ----
+  - edge_id: E07
+    src: US.S4.EFFR
+    dst: US.S6.UST_2Y
+    edge_type: hypothesis
+    sign: "+"
+    lag_value: 3
+    lag_unit: months
+    confidence: unestimated
+    mechanism: "The 2-year yield prices the expected policy rate over the next two years plus a small term premium, so a sustained policy move shifts the expected path with it."
+    evidence_refs: "docs/12 section 9.4; docs/11 rates layer (D33)"
+    claim_ref: E07
+    trial_id: RT-E01
+
+  - edge_id: E08
+    src: US.S6.UST_2Y
+    dst: US.S6.UST_10Y
+    edge_type: hypothesis
+    sign: "+"
+    lag_value: 3
+    lag_unit: months
+    confidence: unestimated
+    mechanism: "The long yield is the expected average short rate plus a term premium; a move in the 2-year changes the expected path part of the 10-year."
+    evidence_refs: "docs/12 section 9.4; docs/11 rates layer"
+    claim_ref: E08
+    trial_id: RT-E02
+
+  - edge_id: E09
+    src: "US.S1.PAYROLLS+US.S1.GDP_REAL"
+    dst: US.S3.PCE_CORE
+    edge_type: hypothesis
+    sign: "+"
+    lag_value: 6
+    lag_unit: months
+    confidence: unestimated
+    mechanism: "Activity above its trend raises demand and wage pressure, which feeds into core services prices with a lag."
+    evidence_refs: "docs/12 section 9.4; docs/10 domain rules"
+    claim_ref: E09
+    trial_id: RT-E03
+
+  - edge_id: E10
+    src: US.S4.NET_LIQ
+    dst: US.S6.UST_10Y_REAL
+    edge_type: hypothesis
+    sign: "-"
+    lag_value: 3
+    lag_unit: months
+    confidence: unestimated
+    mechanism: "Changes in the Fed balance sheet net of ON RRP and TGA change the supply of reserves and the duration the private sector holds, which moves term premia and real yields."
+    evidence_refs: "docs/12 section 9.4; docs/11 rates layer (term premium)"
+    claim_ref: E10
+    trial_id: RT-E04
+
+  - edge_id: E11
+    src: US.S3.PCE_CORE
+    dst: US.S6.BREAKEVEN_10Y
+    edge_type: hypothesis
+    sign: "+"
+    lag_value: 6
+    lag_unit: months
+    confidence: unestimated
+    mechanism: "Persistent core inflation pulls expected inflation, and the 10-year breakeven is expected inflation plus a risk premium."
+    evidence_refs: "docs/12 section 9.4; docs/11 rates layer (breakeven)"
+    claim_ref: E11
+    trial_id: RT-E05
+
+  - edge_id: E12
+    src: US.C.SPREAD_2S10S
+    dst: US.C.RECESSION
+    edge_type: hypothesis
+    sign: "-"
+    lag_value: 24
+    lag_unit: months
+    confidence: unestimated
+    mechanism: "An inverted curve signals tight policy and weak expected growth; the prediction is descriptive and is never a state rule (rates rule 4)."
+    evidence_refs: "docs/12 section 9.4; docs/11 rates layer"
+    claim_ref: E12
+    trial_id: RT-E06

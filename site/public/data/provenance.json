@@ -7,7 +7,7 @@
    "rule_sha256": "f11864dc583dbf595731d41389e4770e49e987e44f10940919d11f24b094f4bc",
    "as_of": "2026-12-23",
    "data_cutoff": "2026-12-12",
-   "computed_at": "2026-12-24T07:36:20Z",
+   "computed_at": "2026-12-24T10:37:13Z",
    "inputs": [
     {
      "series_id": "US.S1.GDP_REAL",
@@ -87,7 +87,7 @@
    "rule_sha256": "89bc49908553825aec8c3cd2ec1547c8622d71a7600fdef94d6bd48a6be12332",
    "as_of": "2026-12-23",
    "data_cutoff": "2026-12-23",
-   "computed_at": "2026-12-24T07:36:20Z",
+   "computed_at": "2026-12-24T10:37:13Z",
    "inputs": [
     {
      "series_id": "US.S3.CPI_CORE",
@@ -152,7 +152,7 @@
    "rule_sha256": "0990aacd388a12a241e39f9be720f606d90151e87c73cca9f6fe284e0adaa739",
    "as_of": "2026-12-23",
    "data_cutoff": "2026-12-22",
-   "computed_at": "2026-12-24T07:36:20Z",
+   "computed_at": "2026-12-24T10:37:13Z",
    "inputs": [
     {
      "series_id": "US.S4.EFFR",
@@ -202,7 +202,7 @@
    "rule_sha256": "bf85984877ae80cc498063ac031cf00ca104b1475ff4bb74ef639c4110538f9f",
    "as_of": "2026-12-23",
    "data_cutoff": "2026-12-23",
-   "computed_at": "2026-12-24T07:36:20Z",
+   "computed_at": "2026-12-24T10:37:13Z",
    "inputs": [
     {
      "series_id": "US.S5.DOLLAR_BROAD",
@@ -252,7 +252,7 @@
    "rule_sha256": "04db2a69734967943574c9f0b9e5dad266698873572acb8b8ba17e7fe504dc31",
    "as_of": "2026-12-23",
    "data_cutoff": "2026-12-23",
-   "computed_at": "2026-12-24T07:36:20Z",
+   "computed_at": "2026-12-24T10:37:13Z",
    "inputs": [
     {
      "series_id": "US.S6.UST_10Y",
