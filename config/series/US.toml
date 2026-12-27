@@ -1397,3 +1397,190 @@ vintage_mode = "snapshot_only"
 vintage_source = "own"
 breaks = "2020-01: older MFH basis ends 2019-12; live SLT/BL-2 basis begins 2020-01; never joined"
 note = "Separate older basis from mfhhis01, 2000-02 to 2019-12. Kept separate from the live TIC series with a break marker; never joined."
+
+# ---- Step 9: US inflation legs (04_US.md section 3) ----
+# BLS legs come from the BLS flat files on download.bls.gov. The public API allows 25 keyless
+# requests a day; the flat file has no such limit and one download feeds every registered series.
+# The snapshot stores the header and the lines for the registered series only, not the whole file.
+
+[[series]]
+id = "US.S3.CPI_HEADLINE"
+title = "Headline CPI, index"
+role = "leg"
+units = "index"
+freq = "M"
+release_interval_days = 31
+documented_lag_days = 14
+grace_days = 7
+channel = "discount_rate"
+board_tile = "inflation"
+policy = "persist"
+store = "level"
+source = "BLS"
+source_series_id = "CUSR0000SA0"
+adapter = "bls_flat"
+bls_program = "cu"
+bls_file = "cu.data.0.Current"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "SA index, all items. BLS flat file cu.data.0.Current, filtered to the registered series."
+
+[[series]]
+id = "US.S3.CPI_FOOD"
+title = "CPI food, index"
+role = "leg"
+units = "index"
+freq = "M"
+release_interval_days = 31
+documented_lag_days = 14
+grace_days = 7
+channel = "discount_rate"
+board_tile = "inflation"
+policy = "persist"
+store = "level"
+source = "BLS"
+source_series_id = "CUSR0000SAF1"
+adapter = "bls_flat"
+bls_program = "cu"
+bls_file = "cu.data.0.Current"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "SA index, food. BLS flat file cu.data.0.Current, filtered to the registered series."
+
+[[series]]
+id = "US.S3.CPI_ENERGY"
+title = "CPI energy, index"
+role = "leg"
+units = "index"
+freq = "M"
+release_interval_days = 31
+documented_lag_days = 14
+grace_days = 7
+channel = "discount_rate"
+board_tile = "inflation"
+policy = "persist"
+store = "level"
+source = "BLS"
+source_series_id = "CUSR0000SA0E"
+adapter = "bls_flat"
+bls_program = "cu"
+bls_file = "cu.data.0.Current"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "SA index, energy. BLS flat file cu.data.0.Current, filtered to the registered series."
+
+[[series]]
+id = "US.S3.CPI_CORE_GOODS"
+title = "Core goods CPI, index"
+role = "leg"
+units = "index"
+freq = "M"
+release_interval_days = 31
+documented_lag_days = 14
+grace_days = 7
+channel = "discount_rate"
+board_tile = "inflation"
+policy = "persist"
+store = "level"
+source = "BLS"
+source_series_id = "CUSR0000SACL1E"
+adapter = "bls_flat"
+bls_program = "cu"
+bls_file = "cu.data.0.Current"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "SA index, commodities less food and energy. BLS flat file cu.data.0.Current, filtered to the registered series."
+
+[[series]]
+id = "US.S3.CPI_CORE_SERVICES"
+title = "Core services CPI, index"
+role = "leg"
+units = "index"
+freq = "M"
+release_interval_days = 31
+documented_lag_days = 14
+grace_days = 7
+channel = "discount_rate"
+board_tile = "inflation"
+policy = "persist"
+store = "level"
+source = "BLS"
+source_series_id = "CUSR0000SASLE"
+adapter = "bls_flat"
+bls_program = "cu"
+bls_file = "cu.data.0.Current"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "SA index, services less energy services. BLS flat file cu.data.0.Current, filtered to the registered series."
+
+[[series]]
+id = "US.S3.CPI_SHELTER"
+title = "Shelter CPI, index"
+role = "leg"
+units = "index"
+freq = "M"
+release_interval_days = 31
+documented_lag_days = 14
+grace_days = 7
+channel = "discount_rate"
+board_tile = "inflation"
+policy = "persist"
+store = "level"
+source = "BLS"
+source_series_id = "CUSR0000SAH1"
+adapter = "bls_flat"
+bls_program = "cu"
+bls_file = "cu.data.0.Current"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "SA index, shelter. BLS flat file cu.data.0.Current, filtered to the registered series."
+
+[[series]]
+id = "US.S3.PCE_HEADLINE"
+title = "Headline PCE, price index"
+role = "leg"
+units = "index"
+freq = "M"
+release_interval_days = 31
+documented_lag_days = 30
+grace_days = 7
+channel = "discount_rate"
+board_tile = "inflation"
+policy = "persist"
+store = "level"
+source = "BEA"
+source_series_id = "T20804 (resolved by description at fetch)"
+adapter = "bea_pce_headline"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "Needs BEA_API_KEY. BEA NIPA table T20804, headline personal consumption expenditures price index, resolved by description at fetch."
+
+[[series]]
+id = "US.S3.EARNINGS"
+title = "Average hourly earnings, total private"
+role = "leg"
+units = "USD per hour"
+freq = "M"
+release_interval_days = 31
+documented_lag_days = 8
+grace_days = 7
+channel = "earnings"
+board_tile = "inflation"
+policy = "persist"
+store = "level"
+source = "BLS"
+source_series_id = "CES0500000003"
+adapter = "bls_flat"
+bls_program = "ce"
+bls_file = "ce.data.05b.TotalPrivate.AllEmployeeHoursAndEarnings"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "SA, dollars per hour. BLS flat file ce.data.05b, filtered to the registered series."

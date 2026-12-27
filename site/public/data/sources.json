@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-27T22:09:29Z",
+ "generated_at": "2026-12-27T22:48:24Z",
  "sources": [
   {
    "name": "BEA",
@@ -20,10 +20,28 @@
    "health": "live"
   },
   {
+   "name": "BEA",
+   "adapter": "bea_pce_headline",
+   "url": "https://apps.bea.gov/iTable/?ReqID=19&step=2&isuri=1&categories=survey",
+   "series": 1,
+   "latest": "2026-11-01",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
    "name": "BLS",
    "adapter": "bls",
    "url": "https://www.bls.gov/",
    "series": 3,
+   "latest": "2026-11-01",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "BLS",
+   "adapter": "bls_flat",
+   "url": "https://download.bls.gov/pub/time.series/",
+   "series": 7,
    "latest": "2026-11-01",
    "terms": "Not read for v1.0. The public site shows derived values and the source link.",
    "health": "live"
@@ -175,12 +193,6 @@
    "object": "US growth and slack",
    "route": "#/us/growth",
    "leg": "ISM surveys (missing: terms)",
-   "reason": "Planned gap."
-  },
-  {
-   "object": "US inflation",
-   "route": "#/us/inflation",
-   "leg": "Michigan expectations (missing: terms)",
    "reason": "Planned gap."
   },
   {

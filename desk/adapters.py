@@ -237,6 +237,51 @@ def fetch_bls(series_id: str, startyear: int, endyear: int) -> list[dict]:
     return fetch_bls_many([series_id], startyear, endyear)[series_id]
 
 
+BLS_FLAT_URL = "https://download.bls.gov/pub/time.series/{program}/{filename}"
+
+
+def fetch_bls_flat(series_ids: list[str], program: str, filename: str) -> dict[str, list[dict]]:
+    """BLS flat file on download.bls.gov. The public API allows 25 keyless requests a day; the flat
+    file has no such limit and one download feeds every registered series in that file.
+    The snapshot keeps the header and the lines for the requested series only, not the whole file."""
+    url = BLS_FLAT_URL.format(program=program, filename=filename)
+    with _client() as c:
+        r = c.get(url)
+        r.raise_for_status()
+    lines = r.text.splitlines()
+    header = lines[0] if lines else ""
+    want = set(series_ids)
+    kept: dict[str, list[str]] = {sid: [] for sid in series_ids}
+    for ln in lines[1:]:
+        p = ln.split("\t")
+        if p and p[0].strip() in want:
+            kept[p[0].strip()].append(ln)
+    out: dict[str, list[dict]] = {}
+    for sid in series_ids:
+        rows = []
+        for ln in kept[sid]:
+            p = ln.split("\t")
+            if len(p) < 4:
+                continue
+            year, period = p[1].strip(), p[2].strip()
+            if not period.startswith("M") or period == "M13":
+                continue
+            try:
+                month = int(period[1:])
+                val = float(p[3].strip().replace(",", ""))
+            except ValueError:
+                continue
+            foot = p[4].strip() if len(p) > 4 else ""
+            codes = set(foot.replace(",", " ").split())
+            status = "preliminary" if "P" in codes else "ok"
+            rows.append((f"{year}-{month:02d}-01", None, val, status, foot or None))
+        rows.sort()
+        content = ("\n".join([header] + kept[sid]) + "\n").encode("utf-8")
+        out[sid] = [{"endpoint": f"bls_flat_{program}", "url": url, "content": content,
+                     "ctype": "text/plain; charset=utf-8", "status": 200, "rows": rows}]
+    return out
+
+
 # ---------------- FRED (ephemeral convenience only) ----------------
 
 def fetch_fred_csv(series_id: str) -> list[tuple[str, float]]:

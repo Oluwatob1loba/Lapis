@@ -114,8 +114,10 @@ SOURCE_URLS = {
     "tic_slt3": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table3.html",
     "tic_mfhhis01": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/mfhhis01.txt",
     "bls": "https://www.bls.gov/",
+    "bls_flat": "https://download.bls.gov/pub/time.series/",
     "bea_gdp": "https://apps.bea.gov/iTable/?ReqID=19&step=2&isuri=1&categories=survey",
     "bea_pce": "https://apps.bea.gov/iTable/?ReqID=19&step=2&isuri=1&categories=survey",
+    "bea_pce_headline": "https://apps.bea.gov/iTable/?ReqID=19&step=2&isuri=1&categories=survey",
     "nyfed_onrrp": "https://www.newyorkfed.org/markets/desk-operations/reverse-repo",
     "dts_tga": "https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/",
 }

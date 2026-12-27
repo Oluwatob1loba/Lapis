@@ -83,7 +83,10 @@ export async function loadAll() {
     })
   );
   try {
-    out.objects = { "US.OBJ.RATES": await get("objects/US.OBJ.RATES.json") };
+    out.objects = {
+      "US.OBJ.RATES": await get("objects/US.OBJ.RATES.json"),
+      "US.OBJ.INFLATION": await get("objects/US.OBJ.INFLATION.json"),
+    };
   } catch { /* older export without objects */ }
   return out;
 }

@@ -46,6 +46,7 @@ TRIALS = [
     ("RT-US-005", "market_pricing", "US.T5.MARKET_PRICING"),
     ("RT-US-006", "curve_regime", "US.D1.CURVE_REGIME"),
     ("RT-US-007", "rates_complex", "US.R1.RATES"),
+    ("RT-US-009", "inflation_vector", "US.V2.INFLATION"),
 ]
 
 
@@ -247,6 +248,21 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
             for s in bls_group:
                 errors[s["id"]] = adapters.redact(str(e))[:200]
 
+    # BLS flat files: one download per file feeds every registered series in that file
+    bls_flat_groups: dict[tuple[str, str], list[dict]] = {}
+    for s in series:
+        if s.get("adapter") == "bls_flat":
+            key = (s.get("bls_program") or "cu", s.get("bls_file") or "")
+            bls_flat_groups.setdefault(key, []).append(s)
+    bls_flat_got: dict[str, list[dict]] = {}
+    for (program, filename), group in bls_flat_groups.items():
+        try:
+            bls_flat_got.update(adapters.fetch_bls_flat([s["source_series_id"] for s in group],
+                                                        program, filename))
+        except Exception as e:  # noqa: BLE001
+            for s in group:
+                errors[s["id"]] = adapters.redact(str(e))[:200]
+
     for s in series:
         sid = s["id"]
         adapter = s.get("adapter")
@@ -260,6 +276,13 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
                 if not chunks:
                     errors[sid] = "BLS returned no data"
                     continue
+            elif adapter == "bls_flat":
+                if sid in errors:
+                    continue
+                chunks = bls_flat_got.get(s["source_series_id"], [])
+                if not chunks:
+                    errors[sid] = "BLS flat file returned no data"
+                    continue
             elif adapter == "nyfed_effr":
                 chunks = adapters.fetch_effr("2010-01-01", TODAY)
             elif adapter == "nyfed_onrrp":
@@ -270,6 +293,9 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
                 chunks = adapters.fetch_bea("T10101", "1", "Q", match="Gross domestic product")
             elif adapter == "bea_pce":
                 chunks = adapters.fetch_bea("T20804", "25", "M", match="excluding food and energy")
+            elif adapter == "bea_pce_headline":
+                chunks = adapters.fetch_bea("T20804", "by_description", "M",
+                                            match="Personal consumption expenditures")
             elif adapter == "fred_csv":
                 rows = adapters.fetch_fred_csv(s["source_series_id"])
                 if rows:
@@ -393,6 +419,7 @@ BASE_TRIAL = {
     "US.T5.MARKET_PRICING": "RT-US-005",
     "US.D1.CURVE_REGIME": "RT-US-006",
     "US.R1.RATES": "RT-US-007",
+    "US.V2.INFLATION": "RT-US-009",
 }
 
 
@@ -512,9 +539,13 @@ def run_rules(conn: sqlite3.Connection, history_start: str = "2010-01-01", net_l
         if r["as_of"] == max(x["as_of"] for x in records if x["rule_id"] == r["rule_id"]):
             latest[r["rule_id"]] = r["label"] + (f" / {r['sublabel']}" if r.get("sublabel") else "")
     bench = benchmarks.record(conn)
-    obj = benchmarks.record_object(conn)
+    obj_reports = {}
+    for rule in rules.OBJECT_RULES:
+        rid = rule["id"]
+        if rid in benchmarks.OBJECT_TRIAL:
+            obj_reports[rid] = benchmarks.record_object(conn, rid)
     for rule_id, tid in trial_ids.items():
-        rep = obj if rule_id == "US.R1.RATES" else bench.get(rule_id)
+        rep = obj_reports.get(rule_id) if rule_id in obj_reports else bench.get(rule_id)
         if rep:
             conn.execute("UPDATE rule_trial SET metrics_json=? WHERE trial_id=?",
                          (json.dumps(rep, ensure_ascii=False), tid))
@@ -525,7 +556,7 @@ def run_rules(conn: sqlite3.Connection, history_start: str = "2010-01-01", net_l
                                "modal": v.get("modal_share")} for k, v in bench.items()},
             "object_benchmarks": {k: {"months": v.get("sample", {}).get("months"),
                                       "persistence": v.get("persistence_share"),
-                                      "modal": v.get("modal_share")} for k, v in {"US.R1.RATES": obj}.items()}}
+                                      "modal": v.get("modal_share")} for k, v in obj_reports.items()}}
 
 
 def run_export(conn: sqlite3.Connection) -> dict:

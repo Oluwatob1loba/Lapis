@@ -32,16 +32,18 @@
 </script>
 
 {#if rows.length}
-  <section class="obj-block" id="cross-section" aria-label="The yield curve across maturities">
+  <section class="obj-block" id="cross-section" aria-label={cross.title}>
     <div class="block-head"><h2>{cross.title}</h2></div>
-    <div class="cross-inner">
-      <svg viewBox="0 0 420 120" class="cross-svg" role="img" aria-label="Treasury curve now, percent">
-        <path d={linePath} class="series" />
-      </svg>
+    <div class={cross.svg === false ? "cross-inner one" : "cross-inner"}>
+      {#if cross.svg !== false}
+        <svg viewBox="0 0 420 120" class="cross-svg" role="img" aria-label={cross.aria || "Treasury curve now, percent"}>
+          <path d={linePath} class="series" />
+        </svg>
+      {/if}
       <div class="table-wrap">
         <table class="data">
           <thead>
-            <tr><th scope="col">Tenor</th><th scope="col" class="num">Now</th><th scope="col" class="num">3m ago</th><th scope="col" class="num">12m ago</th></tr>
+            <tr><th scope="col">{cross.row_head || "Tenor"}</th><th scope="col" class="num">Now</th><th scope="col" class="num">3m ago</th><th scope="col" class="num">12m ago</th></tr>
           </thead>
           <tbody>
             {#each rows as r (r.tenor)}
@@ -75,6 +77,7 @@
 
 <style>
   .cross-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .cross-inner.one { grid-template-columns: 1fr; }
   .cross-svg { width: 100%; height: 120px; }
   .series { fill: none; stroke: var(--ink); stroke-width: 1.6; }
   .cmp-toggle { margin-top: 10px; min-height: 24px; padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); cursor: pointer; }

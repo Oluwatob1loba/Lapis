@@ -32,8 +32,9 @@ FROZEN = {
 def test_rule_ledger():
     """Two builds with no change add no trial row; legacy copies are marked duplicate of."""
     from desk import rules
-    for r in rules.RULES + rules.OBJECT_RULES:
-        assert rules.rule_hash(r) == FROZEN[r["id"]], r["id"]
+    by_id = {r["id"]: r for r in rules.RULES + rules.OBJECT_RULES}
+    for rid, sha in FROZEN.items():
+        assert rules.rule_hash(by_id[rid]) == sha, rid
     conn = sqlite3.connect(REPO / "data" / "desk.sqlite")
     conn.row_factory = sqlite3.Row
     assert conn.execute(

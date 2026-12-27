@@ -4,16 +4,22 @@
   let showAll = $state(false);
   let shown = $derived(showAll ? links : links.slice(0, 3));
   let identities = $derived(links.filter((l) => l.kind === "identity").length);
-  let hypotheses = $derived(links.length - identities);
+  let hypotheses = $derived(links.filter((l) => l.kind === "hypothesis").length);
+  let associations = $derived(links.filter((l) => l.kind === "association").length);
+  let summary = $derived([
+    `${identities} ${identities === 1 ? "identity" : "identities"}`,
+    `${hypotheses} ${hypotheses === 1 ? "hypothesis" : "hypotheses"}`,
+    ...(associations ? [`${associations} ${associations === 1 ? "association" : "associations"}`] : []),
+  ].join(", ") + ".");
 </script>
 
 <CollapsibleBlock id="links" title="What is moving it?"
-                  summary="{identities} identities, {hypotheses} hypotheses." {open} {onToggle}>
+                  {summary} {open} {onToggle}>
   <ul class="links-list">
     {#each shown as l (l.id)}
       <li>
         <span>{l.text}</span>
-        <span class="small">{l.other_label}: {l.other_value}%.</span>
+        <span class="small">{l.other_label}: {l.other_value}{l.other_unit ?? "%"}.</span>
       </li>
     {/each}
   </ul>

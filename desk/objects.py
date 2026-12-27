@@ -217,7 +217,8 @@ def build_values(cfg: dict, rates: dict, conn: sqlite3.Connection, obs_cache: di
         "be5y5y": fmt(f.get("be_5y5y"), 2),
         "link_count": len(links),
         "identity_count": sum(1 for x in links if x.get("kind") == "identity"),
-        "hypothesis_count": sum(1 for x in links if x.get("kind") != "identity"),
+        "hypothesis_count": sum(1 for x in links if x.get("kind") == "hypothesis"),
+        "association_count": sum(1 for x in links if x.get("kind") == "association"),
         "flag_count": len(flags),
         "active_flag_count": len(active),
         "change_conditions": "; ".join(head_texts),
@@ -462,14 +463,354 @@ def object_index() -> list[dict]:
     return out
 
 
+# ---------------------------------------------------------------- vector objects (step 9)
+
+def _ann3m_rows(obs: list[list]) -> list[list]:
+    """Monthly index levels to 3-month annualized rates, on the same month key as the index."""
+    by_month = {d[:7]: v for d, v in obs}
+    out = []
+    for ym in sorted(by_month):
+        total = int(ym[:4]) * 12 + int(ym[5:7]) - 1 - 3
+        prev = by_month.get(f"{total // 12:04d}-{total % 12 + 1:02d}")
+        a = by_month[ym]
+        if prev:
+            out.append([f"{ym}-01", round(((a / prev) ** 4 - 1.0) * 100.0, 4)])
+    return out
+
+
+def _build_legs(conn: sqlite3.Connection, as_of: str, cfg: dict, reg: dict, book, holidays: set[str]):
+    """Legs and named gaps for a vector object, from the config's leg list."""
+    from . import export as ex
+    legs = []
+    for spec in cfg.get("legs", []):
+        part, label, sid = spec["part"], spec["leg"], spec["series_id"]
+        meta = reg.get(sid, {})
+        latest = _latest_obs(conn, sid)
+        status = "missing" if latest is None else ("derived" if meta.get("policy") == "derived" else "present")
+        parents = _parent_provenance(reg, sid) if status == "derived" else []
+        url = SOURCE_URLS.get(meta.get("adapter"))
+        if url is None and parents:
+            url = next((p["source_url"] for p in parents if p["source_url"]), None)
+        closed = sid in CLOSED_SERIES
+        st = None
+        if latest and not closed:
+            st = rules_mod.series_staleness(book, sid, latest["obs_date"], as_of, reg)
+        expected, expected_note = ex.expected_release(
+            (st or {}).get("next_release_expected"), as_of,
+            (st or {}).get("release_interval_days") or meta.get("release_interval_days"), holidays)
+        if closed:
+            expected, expected_note = None, None
+        fnote = (latest or {}).get("footnote") or ""
+        provisional = bool(latest and (
+            latest.get("value_status") in ("preliminary", "provisional")
+            or "preliminary" in fnote.lower() or "provisional" in fnote.lower()))
+        legs.append({
+            "part": part, "leg": label, "series_id": sid, "title": meta.get("title"),
+            "latest_date": latest["obs_date"] if latest else None,
+            "latest_value": latest["value"] if latest else None,
+            "units": meta.get("units"), "display": meta.get("display"),
+            "freq": meta.get("freq"), "source": meta.get("source"),
+            "source_series_id": meta.get("source_series_id"), "adapter": meta.get("adapter"),
+            "source_url": url, "parents": parents,
+            "published_basis": latest["published_basis"] if latest else None,
+            "published_at": latest["published_at"] if latest else None,
+            "retrieved_at": latest["retrieved_at"] if latest else None,
+            "vintage_mode": meta.get("vintage_mode") or "latest-vintage",
+            "state": "closed series" if closed else ("missing" if latest is None else "live"),
+            "closed_series": closed,
+            "closed_note": CLOSED_NOTE if closed else None,
+            "stale": bool(st and st["stale"]),
+            "stale_reason": (st or {}).get("stale_reason"),
+            "age_days": (st or {}).get("age_days"),
+            "stale_after_days": (st or {}).get("stale_after_days"),
+            "next_release_expected": expected,
+            "expected_note": expected_note,
+            "provisional": provisional,
+            "revision_class": meta.get("revision_class"), "status": status, "note": meta.get("note", ""),
+            "break_marker": meta.get("breaks"),
+        })
+    missing_legs = [{"part": m["part"], "leg": m["leg"], "reason": m["reason"],
+                     "supply": m.get("supply")} for m in cfg.get("missing_legs", [])]
+    return legs, missing_legs
+
+
+def _rank(v) -> str:
+    if v is None:
+        return "n/a"
+    n = int(round(v))
+    if 10 <= n % 100 <= 20:
+        suf = "th"
+    else:
+        suf = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suf}"
+
+
+def build_vector_values(cfg: dict, r, ev: dict, bench: dict, legs: list, missing_legs: list,
+                        features: dict) -> dict:
+    """Every number and phrase the vector object's templates can use."""
+    flags = features.get("flags") or []
+    head_flags = set(cfg.get("read_change", {}).get("headline_flags", []))
+    head_texts = [x["text"] for x in flags if x["id"] in head_flags]
+    active = [x for x in flags if x.get("active")]
+    hit = bench.get("hit_rate") or {}
+    chance = bench.get("chance_rate")
+    chance_text = (
+        f"{fmt(chance * 100, 1)}% (5th to 95th percentile "
+        f"{fmt(bench.get('chance_p05', 0) * 100, 1)} to {fmt(bench.get('chance_p95', 0) * 100, 1)}%)"
+        if chance is not None else "n/a"
+    )
+    hit_rate = "n/a" if hit.get("rate") is None else fmt(hit["rate"] * 100, 1) + "%"
+    next_dates = [f"{l['leg']} {fmt_date(l['next_release_expected'])}"
+                  for l in legs if l.get("next_release_expected")][:2]
+    expected_notes = list(dict.fromkeys(l["expected_note"] for l in legs if l.get("expected_note")))
+    values = {
+        "as_of": fmt_date(r["as_of"]), "as_of_iso": r["as_of"],
+        "data_cutoff": fmt_date(r["data_cutoff"]), "data_cutoff_iso": r["data_cutoff"],
+        "label": r["label"],
+        "part_count": len({l["part"] for l in legs}),
+        "leg_count": len(legs), "leg_total": len(legs) + len(missing_legs),
+        "missing_count": len(missing_legs),
+        "stale_count": sum(1 for l in legs if l.get("stale")),
+        "closed_count": sum(1 for l in legs if l.get("closed_series")),
+        "provisional_count": sum(1 for l in legs if l.get("provisional")),
+        "link_count": len(cfg.get("links", [])),
+        "identity_count": sum(1 for x in cfg.get("links", []) if x.get("kind") == "identity"),
+        "hypothesis_count": sum(1 for x in cfg.get("links", []) if x.get("kind") == "hypothesis"),
+        "association_count": sum(1 for x in cfg.get("links", []) if x.get("kind") == "association"),
+        "flag_count": len(flags), "active_flag_count": len(active),
+        "change_conditions": "; ".join(head_texts),
+        "active_flags_text": "; ".join(x["text"] for x in active) if active else "none",
+        "hit_rate_text": hit_rate,
+        "hit_n": hit.get("n") if hit.get("n") is not None else "n/a",
+        "chance_text": chance_text,
+        "bench_months": (bench.get("sample") or {}).get("months"),
+        "persistence_text": fmt((bench.get("persistence_share") or 0) * 100, 1) + "%",
+        "modal_label": bench.get("modal_label") or "n/a",
+        "modal_share": fmt((bench.get("modal_share") or 0) * 100, 1) + "%",
+        "next_dates": "; ".join(next_dates) if next_dates else "no scheduled release dates in the registry",
+        "expected_notes": " ".join(expected_notes[:3]),
+    }
+    for k, v in (features.get("scalars") or {}).items():
+        values[k] = v if isinstance(v, str) else fmt(v, 2)
+    dims = features.get("dimensions") or {}
+    for d in cfg.get("dimensions", []):
+        dv = dims.get(d["word_key"]) or {}
+        key = d["key"]
+        values[key] = dv.get("value_text") or "n/a"
+        values[key + "_position"] = dv.get("position_text") or "n/a"
+        values[key + "_word"] = dv.get("label") or "n/a"
+        values[key + "_pct"] = _rank(dv.get("percentile"))
+        asof = dv.get("as_of")
+        if asof and len(asof) == 7:
+            asof += "-01"
+        values[key + "_date"] = fmt_date(asof)
+    return values
+
+
+def export_vector_object(conn: sqlite3.Connection, cfg: dict, out_dir: Path, r, rule: dict,
+                         reg: dict, book, holidays: set[str]) -> dict:
+    """Write one objects/<id>.json for a vector rule object (inflation, policy, growth)."""
+    obj_id = cfg["id"]
+    ev = json.loads(r["evidence"]) if isinstance(r["evidence"], str) else (r["evidence"] or {})
+    features = ev.get("features") or {}
+    bench = benchmarks.compute_object(conn, cfg["rule_id"])
+    legs, missing_legs = _build_legs(conn, r["as_of"], cfg, reg, book, holidays)
+    values = build_vector_values(cfg, r, ev, bench, legs, missing_legs, features)
+    window = cfg.get("window_years", 10)
+    pct_window = cfg.get("percentile_window_years", 10)
+
+    lines = []
+    for line in cfg["eight_lines"]:
+        need = line.get("requires", [])
+        use_missing = any(values.get(k) in (None, "n/a", "") for k in need)
+        text = line["missing"].format(**values) if use_missing else line["template"].format(**values)
+        lines.append({
+            "id": line["id"], "question": line["question"], "text": text,
+            "block": line["block"], "missing_form": use_missing, "words": word_count(text),
+        })
+
+    dims = features.get("dimensions") or {}
+    dimensions = []
+    for d in cfg["dimensions"]:
+        sid = d["series_id"]
+        dv = dims.get(d["word_key"]) or {}
+        leg = next((x for x in legs if x["series_id"] == sid), None)
+        asof = dv.get("as_of")
+        if asof and len(asof) == 7:
+            asof += "-01"
+        if not asof and leg:
+            asof = leg.get("latest_date")
+        dimensions.append({
+            "key": d["key"], "label": d["label"], "series_id": sid,
+            "value": dv.get("value_text") or "n/a",
+            "position": dv.get("position_text") or "n/a",
+            "word": dv.get("label") or "n/a",
+            "changes": dv.get("changes") or [],
+            "as_of": asof,
+            "status": (leg or {}).get("state", "missing"),
+            "stale": bool((leg or {}).get("stale")),
+            "stale_reason": (leg or {}).get("stale_reason"),
+            "provisional": bool((leg or {}).get("provisional")),
+            "closed_series": bool((leg or {}).get("closed_series")),
+            "tip": {"label": d["label"], "plain": d["tip_plain"],
+                    "how_to_read": d["tip_how"], "technical": d["tip_technical"]},
+        })
+
+    main_sid = cfg["main_series"]
+    obs_cache: dict[str, list[list]] = {}
+    obs_cache[main_sid] = _series_obs(conn, main_sid)
+    main_mode = cfg["charts"].get("main_mode")
+    if main_mode == "ann3m":
+        main_rows = _chart_rows(_ann3m_rows(obs_cache[main_sid]), window)
+    else:
+        main_rows = _chart_rows(obs_cache[main_sid], window)
+    vals = [v for _, v in main_rows if v is not None]
+    main_chart = {
+        "title": cfg["charts"]["main"], "series_id": main_sid, "unit": cfg["charts"].get("main_unit", "%"),
+        "window_years": window, "rows": main_rows,
+        "p20": _pctile(vals, 20), "p80": _pctile(vals, 80),
+        "source": reg.get(main_sid, {}).get("source"),
+        "period": f"{main_rows[0][0]} to {main_rows[-1][0]}" if main_rows else "n/a",
+        "published": r["data_cutoff"],
+        "p20_label": "20th percentile of 10 years", "p80_label": "80th percentile of 10 years",
+    }
+
+    if features.get("cross_rows"):
+        cross_rows = features["cross_rows"]
+    else:
+        cross_rows = []
+        for tenor, sid in zip(cfg["charts"].get("curve_tenors", []), cfg["charts"].get("curve_sids", [])):
+            o = obs_cache.setdefault(sid, _series_obs(conn, sid))
+            if not o:
+                continue
+            cross_rows.append({"tenor": tenor, "now": o[-1][1],
+                               "3m": o[-64][1] if len(o) > 63 else None,
+                               "12m": o[-253][1] if len(o) > 252 else None})
+    cross_section = {"title": cfg["charts"]["cross"], "rows": cross_rows,
+                     "row_head": cfg["charts"].get("cross_row_head", "Tenor"),
+                     "svg": cfg["charts"].get("cross_svg", True),
+                     "aria": cfg["charts"].get("cross_aria", "Treasury curve now, percent")}
+
+    compare_tabs = []
+    for tab in cfg["charts"].get("compare_tabs", []):
+        label, *sids = tab
+        items = []
+        for sid in sids:
+            o = obs_cache.setdefault(sid, _series_obs(conn, sid))
+            cut = _chart_rows(o, 2)
+            if cut:
+                items.append({"label": next((l["leg"] for l in legs if l["series_id"] == sid), sid),
+                              "series_id": sid, "rows": cut})
+        compare_tabs.append({"label": label, "items": items})
+
+    ident_f = features.get("identities") or {}
+    composition = []
+    for c in cfg.get("composition", []):
+        if c.get("kind") == "note":
+            composition.append({"id": c["id"], "label": c["label"], "kind": "note", "note": c["note"],
+                                "whole": None, "parts": [], "residual": None})
+            continue
+        composition.append({
+            "id": c["id"], "label": c["label"], "kind": c["kind"], "note": c["note"],
+            "whole": {"series_id": c["whole"],
+                      "label": next((l["leg"] for l in legs if l["series_id"] == c["whole"]), c["whole"]),
+                      "value": fmt(_series_value(conn, c["whole"], obs_cache), 2)},
+            "parts": [{"series_id": p,
+                       "label": next((l["leg"] for l in legs if l["series_id"] == p), p),
+                       "value": fmt(_series_value(conn, p, obs_cache), 2)} for p in c["parts"]],
+            "residual": fmt(ident_f.get(c["residual_field"]), 3),
+        })
+
+    links = []
+    for ln in cfg.get("links", []):
+        other = ln["from"]
+        if ln.get("other_text") is not None:
+            other_value = ln["other_text"]
+        else:
+            other_value = fmt(_series_value(conn, other, obs_cache), 2)
+        links.append({
+            "id": ln["id"], "kind": ln["kind"], "sign": ln.get("sign"),
+            "lag": ln.get("lag"), "text": ln["text"], "series_id": other,
+            "other_label": ln.get("other_label") or next((l["leg"] for l in legs if l["series_id"] == other), other),
+            "other_value": other_value,
+            "other_unit": ln.get("unit", "%"),
+        })
+
+    certainty = [{"label": k, "text": v.format(**values)} for k, v in cfg["certainty"].items()]
+    priced_in = {"block": "priced-in", "text": cfg["priced_in"]["template"].format(**values)}
+    rc = cfg["read_change"]
+    flags = features.get("flags") or []
+    read_change = {
+        "title": rc["title"], "flags": flags,
+        "active_flags": [x for x in flags if x.get("active")],
+        "footer": rc["footer"].format(**values),
+    }
+
+    states = {
+        "present": len(legs) + len(missing_legs),
+        "legs": len(legs), "missing": len(missing_legs),
+        "late": sum(1 for l in legs if l.get("stale")),
+        "closed": sum(1 for l in legs if l.get("closed_series")),
+        "provisional": sum(1 for l in legs if l.get("provisional")),
+    }
+    doc = {
+        "generated_at": utcnow(),
+        "id": obj_id, "place": cfg["place"], "route": cfg["route"],
+        "title": cfg["title"], "definition": cfg["definition"], "question1": cfg["question1"],
+        "as_of": r["as_of"], "data_cutoff": r["data_cutoff"],
+        "window_years": window, "percentile_window_years": pct_window,
+        "word_budget": cfg.get("word_budget", 700), "line_words_max": cfg.get("line_words_max", 25),
+        "trial_id": cfg.get("trial_id"),
+        "rule": {"id": cfg["rule_id"], "version": r["rule_version"], "title": rule["title"],
+                 "text": rule["text"], "inputs": rule["inputs"], "sha256": rules_mod.rule_hash(rule)},
+        "benchmark": bench,
+        "state_counts": states, "values": values,
+        "eight_lines": lines, "dimensions": dimensions,
+        "main_chart": main_chart, "cross_section": cross_section,
+        "compare_tabs": [], "composition": composition, "links": links,
+        "certainty": certainty, "priced_in": priced_in, "read_change": read_change,
+        "legs": legs, "missing_legs": missing_legs,
+        "part_short": cfg.get("part_short", {}),
+        "auctions": [], "auction_groups": [],
+        "auction_note": "", "auction_groups_list": [],
+    }
+    folder = out_dir / "objects"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{obj_id}.json"
+    path.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    detail = {"id": obj_id, "compare_tabs": compare_tabs, "auctions": []}
+    detail_path = folder / f"{obj_id}.detail.json"
+    detail_path.write_text(json.dumps(detail, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return {"id": obj_id, "file": str(path.relative_to(out_dir)), "bytes": path.stat().st_size,
+            "detail_bytes": detail_path.stat().st_size,
+            "lines": len(lines), "max_line_words": max(x["words"] for x in lines)}
+
+
 def export_objects(conn: sqlite3.Connection, out_dir: Path = SITE_DATA, rates: dict | None = None) -> list[dict]:
     if rates is None or not isinstance(rates.get("legs"), list):
         rates = json.loads((out_dir / "rates.json").read_text(encoding="utf-8"))
     index = object_index()
+    reg = {s["id"]: s for s in load_series()}
+    book = rules_mod.Book(conn)
+    from .export import load_holidays
+    holidays = load_holidays()
+    rules_by_id = {x["id"]: x for x in rules_mod.OBJECT_RULES}
     out = []
     for cfg in load_object_configs():
-        if is_live(cfg) and cfg.get("rule_id") == "US.R1.RATES":
+        if not is_live(cfg):
+            continue
+        if cfg.get("rule_id") == "US.R1.RATES":
             out.append(export_object(conn, cfg, out_dir, rates))
+            continue
+        rule = rules_by_id.get(cfg.get("rule_id"))
+        if not rule:
+            continue
+        r = conn.execute(
+            "SELECT * FROM v_state_current WHERE rule_id=? ORDER BY as_of DESC LIMIT 1",
+            (cfg["rule_id"],)).fetchone()
+        if not r:
+            continue
+        out.append(export_vector_object(conn, cfg, out_dir, r, rule, reg, book, holidays))
     folder = out_dir / "objects"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "index.json").write_text(json.dumps({"objects": index}, ensure_ascii=False, separators=(",", ":")),

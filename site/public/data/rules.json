@@ -98,6 +98,28 @@
     "US.S6.BE_5Y5Y"
    ],
    "sha256": "0424e71f5720ec7ea86f468802b088dbbb0e00f256053dbd259b4206adfe5683"
+  },
+  {
+   "id": "US.V2.INFLATION",
+   "version": "1.0",
+   "title": "US inflation",
+   "tile": null,
+   "kind": "object",
+   "text": "US inflation vector (04_US.md section 3). Words in vectors: High at or above the 80th percentile, Low at or below the 20th, else Mid; ten years, excluding today, or the full history if shorter, with the length printed. A change smaller than the median absolute change for that horizon reads 'little changed'. Dimensions: Core, CPI: 3-month annualized, y/y beside it. Core, PCE: same. Headline: CPI and PCE. Goods: core goods CPI. Services: core services CPI. Shelter: shelter CPI. Wages: hourly earnings, 3-month annualized. Market compensation: 10-year breakeven. Headline word: percentile of core CPI 3-month annualized. Identity: 10y nominal minus 10y real equals 10y breakeven. Flags F1 to F7: core CPI and core PCE 3-month annualized below 2.5 and 2.0 percent; 10y breakeven 3-month change at least +0.20 points; 10y breakeven percentile at or above 80 or at or below 40.",
+   "inputs": [
+    "US.S3.CPI_CORE",
+    "US.S3.PCE_CORE",
+    "US.S3.CPI_HEADLINE",
+    "US.S3.PCE_HEADLINE",
+    "US.S3.CPI_CORE_GOODS",
+    "US.S3.CPI_CORE_SERVICES",
+    "US.S3.CPI_SHELTER",
+    "US.S3.EARNINGS",
+    "US.S6.BREAKEVEN_10Y",
+    "US.S6.UST_10Y",
+    "US.S6.UST_10Y_REAL"
+   ],
+   "sha256": "84aafb35f3b4361ee61a3b8fae50804228325adcbed3949784adfe6655085aaf"
   }
  ],
  "pairs": [

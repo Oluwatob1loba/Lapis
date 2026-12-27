@@ -1,23 +1,326 @@
-# Stub for US.OBJ.INFLATION. Page goes live at build step 9. No rule, no data yet.
+# Object template for US inflation. Step 9 of the whole-product return, 04_US.md section 3.
+# Every number in the eight lines is filled from the store by desk/objects.py.
+# Frozen rule: US.V2.INFLATION version 1.0.
+
 id = "US.OBJ.INFLATION"
-route = "#/us/inflation"
 place = "United States"
 place_id = "us"
+route = "#/us/inflation"
+state = "live"
 title = "US inflation"
 definition = "How fast prices paid by US households are rising."
 question1 = "How fast prices paid by US households are rising. Two official indexes measure it: CPI and PCE. They cover different baskets and weights. Core versions leave out food and energy, because those prices jump and often come back."
-step = 9
-state = "not_built"
+rule_id = "US.V2.INFLATION"
+trial_id = "RT-US-009"
+main_series = "US.S3.CPI_CORE"
+window_years = 10
+percentile_window_years = 10
+word_budget = 700
+line_words_max = 25
+source_of_numbers = "data/desk.sqlite and site/public/data/objects/US.OBJ.INFLATION.json"
 
-planned_legs = [
-  "Core CPI",
-  "Headline CPI, food, energy",
-  "Core goods, core services, shelter",
-  "Core PCE",
-  "Headline PCE",
-  "Hourly earnings",
-  "Employment cost index",
-  "Breakevens 5 and 10-year, 5y5y",
-  "Household expectations",
-  "Michigan expectations (missing: terms)",
-]
+# Eight lines on the first screen, in order. Each has a second form for missing data.
+[[eight_lines]]
+id = "q1"
+question = "What is it?"
+block = "object-header"
+template = "Two official monthly price indexes for what US households buy, with and without food and energy. {leg_count} of {leg_total} legs present."
+missing = "Two official monthly price indexes for what US households buy, with and without food and energy. The leg count is not available at {as_of}."
+requires = ["leg_count", "leg_total"]
+
+[[eight_lines]]
+id = "q2"
+question = "Where does it stand?"
+block = "vector-strip"
+template = "Core CPI is rising at {core_cpi_ann}% a year over three months, {core_cpi_pct} percentile. Core PCE at {core_pce_ann}%, {core_pce_pct}."
+missing = "The core gauges are not available at {as_of}. No substitute is shown. See the leg table for the reason."
+requires = ["core_cpi", "core_pce"]
+
+[[eight_lines]]
+id = "q3"
+question = "Which way is it going?"
+block = "main-chart"
+template = "{core_change_sentence}"
+missing = "Direction is not scored while the core gauges are missing. No substitute is shown."
+requires = ["core_change_sentence"]
+
+[[eight_lines]]
+id = "q4"
+question = "What is it made of?"
+block = "composition"
+template = "Goods, housing and other services. Rates for each are shown. Weights are not loaded, so contributions are not."
+missing = "Component rates are not available while a component leg is missing."
+requires = ["goods", "services", "shelter"]
+
+[[eight_lines]]
+id = "q5"
+question = "What is moving it?"
+block = "links"
+template = "Candidates: wages, housing costs, energy. {link_count} links are listed: {identity_count} identity, {hypothesis_count} hypotheses, {association_count} association. None is proven to be a cause."
+missing = "No link list is available at {as_of}."
+requires = ["link_count"]
+
+[[eight_lines]]
+id = "q6"
+question = "How sure are we?"
+block = "certainty"
+template = "{yoy_gap_note} {leg_count} of {leg_total} legs present, {missing_count} missing."
+missing = "The 12-month base and the leg count are not available at {as_of}."
+requires = ["yoy_gap_note", "leg_count", "leg_total"]
+
+[[eight_lines]]
+id = "q7"
+question = "What is priced in?"
+block = "priced-in"
+template = "Ten-year inflation compensation is {be}%, {be_change_sentence}."
+missing = "Inflation compensation is not available while the breakeven leg is missing."
+requires = ["be", "be_change_sentence"]
+
+[[eight_lines]]
+id = "q8"
+question = "What would change this read?"
+block = "read-change"
+template = "{change_conditions}. {active_flag_count} of {flag_count} active now."
+missing = "Change conditions are not scored while the core gauges are missing."
+requires = ["change_conditions", "flag_count"]
+
+# VectorStrip: one row per dimension. The rule supplies value, position, word and changes.
+[[dimensions]]
+key = "core_cpi"
+label = "Core CPI"
+series_id = "US.S3.CPI_CORE"
+word_key = "core_cpi"
+tip_plain = "Core consumer price index, all items less food and energy."
+tip_how = "3-month change, annualized, and the 12-month rate beside it. Percentile of the last ten years, excluding today: 80 or above reads High, 20 or below reads Low, else Mid. A change smaller than the median absolute change for that horizon reads little changed."
+tip_technical = "US.S3.CPI_CORE, BLS CUSR0000SA0L1E, seasonally adjusted. Rule US.V2.INFLATION v1.0."
+
+[[dimensions]]
+key = "core_pce"
+label = "Core PCE"
+series_id = "US.S3.PCE_CORE"
+word_key = "core_pce"
+tip_plain = "Core personal consumption expenditures price index, excluding food and energy."
+tip_how = "3-month change, annualized, and the 12-month rate beside it. Percentile of the last ten years, excluding today: 80 or above reads High, 20 or below reads Low, else Mid."
+tip_technical = "US.S3.PCE_CORE, BEA NIPA table T20804 line 25."
+
+[[dimensions]]
+key = "headline"
+label = "Headline (CPI, PCE)"
+series_id = "US.S3.CPI_HEADLINE"
+word_key = "headline"
+tip_plain = "Headline CPI and headline PCE, the indexes before food and energy are removed."
+tip_how = "3-month change, annualized, for both. Percentile of the last ten years, excluding today. The word follows CPI; PCE is shown beside it."
+tip_technical = "US.S3.CPI_HEADLINE CUSR0000SA0 and US.S3.PCE_HEADLINE T20804 by description."
+
+[[dimensions]]
+key = "goods"
+label = "Core goods CPI"
+series_id = "US.S3.CPI_CORE_GOODS"
+word_key = "goods"
+tip_plain = "Core goods: commodities less food and energy."
+tip_how = "3-month change, annualized. Percentile of the last ten years, excluding today."
+tip_technical = "US.S3.CPI_CORE_GOODS, BLS CUSR0000SACL1E, seasonally adjusted."
+
+[[dimensions]]
+key = "services"
+label = "Core services CPI"
+series_id = "US.S3.CPI_CORE_SERVICES"
+word_key = "services"
+tip_plain = "Core services: services less energy services."
+tip_how = "3-month change, annualized. Percentile of the last ten years, excluding today."
+tip_technical = "US.S3.CPI_CORE_SERVICES, BLS CUSR0000SASLE, seasonally adjusted."
+
+[[dimensions]]
+key = "shelter"
+label = "Shelter CPI"
+series_id = "US.S3.CPI_SHELTER"
+word_key = "shelter"
+tip_plain = "Shelter, the largest single component of the consumer price index."
+tip_how = "3-month change, annualized. Percentile of the last ten years, excluding today."
+tip_technical = "US.S3.CPI_SHELTER, BLS CUSR0000SAH1, seasonally adjusted."
+
+[[dimensions]]
+key = "wages"
+label = "Hourly earnings"
+series_id = "US.S3.EARNINGS"
+word_key = "wages"
+tip_plain = "Average hourly earnings, total private."
+tip_how = "3-month change, annualized. Percentile of the last ten years, excluding today. Earnings are a cost, not a price index."
+tip_technical = "US.S3.EARNINGS, BLS CES0500000003, seasonally adjusted."
+
+[[dimensions]]
+key = "breakeven"
+label = "10y breakeven"
+series_id = "US.S6.BREAKEVEN_10Y"
+word_key = "breakeven"
+tip_plain = "Ten-year nominal minus ten-year real Treasury yield."
+tip_how = "Percentile of the last ten years, excluding today. Changes in percentage points. Not a forecast."
+tip_technical = "US.S6.BREAKEVEN_10Y, derived from nominal and real Treasury yields."
+
+# Composition: component rates side by side; no contributions until the weights load.
+[[composition]]
+id = "contributions"
+label = "Contributions"
+kind = "note"
+note = "Contributions are not shown. The weights are published once a year and are not loaded yet."
+
+# Links in sentence form, in rule text order.
+[[links]]
+id = "L1"
+from = "US.S3.EARNINGS"
+to = "US.S3.CPI_CORE_SERVICES"
+kind = "hypothesis"
+sign = "+"
+lag = "6 months"
+unit = " USD per hour"
+text = "Average hourly earnings to core services inflation. Hypothesis, not tested. Sign: plus. Lag: 6 months."
+
+[[links]]
+id = "L2"
+from = ""
+to = "US.S3.CPI_ENERGY"
+kind = "association"
+sign = "+"
+lag = "0 to 2 months"
+other_label = "Oil price"
+other_text = "not held yet"
+unit = ""
+text = "Oil price to energy CPI. Association, not a hypothesis test. Sign: plus. Lag: 0 to 2 months. Energy component only."
+
+[[links]]
+id = "L3"
+from = "US.S3.CPI_SHELTER"
+to = "US.S3.CPI_CORE"
+kind = "identity"
+sign = "+"
+lag = "through its weight"
+unit = " index"
+text = "Shelter CPI to core CPI: identity, through its weight in the index."
+
+[[links]]
+id = "L4"
+from = "US.S4.EFFR"
+to = "US.S3.CPI_CORE"
+kind = "hypothesis"
+sign = "-"
+lag = "6 to 18 months"
+other_label = "Policy rate"
+unit = "%"
+text = "Policy rate to core inflation. Hypothesis, not tested. Sign: minus. Lag: 6 to 18 months."
+
+# Certainty: always the same five lines, in this order.
+[certainty]
+freshness = "As of {as_of}, cutoff {data_cutoff}. Core CPI to {core_cpi_date}, core PCE to {core_pce_date}, market compensation to {breakeven_date}."
+revisions = "CPI and PCE are revised each year with updated seasonal factors and weights. Market compensation is not revised."
+disagreement = "Core CPI y/y {core_cpi_yoy} against core PCE y/y {core_pce_yoy}, {disagreement_gap} points apart. {yoy_gap_note}"
+breadth = "{leg_count} of {leg_total} legs present. {stale_count} stale, {missing_count} missing, {closed_count} closed, {provisional_count} provisional."
+rule_record = "After a label change the core CPI 3-month annualized rate moved the same way three months later in {hit_rate_text} of cases (n = {hit_n}). Chance {chance_text}. Describes how labels behaved. It is not a forecast score."
+
+[priced_in]
+template = "Inflation compensation is the gap between ordinary and inflation-protected Treasury yields. It includes a charge for risk and for how easily the bonds trade. It is not a forecast. Ten-year compensation is {be}%, {be_change_sentence}."
+
+[read_change]
+title = "What would change this read"
+headline_flags = ["F1", "F3"]
+footer = "Next: {next_dates}. {expected_notes}"
+
+[charts]
+main = "Core CPI, 3-month annualized, percent"
+main_series = "US.S3.CPI_CORE"
+main_mode = "ann3m"
+main_unit = "%"
+cross = "Component 12-month rates, percent"
+cross_row_head = "Component"
+cross_svg = false
+cross_aria = "Component 12-month inflation rates, now, three months ago and twelve months ago"
+
+[part_short]
+"Core gauges" = "Core"
+"Headline and components" = "Components"
+"Wages" = "Wages"
+"Market compensation" = "Market"
+
+# Legs, by part. Source, frequency and lag come from config/series/US.toml.
+[[legs]]
+part = "Core gauges"
+leg = "Core CPI"
+series_id = "US.S3.CPI_CORE"
+
+[[legs]]
+part = "Core gauges"
+leg = "Core PCE"
+series_id = "US.S3.PCE_CORE"
+
+[[legs]]
+part = "Headline and components"
+leg = "Headline CPI"
+series_id = "US.S3.CPI_HEADLINE"
+
+[[legs]]
+part = "Headline and components"
+leg = "Food CPI"
+series_id = "US.S3.CPI_FOOD"
+
+[[legs]]
+part = "Headline and components"
+leg = "Energy CPI"
+series_id = "US.S3.CPI_ENERGY"
+
+[[legs]]
+part = "Headline and components"
+leg = "Core goods CPI"
+series_id = "US.S3.CPI_CORE_GOODS"
+
+[[legs]]
+part = "Headline and components"
+leg = "Core services CPI"
+series_id = "US.S3.CPI_CORE_SERVICES"
+
+[[legs]]
+part = "Headline and components"
+leg = "Shelter CPI"
+series_id = "US.S3.CPI_SHELTER"
+
+[[legs]]
+part = "Headline and components"
+leg = "Headline PCE"
+series_id = "US.S3.PCE_HEADLINE"
+
+[[legs]]
+part = "Wages"
+leg = "Average hourly earnings"
+series_id = "US.S3.EARNINGS"
+
+[[legs]]
+part = "Market compensation"
+leg = "5y breakeven"
+series_id = "US.S6.BREAKEVEN_5Y"
+
+[[legs]]
+part = "Market compensation"
+leg = "10y breakeven"
+series_id = "US.S6.BREAKEVEN_10Y"
+
+[[legs]]
+part = "Market compensation"
+leg = "5y5y forward breakeven"
+series_id = "US.S6.BE_5Y5Y"
+
+# Named gaps: not shown, not proxied.
+[[missing_legs]]
+part = "Wages"
+leg = "Employment cost index"
+reason = "BLS series id not confirmed yet. Not shown, not proxied."
+supply = "A confirmed BLS series id for the employment cost index"
+
+[[missing_legs]]
+part = "Market compensation"
+leg = "Household inflation expectations"
+reason = "NY Fed survey data file route not confirmed yet. Not shown, not proxied."
+supply = "The NY Fed Survey of Consumer Expectations data file"
+
+[[missing_legs]]
+part = "Market compensation"
+leg = "Michigan inflation expectations"
+reason = "Licensed. Terms not read. Not shown, not proxied."
+supply = "A free official household expectations series"

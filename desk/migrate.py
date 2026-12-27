@@ -24,7 +24,9 @@ BACKUP_DIR = DATA / "backups"
 RELEASE_FOR = {
     "US.S1.PAYROLLS": ("BLS", "Employment Situation"),
     "US.S1.UNRATE": ("BLS", "Employment Situation"),
+    "US.S3.EARNINGS": ("BLS", "Employment Situation"),
     "US.S3.PCE_CORE": ("BEA", "Personal Income and Outlays"),
+    "US.S3.PCE_HEADLINE": ("BEA", "Personal Income and Outlays"),
 }
 
 # Safe assumed dates, at or after the true agency release date. Never used to estimate a lag.
@@ -32,8 +34,11 @@ RELEASE_FOR = {
 # against the 1966-2010 Philadelphia Fed release-date file: CPI and Employment Situation both
 # land before the 15th of the following month. PCE history uses the last day of the following
 # month as directed; the one known calendar date (November 2026, 23 December) comes first.
-BLS_15TH = {"US.S1.PAYROLLS", "US.S1.UNRATE", "US.S3.CPI_CORE"}
-MONTH_END_FOLLOWING = {"US.S3.PCE_CORE", "US.S1.GDP_REAL"}
+BLS_15TH = {"US.S1.PAYROLLS", "US.S1.UNRATE", "US.S3.CPI_CORE",
+            "US.S3.CPI_HEADLINE", "US.S3.CPI_FOOD", "US.S3.CPI_ENERGY",
+            "US.S3.CPI_CORE_GOODS", "US.S3.CPI_CORE_SERVICES", "US.S3.CPI_SHELTER",
+            "US.S3.EARNINGS"}
+MONTH_END_FOLLOWING = {"US.S3.PCE_CORE", "US.S3.PCE_HEADLINE", "US.S1.GDP_REAL"}
 
 
 def ensure_schema(conn: sqlite3.Connection) -> None:

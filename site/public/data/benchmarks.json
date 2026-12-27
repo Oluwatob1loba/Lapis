@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-27T22:09:27Z",
+ "generated_at": "2026-12-27T22:48:19Z",
  "vintage_policy": "Latest-vintage values with publication dates from agency release calendars or first-seen observation, safe assumed where no file exists; calendar-month lookup, no interpolation; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
  "rules": {
   "US.T1.GROWTH_SLACK": {

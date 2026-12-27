@@ -91,11 +91,11 @@ def test_page_count():
     assert len(cfgs) == 27
     routes = [c["route"] for c in cfgs.values()]
     assert sorted(routes) == sorted("#/" + p for p in OBJECT_PATHS)
-    live = [c["id"] for c in cfgs.values() if c.get("state") != "not_built"]
-    assert live == ["US.OBJ.RATES"]
+    live = sorted(c["id"] for c in cfgs.values() if c.get("state") != "not_built")
+    assert live == ["US.OBJ.INFLATION", "US.OBJ.RATES"]
     for cfg in cfgs.values():
         assert cfg["title"] and cfg["definition"] and cfg.get("place_id") in PLACES
-        if cfg["id"] != "US.OBJ.RATES":
+        if cfg["id"] not in ("US.OBJ.RATES", "US.OBJ.INFLATION"):
             assert cfg["state"] == "not_built", cfg["id"]
             assert isinstance(cfg["step"], int) and cfg["step"] >= 9, cfg["id"]
             assert cfg["question1"].strip(), cfg["id"]
@@ -104,10 +104,10 @@ def test_page_count():
     index = load("objects/index.json")["objects"]
     assert len(index) == 27
     assert [o["route"] for o in index] == ["#/" + p for p in OBJECT_PATHS]
-    assert sum(o["state"] == "live" for o in index) == 1
-    assert sum(o["state"] == "not_built" for o in index) == 26
+    assert sum(o["state"] == "live" for o in index) == 2
+    assert sum(o["state"] == "not_built" for o in index) == 25
     live_map = load("objects/live.json")
-    assert list(live_map) == ["US.OBJ.RATES"]
+    assert list(live_map) == ["US.OBJ.RATES", "US.OBJ.INFLATION"]
 
 
 def test_all_routes_render(browser_page):
@@ -146,7 +146,7 @@ def test_board_matrix():
 
     st = board["status"]
     assert st["places"] == 3 and st["objects_total"] == 27
-    assert st["objects_live"] == 1 and st["objects_not_built"] == 26
+    assert st["objects_live"] == 2 and st["objects_not_built"] == 25
     assert board["as_of"] and board["generated_at"]
 
     us = board["places"][0]
@@ -230,14 +230,14 @@ def test_board_browser(browser_page):
 def test_states():
     index = {o["id"]: o for o in load("objects/index.json")["objects"]}
     unbuilt = [o for o in index.values() if o["state"] == "not_built"]
-    assert len(unbuilt) == 26
+    assert len(unbuilt) == 25
     for o in unbuilt:
         assert o["step"] >= 9 and o["planned_legs"] and o["question1"]
         assert o["route"].startswith("#/")
     # Steps follow the build plan by place.
     for o in unbuilt:
         if o["place_id"] == "us":
-            expected = 9 if o["id"] in ("US.OBJ.GROWTH", "US.OBJ.INFLATION", "US.OBJ.POLICY") else 10
+            expected = 9 if o["id"] in ("US.OBJ.GROWTH", "US.OBJ.POLICY") else 10
             assert o["step"] == expected, o["id"]
         elif o["place_id"] == "cn":
             assert o["step"] == 16, o["id"]
@@ -257,7 +257,7 @@ def test_states():
 def test_not_built_pages(browser_page):
     page, errors, base = browser_page
     index = {o["id"]: o for o in load("objects/index.json")["objects"]}
-    samples = ["us/inflation", "cn/prices", "ng/breaks", "global/cocoa"]
+    samples = ["us/policy", "cn/prices", "ng/breaks", "global/cocoa"]
     for path in samples:
         errors.clear()
         wait_page(page, base, path)

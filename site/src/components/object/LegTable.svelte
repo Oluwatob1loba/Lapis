@@ -27,7 +27,7 @@
     const v = l.latest_value;
     if (v === null || v === undefined) return "n/a";
     const isBp = l.display === "bp";
-    const isLevel = ["USD million", "USD billion", "thousands", "index", "CNY per USD"].includes(units);
+    const isLevel = ["USD million", "USD billion", "thousands", "index", "CNY per USD", "USD per hour"].includes(units);
     const d = isBp ? 0 : units === "index" ? 2 : units === "CNY per USD" ? 3 : 2;
     return fmt(isBp ? v * 100 : v, d) + (isBp ? " bp" : isLevel ? " " + units : "%");
   };

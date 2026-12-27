@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import sqlite3
+import statistics
 from datetime import date, timedelta
 
 from .config import canonical, period_end, series_by_id, utcnow
@@ -653,6 +654,390 @@ OBJECT_RULES = [
                 "US.S4.EFFR", "US.S6.FWD_1Y1Y", "US.S6.FWD_2Y1Y", "US.S6.FWD_5Y5Y", "US.S6.BE_5Y5Y"],
      "text": "US rate complex (docs/13). Headline: 10y nominal percentile against trailing 10 years; High at or above 80, Low at or below 20, else Mid. Vector: real stance, inflation compensation and term premium each High/Mid/Low on the same percentile rule; curve Inverted below 0 bp 2s10s, Flat from 0 to below 50, Steep at or above 50; priced path Cuts at or below -25 bp 2y minus EFFR, Hikes at or above +25, else On hold; momentum Rising at or above +15 bp in 63 trading days, Falling at or below -15, else Range-bound, driver real-led or breakeven-led by the larger absolute change; curve momentum Steepening at or above +10 bp, Flattening at or below -10, else Stable. Flags F1 to F6 as in docs/13 section 4. Missing legs are listed; insufficient when the 10y nominal, real or breakeven is absent."},
 ]
+
+
+# ---------------------------------------------------------------- vector rules (04_US.md)
+
+MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August",
+               "September", "October", "November", "December"]
+VECTOR_HORIZONS = [("1m", 1), ("3m", 3), ("6m", 6), ("12m", 12)]
+VECTOR_HORIZONS_D = [("1m", 21), ("3m", 63), ("6m", 126), ("12m", 252)]
+
+
+def _month_add(ym: str, n: int) -> str:
+    total = int(ym[:4]) * 12 + int(ym[5:7]) - 1 + n
+    return f"{total // 12:04d}-{total % 12 + 1:02d}"
+
+
+def _monthly(book: Book, sid: str, as_of: str) -> dict[str, float]:
+    """Latest-vintage value by calendar month (YYYY-MM). A missing month stays missing."""
+    return {d[:7]: v for d, v in book.upto(sid, as_of)}
+
+
+def _ann3m(m: dict[str, float]) -> dict[str, float]:
+    out = {}
+    for ym in sorted(m):
+        a, b = m.get(ym), m.get(_month_add(ym, -3))
+        if a is not None and b:
+            out[ym] = ((a / b) ** 4 - 1.0) * 100.0
+    return out
+
+
+def _yoy(m: dict[str, float]) -> dict[str, float]:
+    out = {}
+    for ym in sorted(m):
+        a, b = m.get(ym), m.get(_month_add(ym, -12))
+        if a is not None and b:
+            out[ym] = (a / b - 1.0) * 100.0
+    return out
+
+
+def _pct_against(prior: list[float], value: float) -> float | None:
+    return round(pct_rank(prior, value), 1) if prior else None
+
+
+def _median_abs(feat: dict[str, float], horizon: int, latest: str, n: int = 120) -> float | None:
+    """Median absolute change for one horizon over the last n pairs, excluding today's pair."""
+    vals = []
+    for ym in sorted(feat):
+        if ym >= latest:
+            continue
+        prev = feat.get(_month_add(ym, -horizon))
+        if prev is not None:
+            vals.append(abs(feat[ym] - prev))
+    vals = vals[-n:]
+    return statistics.median(vals) if vals else None
+
+
+def _median_abs_daily(obs: list[tuple[str, float]], horizon: int, n: int = 2520) -> float | None:
+    vals = []
+    for i in range(horizon, len(obs) - 1):
+        vals.append(abs(obs[i][1] - obs[i - horizon][1]))
+    vals = vals[-n:]
+    return statistics.median(vals) if vals else None
+
+
+def _years_label(n_obs: int, per_year: int) -> str:
+    if n_obs >= per_year * 10:
+        return "10y"
+    return f"{n_obs / per_year:.1f}y"
+
+
+def _monthly_dimension(feat: dict[str, float], as_of_label: str | None = None) -> dict:
+    """Readout for a monthly rate feature: value, percentile against the prior 10 years, word,
+    and four changes with the 'little changed' rule (median absolute change for that horizon)."""
+    months = sorted(feat)
+    if not months:
+        return {"value": None, "percentile": None, "label": None, "changes": [], "as_of": None}
+    latest = months[-1]
+    v = feat[latest]
+    prior = [feat[m] for m in months if m < latest][-120:]
+    p = _pct_against(prior, v)
+    changes = []
+    for lab, h in VECTOR_HORIZONS:
+        prev = feat.get(_month_add(latest, -h))
+        if prev is None:
+            changes.append({"label": lab, "text": "n/a", "value": None})
+            continue
+        d = v - prev
+        med = _median_abs(feat, h, latest)
+        if med is not None and abs(d) < med:
+            text = "little changed"
+        else:
+            text = f"{d:+.2f} pp"
+        changes.append({"label": lab, "text": text, "value": round(d, 3), "median_abs": None if med is None else round(med, 3)})
+    return {"value": round(v, 3), "percentile": p, "label": _bucket(p),
+            "changes": changes, "as_of": latest, "window": _years_label(len(prior), 12),
+            "percentile_window": len(prior)}
+
+
+def _daily_dimension(obs: list[tuple[str, float]]) -> dict:
+    if len(obs) < 64:
+        return {"value": None, "percentile": None, "label": None, "changes": [], "as_of": None}
+    v = obs[-1][1]
+    prior = [x for _, x in obs[max(0, len(obs) - 2521):-1]]
+    p = _pct_against(prior, v)
+    changes = []
+    for lab, h in VECTOR_HORIZONS_D:
+        if len(obs) <= h:
+            changes.append({"label": lab, "text": "n/a", "value": None})
+            continue
+        d = v - obs[-1 - h][1]
+        med = _median_abs_daily(obs, h)
+        if med is not None and abs(d) < med:
+            text = "little changed"
+        else:
+            text = f"{d:+.2f} pp"
+        changes.append({"label": lab, "text": text, "value": round(d, 3), "median_abs": None if med is None else round(med, 3)})
+    return {"value": round(v, 3), "percentile": p, "label": _bucket(p),
+            "changes": changes, "as_of": obs[-1][0], "window": _years_label(len(prior), 252),
+            "percentile_window": len(prior)}
+
+
+def _fmt2(v) -> str:
+    return "n/a" if v is None else f"{v:,.2f}".rstrip("0").rstrip(".")
+
+
+def _rank_text(p) -> str:
+    if p is None:
+        return "n/a"
+    n = int(round(p))
+    if 10 <= n % 100 <= 20:
+        suf = "th"
+    else:
+        suf = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suf}"
+
+
+def v2_inflation(book: Book, as_of: str) -> dict:
+    """US inflation vector, 04_US.md section 3. Eight dimensions, each High/Mid/Low on the 10-year
+    percentile of its feature, excluding today. Core gauges are 3-month annualized rates."""
+    inputs, missing = [], []
+    series_map = {
+        "core_cpi": "US.S3.CPI_CORE", "core_pce": "US.S3.PCE_CORE",
+        "headline_cpi": "US.S3.CPI_HEADLINE", "headline_pce": "US.S3.PCE_HEADLINE",
+        "goods": "US.S3.CPI_CORE_GOODS", "services": "US.S3.CPI_CORE_SERVICES",
+        "shelter": "US.S3.CPI_SHELTER", "wages": "US.S3.EARNINGS",
+    }
+    feats, yoys = {}, {}
+    for key, sid in series_map.items():
+        obs = book.upto(sid, as_of)
+        if not obs:
+            missing.append(sid)
+            continue
+        m = {d[:7]: v for d, v in obs}
+        feats[key] = _ann3m(m)
+        yoys[key] = _yoy(m)
+        inputs.append(_input(sid, obs, round(obs[-1][1], 3),
+                             {"ann3m": round(feats[key][max(feats[key])], 2) if feats[key] else None}, None))
+    be_obs = book.upto("US.S6.BREAKEVEN_10Y", as_of)
+    if not be_obs:
+        missing.append("US.S6.BREAKEVEN_10Y")
+    else:
+        inputs.append(_input("US.S6.BREAKEVEN_10Y", be_obs, round(be_obs[-1][1], 3),
+                             {"percentile": _daily_dimension(be_obs)["percentile"]}, None))
+    y10 = book.upto("US.S6.UST_10Y", as_of)
+    r10 = book.upto("US.S6.UST_10Y_REAL", as_of)
+    if y10:
+        inputs.append(_input("US.S6.UST_10Y", y10, round(y10[-1][1], 3), {}, None))
+    if r10:
+        inputs.append(_input("US.S6.UST_10Y_REAL", r10, round(r10[-1][1], 3), {}, None))
+
+    if "core_cpi" not in feats or "core_pce" not in feats or not feats["core_cpi"] or not feats["core_pce"]:
+        return {"label": "insufficient", "sublabel": None, "inputs": inputs, "missing": missing,
+                "features": {}, "breadth": "insufficient", "veto": False}
+
+    dims = {}
+    for key in series_map:
+        if key in feats and feats[key]:
+            dims[key] = _monthly_dimension(feats[key])
+        else:
+            dims[key] = {"value": None, "percentile": None, "label": None, "changes": [], "as_of": None}
+    dims["breakeven"] = _daily_dimension(be_obs) if be_obs else {
+        "value": None, "percentile": None, "label": None, "changes": [], "as_of": None}
+
+    def chg(key, h):
+        ch = next((c for c in dims[key]["changes"] if c["label"] == h), None)
+        return None if ch is None else ch.get("value")
+
+    # y/y beside the core gauges
+    for key in ("core_cpi", "core_pce"):
+        ym = sorted(yoys.get(key, {}))
+        yoy_v = yoys[key][ym[-1]] if ym else None
+        yoy_p = _pct_against([yoys[key][m] for m in ym if m < ym[-1]][-120:], yoy_v) if yoy_v is not None else None
+        dims[key]["yoy"] = None if yoy_v is None else round(yoy_v, 2)
+        dims[key]["yoy_percentile"] = yoy_p
+
+    # Display text for each vector row: value, position against its own window, and the word.
+    for key in series_map:
+        d = dims[key]
+        if d.get("value") is not None:
+            d["value_text"] = f"{_fmt2(d['value'])}%"
+            pos = f"{_rank_text(d.get('percentile'))} of {d.get('window') or '10y'}"
+            if key in ("core_cpi", "core_pce") and d.get("yoy") is not None:
+                pos += f"; y/y {_fmt2(d['yoy'])}%, {_rank_text(d.get('yoy_percentile'))}"
+            d["position_text"] = pos
+        else:
+            d["value_text"] = "n/a"
+            d["position_text"] = "n/a"
+    bd = dims["breakeven"]
+    if bd.get("value") is not None:
+        bd["value_text"] = f"{_fmt2(bd['value'])}%"
+        bd["position_text"] = f"{_rank_text(bd.get('percentile'))} of {bd.get('window') or '10y'}"
+    else:
+        bd["value_text"] = "n/a"
+        bd["position_text"] = "n/a"
+    # Headline row carries CPI and PCE side by side; its word follows CPI (named in the tooltip).
+    hc, hp = dims["headline_cpi"], dims["headline_pce"]
+    dims["headline"] = {
+        "value": hc.get("value"), "percentile": hc.get("percentile"), "label": hc.get("label"),
+        "value_text": f"CPI {_fmt2(hc.get('value'))}%, PCE {_fmt2(hp.get('value'))}%",
+        "position_text": f"CPI {_rank_text(hc.get('percentile'))} of {hc.get('window') or '10y'}; "
+                         f"PCE {_rank_text(hp.get('percentile'))} of {hp.get('window') or '10y'}",
+        "changes": hc.get("changes") or [], "as_of": hc.get("as_of"),
+        "window": hc.get("window"), "percentile_window": hc.get("percentile_window"),
+    }
+
+    label = dims["core_cpi"]["label"] or "Mid"
+
+    # The 12-month base gap: a month never published leaves the 12-month rate a year later blank.
+    gap_note = "Both core gauges have a 12-month base."
+    core_months = sorted(feats["core_cpi"])
+    if core_months:
+        latest_m = core_months[-1]
+        all_m = set(core_months)
+        first_m = _month_add(core_months[0], 3)
+        y, mo = int(first_m[:4]), int(first_m[5:7])
+        end_y, end_mo = int(latest_m[:4]), int(latest_m[5:7])
+        gaps = []
+        while (y, mo) <= (end_y, end_mo):
+            ym = f"{y}-{mo:02d}"
+            if ym not in all_m:
+                later = _month_add(ym, 12)
+                if later <= latest_m:
+                    gaps.append((ym, later))
+            mo += 1
+            if mo == 13:
+                y, mo = y + 1, 1
+        if gaps:
+            parts = []
+            for ym, later in gaps[-2:]:
+                m1 = MONTH_NAMES[int(ym[5:7]) - 1]
+                m2 = MONTH_NAMES[int(later[5:7]) - 1]
+                parts.append(f"{m1} {ym[:4]} was never published, so the 12-month rate for {m2} {later[:4]} is blank.")
+            gap_note = " ".join(parts)
+
+    # Change sentences, built from the numbers so the wording follows the data.
+    c3, p3 = chg("core_cpi", "3m"), chg("core_pce", "3m")
+    c12, p12 = chg("core_cpi", "12m"), chg("core_pce", "12m")
+    def _dir(x):
+        return "faster" if (x or 0) > 0 else ("slower" if (x or 0) < 0 else "unchanged")
+    if c3 is not None and p3 is not None:
+        if c3 > 0 and p3 > 0:
+            s3 = f"Both are faster than three months ago, by about {abs((c3 + p3) / 2):.1f} points."
+        elif c3 < 0 and p3 < 0:
+            s3 = f"Both are slower than three months ago, by about {abs((c3 + p3) / 2):.1f} points."
+        else:
+            s3 = f"Core CPI is {_dir(c3)} than three months ago and core PCE is {_dir(p3)}."
+    else:
+        s3 = "The three-month change is not available for both core gauges."
+    if c12 is not None and p12 is not None:
+        if c12 > 0 and p12 > 0:
+            s12 = "Both are faster than a year ago."
+        elif c12 < 0 and p12 < 0:
+            s12 = "Both are slower than a year ago."
+        else:
+            s12 = f"Against a year ago, core CPI is {_dir(c12)} and core PCE is {_dir(p12)}."
+    else:
+        s12 = "The 12-month comparison is blank for at least one core gauge."
+    core_change_sentence = f"{s3} {s12}"
+
+    be_chg = chg("breakeven", "3m")
+    if be_chg is None:
+        be_change_sentence = "the three-month change is not available"
+    elif abs(be_chg) < 0.005:
+        be_change_sentence = "little changed over three months"
+    else:
+        be_change_sentence = f"{abs(be_chg):.2f} points {'lower' if be_chg < 0 else 'higher'} than three months ago"
+
+    # Identity: nominal = real + breakeven (within 0.01 on the rates page; same check here).
+    identity = None
+    if y10 and r10 and be_obs:
+        identity = round(y10[-1][1] - r10[-1][1] - be_obs[-1][1], 4)
+
+    # Read-change flags: the tile rule's own thresholds (US.T2.INFLATION).
+    flags = []
+    ann_c = dims["core_cpi"]["value"]
+    ann_p = dims["core_pce"]["value"]
+    if ann_c is not None:
+        flags.append({"id": "F1", "text": "Core CPI 3-month annualized below 2.5%",
+                      "active": ann_c <= 2.5, "value": round(ann_c, 2), "unit": "%"})
+        flags.append({"id": "F2", "text": "Core CPI 3-month annualized below 2.0%",
+                      "active": ann_c <= 2.0, "value": round(ann_c, 2), "unit": "%"})
+    if ann_p is not None:
+        flags.append({"id": "F3", "text": "Core PCE 3-month annualized below 2.5%",
+                      "active": ann_p <= 2.5, "value": round(ann_p, 2), "unit": "%"})
+        flags.append({"id": "F4", "text": "Core PCE 3-month annualized below 2.0%",
+                      "active": ann_p <= 2.0, "value": round(ann_p, 2), "unit": "%"})
+    if be_chg is not None:
+        flags.append({"id": "F5", "text": "10y breakeven 3-month change at least +0.20 points",
+                      "active": be_chg >= 0.20, "value": round(be_chg, 2), "unit": "pp"})
+    be_p = dims["breakeven"].get("percentile")
+    if be_p is not None:
+        flags.append({"id": "F6", "text": "10y breakeven at or above the 80th percentile",
+                      "active": be_p >= 80, "value": be_p, "unit": "th"})
+        flags.append({"id": "F7", "text": "10y breakeven at or below the 40th percentile",
+                      "active": be_p <= 40, "value": be_p, "unit": "th"})
+
+    # Cross section: component 12-month rates side by side, now, three months ago, a year ago.
+    cross_rows = []
+    comps = [("Headline CPI", "headline_cpi"), ("Core CPI", "core_cpi"), ("Food CPI", "food"),
+             ("Energy CPI", "energy"), ("Core goods CPI", "goods"), ("Core services CPI", "services"),
+             ("Shelter CPI", "shelter"), ("Headline PCE", "headline_pce"), ("Core PCE", "core_pce")]
+    # food and energy rates are legs only; compute their 12-month rates here for the table
+    for lab_sid, key in (("US.S3.CPI_FOOD", "food"), ("US.S3.CPI_ENERGY", "energy")):
+        if key not in yoys:
+            obs = book.upto(lab_sid, as_of)
+            if obs:
+                yoys[key] = _yoy({d[:7]: v for d, v in obs})
+    for label_row, key in comps:
+        y = yoys.get(key) or {}
+        ms = sorted(y)
+        if not ms:
+            continue
+        last = ms[-1]
+        cross_rows.append({
+            "tenor": label_row, "now": round(y[last], 2),
+            "3m": round(y[_month_add(last, -3)], 2) if _month_add(last, -3) in y else None,
+            "12m": round(y[_month_add(last, -12)], 2) if _month_add(last, -12) in y else None,
+        })
+
+    scalars = {
+        "core_cpi_ann": _fmt2(ann_c), "core_cpi_pct": _rank_text(dims["core_cpi"]["percentile"]),
+        "core_cpi_yoy": _fmt2(dims["core_cpi"].get("yoy")),
+        "core_cpi_yoy_pct": _rank_text(dims["core_cpi"].get("yoy_percentile")),
+        "core_pce_ann": _fmt2(ann_p), "core_pce_pct": _rank_text(dims["core_pce"]["percentile"]),
+        "core_pce_yoy": _fmt2(dims["core_pce"].get("yoy")),
+        "core_pce_yoy_pct": _rank_text(dims["core_pce"].get("yoy_percentile")),
+        "headline_cpi_ann": _fmt2(dims["headline_cpi"]["value"]),
+        "headline_pce_ann": _fmt2(dims["headline_pce"]["value"]),
+        "goods_ann": _fmt2(dims["goods"]["value"]), "services_ann": _fmt2(dims["services"]["value"]),
+        "shelter_ann": _fmt2(dims["shelter"]["value"]), "wages_ann": _fmt2(dims["wages"]["value"]),
+        "be": _fmt2(dims["breakeven"]["value"]), "be_pct": _rank_text(be_p),
+        "be_chg3m": "n/a" if be_chg is None else f"{be_chg:+.2f}",
+        "core_cpi_chg3m": "n/a" if c3 is None else f"{c3:+.2f}",
+        "core_pce_chg3m": "n/a" if p3 is None else f"{p3:+.2f}",
+        "core_change_sentence": core_change_sentence,
+        "be_change_sentence": be_change_sentence,
+        "yoy_gap_note": gap_note,
+        "disagreement_gap": _fmt2(None if dims["core_cpi"].get("yoy") is None or dims["core_pce"].get("yoy") is None
+                                   else abs(dims["core_cpi"]["yoy"] - dims["core_pce"]["yoy"])),
+    }
+    features = {
+        "dimensions": dims,
+        "flags": flags,
+        "identities": {"breakeven_identity_pp": identity},
+        "scalars": scalars,
+        "cross_rows": cross_rows,
+        "core_cpi_ann3m": ann_c,
+        "core_cpi_percentile": dims["core_cpi"]["percentile"],
+        "core_pce_ann3m": ann_p,
+        "breakeven_percentile": be_p,
+    }
+    core_present = sum(1 for k in series_map if k in feats) + (1 if be_obs else 0)
+    return {"label": label, "sublabel": None, "inputs": inputs, "missing": missing,
+            "features": features, "breadth": f"{core_present} of {len(series_map) + 1} core inputs present",
+            "veto": False}
+
+
+OBJECT_RULES.append(
+    {"id": "US.V2.INFLATION", "tile": "inflation_vector", "title": "US inflation", "fn": v2_inflation,
+     "object": True,
+     "inputs": ["US.S3.CPI_CORE", "US.S3.PCE_CORE", "US.S3.CPI_HEADLINE", "US.S3.PCE_HEADLINE",
+                "US.S3.CPI_CORE_GOODS", "US.S3.CPI_CORE_SERVICES", "US.S3.CPI_SHELTER",
+                "US.S3.EARNINGS", "US.S6.BREAKEVEN_10Y", "US.S6.UST_10Y", "US.S6.UST_10Y_REAL"],
+     "text": "US inflation vector (04_US.md section 3). Words in vectors: High at or above the 80th percentile, Low at or below the 20th, else Mid; ten years, excluding today, or the full history if shorter, with the length printed. A change smaller than the median absolute change for that horizon reads 'little changed'. Dimensions: Core, CPI: 3-month annualized, y/y beside it. Core, PCE: same. Headline: CPI and PCE. Goods: core goods CPI. Services: core services CPI. Shelter: shelter CPI. Wages: hourly earnings, 3-month annualized. Market compensation: 10-year breakeven. Headline word: percentile of core CPI 3-month annualized. Identity: 10y nominal minus 10y real equals 10y breakeven. Flags F1 to F7: core CPI and core PCE 3-month annualized below 2.5 and 2.0 percent; 10y breakeven 3-month change at least +0.20 points; 10y breakeven percentile at or above 80 or at or below 40."},
+)
 
 
 def rule_hash(rule: dict) -> str:

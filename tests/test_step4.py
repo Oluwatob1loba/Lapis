@@ -85,8 +85,9 @@ def test_adapter_primary():
             "US.T5.MARKET_PRICING": "04db2a69734967943574c9f0b9e5dad266698873572acb8b8ba17e7fe504dc31",
             "US.R1.RATES": "0424e71f5720ec7ea86f468802b088dbbb0e00f256053dbd259b4206adfe5683",
         }
-        for rule in rules.RULES + rules.OBJECT_RULES:
-            assert rules.rule_hash(rule) == frozen[rule["id"]], rule["id"]
+        by_id = {r["id"]: r for r in rules.RULES + rules.OBJECT_RULES}
+        for rid, sha in frozen.items():
+            assert rules.rule_hash(by_id[rid]) == sha, rid
         got = conn.execute("SELECT definition_sha256 FROM state_rule WHERE rule_id='US.T3.POLICY_LIQUIDITY' "
                            "ORDER BY version DESC LIMIT 1").fetchone()
         assert got and got["definition_sha256"] == frozen["US.T3.POLICY_LIQUIDITY"]

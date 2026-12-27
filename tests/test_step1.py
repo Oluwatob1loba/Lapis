@@ -58,9 +58,10 @@ def test_evid_id():
     assert r["breadth"] == "2 of 2 present"
     assert r["label"] == "Strengthening" and r["sublabel"] == "High"
 
-    # every frozen hash byte-identical
-    for rule in rules.RULES + rules.OBJECT_RULES:
-        assert rules.rule_hash(rule) == FROZEN_HASHES[rule["id"]], rule["id"]
+    # every frozen hash byte-identical (new vector rules freeze in TEST-US-VECTOR-FREEZE)
+    by_id = {r["id"]: r for r in rules.RULES + rules.OBJECT_RULES}
+    for rid, sha in FROZEN_HASHES.items():
+        assert rules.rule_hash(by_id[rid]) == sha, rid
 
     db = REPO / "data" / "desk.sqlite"
     if db.exists():

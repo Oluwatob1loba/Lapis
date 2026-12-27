@@ -49,15 +49,18 @@ REFERENCE = {
     "US.T5.MARKET_PRICING": ("ust10y_chg63_bp", "63-trading-day change in the 10y yield, basis points"),
 }
 
-# Object rules (docs/13). Reported separately from the five tile rules.
+# Object rules (docs/13, 04_US.md). Reported separately from the five tile rules.
 OBJECT_ORDINAL = {
     "US.R1.RATES": {"Low": -1, "Mid": 0, "High": 1},
+    "US.V2.INFLATION": {"Low": -1, "Mid": 0, "High": 1},
 }
 OBJECT_TRIAL = {
     "US.R1.RATES": "RT-US-007",
+    "US.V2.INFLATION": "RT-US-009",
 }
 OBJECT_REFERENCE = {
     "US.R1.RATES": ("ust10y_level", "10-year nominal yield level, percent"),
+    "US.V2.INFLATION": ("core_cpi_ann3m", "Core CPI 3-month annualized rate, percent"),
 }
 
 VINTAGE_NOTE = ("Latest-vintage values with publication dates from agency release calendars or first-seen "
