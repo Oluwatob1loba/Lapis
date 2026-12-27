@@ -167,6 +167,7 @@ def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
             "id": rule["tile"], "rule_id": rule["id"], "rule_version": r["rule_version"],
             "title": rule["title"], "label": r["label"],
             "sublabel": ev.get("sublabel"),
+            "sublabel_window": _sublabel_window(rule["tile"], ev),
             "as_of": r["as_of"], "data_cutoff": r["data_cutoff"], "computed_at": r["computed_at"],
             "text": rule["text"], "evidence": ev, "history": hist,
             "rule_sha256": r["rule_sha256"],
@@ -224,6 +225,14 @@ def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
     rates = build_rates(conn, out_dir)
     return {"tiles": len(tiles), "series": len(series_out), "as_of": as_of, "benchmarks": len(bench),
             "edges": len(graph_out["edges"]), "rates_legs": rates.get("legs", 0)}
+
+
+def _sublabel_window(tile, ev):
+    """Text shown beside the sub-label. Net liquidity's percentile window is shorter than 10 years."""
+    f = ev.get("features", {})
+    if tile == "policy_liquidity" and f.get("net_liquidity_window_years") is not None:
+        return f"window: {f['net_liquidity_window_years']} years"
+    return None
 
 
 def _sublabel(tile, ev):

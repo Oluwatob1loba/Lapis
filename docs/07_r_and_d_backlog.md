@@ -167,6 +167,10 @@ Follow-ups built on 24 December 2026 (claim cards for the twelve US edges):
 - Tests: 38 pass (5 new in `tests/test_rate_complex.py`: forward formula, breakeven and spreads on an in-memory store, the rule vector and flags, insufficient handling, rates.json export contract). Browser check in Chrome at 1280 and 420 px: zero console errors on board, rates, edges, glossary and inflation routes; 39 leg rows; 3 missing chips; 6 flags with 1 active; 12 auction rows; no horizontal overflow.
 - Still open after this page: staleness per series (D48) is not implemented, so the fixed lag rule still applies; the External tile evidence ids still point at the base dollar series instead of the derived features; foreign holdings, Fed holdings and credit spreads remain missing legs; RTDSM backfill, revision sensitivity, golden values and a formal Playwright suite are unchanged.
 
+## US completion step 1 (27 December 2026)
+
+- Evidence ids, per-series staleness (D-048) and net liquidity window: `desk/rules.py` now writes `US.S5.DOLLAR_BROAD_CHG3M` and `US.S5.DOLLAR_BROAD_PCT` once each in External evidence (all six frozen rule hashes unchanged; `desk/benchmarks.py` and `site/src/lib/format.js` accept old and new ids), replaces the fixed `LAGS` with `age = as_of - period_end(last observation)` against `lag_days + release_interval_days + grace_days` from new registry fields in `config/series/US.toml` (90th-percentile observed-lag path built and fixture-tested, documented lags used in step 1, derived series stale when any parent is stale), and prints `window: 4.7 years` beside the Ample sub-label; on 24 December data External reads Strengthening / High at age 6 days (stale after 12) instead of stale; 42 tests pass (38 existing plus TEST-EVID-ID, TEST-STALE-PER-SERIES, TEST-US-STALE-BASIS, TEST-US-WINDOW-SHOWN), full `desk build` and `npm run build` green.
+
 ## Stage 2: China module
 
 - Defined in docs/00 section 7.2. NBS, PBoC, SAFE series; object pages; cross-check proxies; credibility notes.

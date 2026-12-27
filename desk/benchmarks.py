@@ -60,10 +60,15 @@ VINTAGE_NOTE = ("Latest-vintage values with publication lags; the RTDSM archive 
                 "so this is not a vintage-first replay.")
 
 
-def _input_feature(ev: dict, series_id: str, key: str):
+def _input_feature(ev: dict, series_id, key: str):
+    """Read a feature from an evidence input. Stored records are append-only, so a reader takes
+    either the old base id or the current derived id (US.T4.EXTERNAL uses both)."""
+    ids = [series_id] if isinstance(series_id, str) else list(series_id)
     for i in ev.get("inputs", []):
-        if i.get("series_id") == series_id:
-            return (i.get("feature") or {}).get(key)
+        if i.get("series_id") in ids:
+            v = (i.get("feature") or {}).get(key)
+            if v is not None:
+                return v
     return None
 
 
@@ -81,7 +86,7 @@ def reference_value(rule_id: str, ev: dict):
     if rule_id == "US.T3.POLICY_LIQUIDITY":
         return _input_feature(ev, "US.S4.EFFR", "chg3m_bp")
     if rule_id == "US.T4.EXTERNAL":
-        return _input_feature(ev, "US.S5.DOLLAR_BROAD", "chg3m_pct")
+        return _input_feature(ev, ("US.S5.DOLLAR_BROAD_CHG3M", "US.S5.DOLLAR_BROAD"), "chg3m_pct")
     if rule_id == "US.T5.MARKET_PRICING":
         return _input_feature(ev, "US.S6.UST_10Y", "chg63_bp")
     return None

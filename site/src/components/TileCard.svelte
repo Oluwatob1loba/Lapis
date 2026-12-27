@@ -7,6 +7,8 @@
   let ev = $derived(tile.evidence || {});
   let read = $derived(tileRead(tile, seriesMeta));
   let missing = $derived(ev.missing || []);
+  let ragged = $derived((ev.ragged_edge && ev.ragged_edge.inputs) || []);
+  let late = $derived(ragged.filter((r) => r.stale));
   let scoreText = (s) => (s === 1 ? "+1" : s === -1 ? "\u22121" : s === 0 ? "0" : "\u00b7");
   let pct = (x) => (x === null || x === undefined ? "n/a" : Math.round(x * 100) + "%");
 </script>
@@ -22,7 +24,14 @@
     {#if tile.sublabel}
       <span class="sub {polClass(tile.sublabel)}">{tile.sublabel}</span>
     {/if}
+    {#if tile.sublabel_window}
+      <span class="subnote">{tile.sublabel_window}</span>
+    {/if}
   </div>
+
+  {#if late.length && late.length < ragged.length}
+    <div class="late-badge">{late.length} of {ragged.length} inputs late: {late.map((r) => shortName(r.series_id, seriesMeta)).join(", ")}</div>
+  {/if}
 
   <div class="tile-read">{read}</div>
 

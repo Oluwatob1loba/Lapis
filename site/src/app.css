@@ -113,6 +113,8 @@ h3.sub { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; col
 .tile-label { margin: 6px 0 2px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .tile-label .lab { font-family: var(--serif); font-size: 30px; font-weight: 600; line-height: 1.1; }
 .tile-label .sub { font-size: 15px; color: var(--ink-2); border-left: 1px solid var(--line); padding-left: 10px; }
+.tile-label .subnote { font-size: 12px; color: var(--muted); }
+.late-badge { display: inline-block; font-size: 12px; color: var(--down); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin: 0 0 6px; }
 .pol-up { color: var(--up); }
 .pol-down { color: var(--down); }
 .pol-mid { color: var(--mid); }

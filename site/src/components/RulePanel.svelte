@@ -30,7 +30,7 @@
   <div class="modal" role="dialog" aria-label="Rule and inputs">
     <button class="modal-close" onclick={() => onClose && onClose()}>Close</button>
     <div class="rid">{tile.rule_id} &middot; version {tile.rule_version} &middot; {tile.title}</div>
-    <h3>{tile.label}{#if tile.sublabel} <span style="font-weight:400; color:var(--ink-2)">/ {tile.sublabel}</span>{/if}</h3>
+    <h3>{tile.label}{#if tile.sublabel} <span style="font-weight:400; color:var(--ink-2)">/ {tile.sublabel}</span>{/if}{#if tile.sublabel_window} <span class="small" style="font-weight:400">({tile.sublabel_window})</span>{/if}</h3>
     <div class="small">State date {tile.as_of}. Data cutoff {tile.data_cutoff}. Computed {fmtDateTime(tile.computed_at)}.</div>
 
     <h3 class="sub">What the rule does</h3>
@@ -67,21 +67,24 @@
       <h3 class="sub">Ragged edge</h3>
       <table>
         <thead>
-          <tr><th>Input</th><th>Last obs</th><th class="r">Age, days</th><th>Freq</th><th>Stale</th></tr>
+          <tr><th>Input</th><th>Period end</th><th class="r">Age, days</th><th>Lag, days</th><th>Interval</th><th>Grace</th><th class="r">Stale after</th><th>Stale</th></tr>
         </thead>
         <tbody>
           {#each ragged.inputs as r}
             <tr>
               <td>{shortName(r.series_id, seriesMeta)}</td>
-              <td>{r.last_obs_date}</td>
+              <td>{r.period_end || "n/a"}</td>
               <td class="r">{r.age_days}</td>
-              <td>{r.freq}</td>
-              <td>{r.stale ? "yes" : "no"}</td>
+              <td>{r.lag_days === null || r.lag_days === undefined ? "n/a" : `${r.lag_days} (${r.lag_basis})`}</td>
+              <td>{r.release_interval_days ?? "n/a"}</td>
+              <td>{r.grace_days ?? "n/a"}</td>
+              <td class="r">{r.stale_after_days ?? "n/a"}</td>
+              <td>{r.stale ? "yes" + (r.stale_reason ? ` (${r.stale_reason})` : "") : "no"}</td>
             </tr>
           {/each}
         </tbody>
       </table>
-      <p class="small">Oldest input is {ragged.oldest_input_age_days} days old; {ragged.stale_count} stale at 1.5 times the typical release lag.</p>
+      <p class="small">Oldest input is {ragged.oldest_input_age_days} days old; {ragged.stale_count} stale. A series is stale when its age from the period end is more than its publication lag plus release interval plus grace (D-048). A derived series is stale when any parent is stale.</p>
     {/if}
 
     {#if bench && bench.sample && bench.sample.months}

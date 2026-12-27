@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-24T16:31:30Z",
- "as_of": "2026-12-23",
+ "generated_at": "2026-12-27T06:59:46Z",
+ "as_of": "2026-12-24",
  "tiles": [
   {
    "id": "growth_slack",
@@ -9,9 +9,10 @@
    "title": "Growth and slack",
    "label": "Expanding",
    "sublabel": null,
-   "as_of": "2026-12-23",
+   "sublabel_window": null,
+   "as_of": "2026-12-24",
    "data_cutoff": "2026-12-19",
-   "computed_at": "2026-12-24T16:29:36Z",
+   "computed_at": "2026-12-27T06:59:32Z",
    "text": "Expanding when at least two of four gauges are strong (GDP 2q average at least 2.0 percent, payrolls 3-month average at least 100k, unemployment 3-month change at most 0.0 pp, claims 4-week average percentile at most 40). Contracting when at least two are weak (GDP below 1.0, payrolls below 50k, unemployment at least +0.3 pp, claims at least 80th) or when the Sahm rule is at least 0.50 pp. Otherwise Neutral.",
    "evidence": {
     "features": {
@@ -62,39 +63,75 @@
     "missing": [],
     "veto": false,
     "ragged_edge": {
-     "as_of": "2026-12-23",
+     "as_of": "2026-12-24",
      "data_cutoff": "2026-12-19",
      "inputs": [
       {
        "series_id": "US.S1.GDP_REAL",
        "last_obs_date": "2026-09-01",
-       "age_days": 113,
-       "freq": "Q",
-       "stale": false
+       "period_end": "2026-09-30",
+       "age_days": 85,
+       "lag_days": 30,
+       "lag_basis": "documented",
+       "lag_n": 0,
+       "release_interval_days": 92,
+       "grace_days": 10,
+       "stale_after_days": 132,
+       "next_release_expected": "2027-01-30",
+       "stale": false,
+       "stale_reason": null,
+       "freq": "Q"
       },
       {
        "series_id": "US.S1.PAYROLLS",
        "last_obs_date": "2026-11-01",
-       "age_days": 52,
-       "freq": "M",
-       "stale": false
+       "period_end": "2026-11-30",
+       "age_days": 24,
+       "lag_days": 8,
+       "lag_basis": "documented",
+       "lag_n": 0,
+       "release_interval_days": 31,
+       "grace_days": 7,
+       "stale_after_days": 46,
+       "next_release_expected": "2027-01-08",
+       "stale": false,
+       "stale_reason": null,
+       "freq": "M"
       },
       {
        "series_id": "US.S1.UNRATE",
        "last_obs_date": "2026-11-01",
-       "age_days": 52,
-       "freq": "M",
-       "stale": false
+       "period_end": "2026-11-30",
+       "age_days": 24,
+       "lag_days": 8,
+       "lag_basis": "documented",
+       "lag_n": 0,
+       "release_interval_days": 31,
+       "grace_days": 7,
+       "stale_after_days": 46,
+       "next_release_expected": "2027-01-08",
+       "stale": false,
+       "stale_reason": null,
+       "freq": "M"
       },
       {
        "series_id": "US.S2.CLAIMS",
        "last_obs_date": "2026-12-19",
-       "age_days": 4,
-       "freq": "W",
-       "stale": false
+       "period_end": "2026-12-19",
+       "age_days": 5,
+       "lag_days": 5,
+       "lag_basis": "documented",
+       "lag_n": 0,
+       "release_interval_days": 7,
+       "grace_days": 2,
+       "stale_after_days": 14,
+       "next_release_expected": "2026-12-31",
+       "stale": false,
+       "stale_reason": null,
+       "freq": "W"
       }
      ],
-     "oldest_input_age_days": 113,
+     "oldest_input_age_days": 85,
      "stale_count": 0
     },
     "stale": false
@@ -919,6 +956,10 @@
     {
      "as_of": "2026-12-23",
      "label": "Expanding"
+    },
+    {
+     "as_of": "2026-12-24",
+     "label": "Expanding"
     }
    ],
    "rule_sha256": "f11864dc583dbf595731d41389e4770e49e987e44f10940919d11f24b094f4bc"
@@ -930,9 +971,10 @@
    "title": "Inflation",
    "label": "Rising",
    "sublabel": null,
-   "as_of": "2026-12-23",
-   "data_cutoff": "2026-12-23",
-   "computed_at": "2026-12-24T16:29:36Z",
+   "sublabel_window": null,
+   "as_of": "2026-12-24",
+   "data_cutoff": "2026-12-24",
+   "computed_at": "2026-12-27T06:59:32Z",
    "text": "Rising when at least two of three gauges are hot: core CPI or core PCE 3-month annualized at least 2.5 percent; 10y breakeven up at least 0.20 pp in 3 months or at the 80th percentile. Easing when at least two are cool: cores at or below 2.0 percent; breakeven at or below the 40th percentile. Otherwise Sticky.",
    "evidence": {
     "features": {
@@ -967,10 +1009,10 @@
      },
      {
       "series_id": "US.S6.BREAKEVEN_10Y",
-      "obs_date": "2026-12-23",
+      "obs_date": "2026-12-24",
       "value": 2.17,
       "feature": {
-       "chg3m_pp": -0.16,
+       "chg3m_pp": -0.18,
        "percentile": 45.0,
        "hot": false,
        "cool": false
@@ -982,32 +1024,60 @@
     "missing": [],
     "veto": false,
     "ragged_edge": {
-     "as_of": "2026-12-23",
-     "data_cutoff": "2026-12-23",
+     "as_of": "2026-12-24",
+     "data_cutoff": "2026-12-24",
      "inputs": [
       {
        "series_id": "US.S3.CPI_CORE",
        "last_obs_date": "2026-11-01",
-       "age_days": 52,
-       "freq": "M",
-       "stale": false
+       "period_end": "2026-11-30",
+       "age_days": 24,
+       "lag_days": 14,
+       "lag_basis": "documented",
+       "lag_n": 0,
+       "release_interval_days": 31,
+       "grace_days": 7,
+       "stale_after_days": 52,
+       "next_release_expected": "2027-01-14",
+       "stale": false,
+       "stale_reason": null,
+       "freq": "M"
       },
       {
        "series_id": "US.S3.PCE_CORE",
        "last_obs_date": "2026-11-01",
-       "age_days": 52,
-       "freq": "M",
-       "stale": false
+       "period_end": "2026-11-30",
+       "age_days": 24,
+       "lag_days": 30,
+       "lag_basis": "documented",
+       "lag_n": 0,
+       "release_interval_days": 31,
+       "grace_days": 7,
+       "stale_after_days": 68,
+       "next_release_expected": "2027-01-30",
+       "stale": false,
+       "stale_reason": null,
+       "freq": "M"
       },
       {
        "series_id": "US.S6.BREAKEVEN_10Y",
-       "last_obs_date": "2026-12-23",
+       "last_obs_date": "2026-12-24",
+       "period_end": "2026-12-24",
        "age_days": 0,
+       "lag_days": 0,
+       "lag_basis": "documented",
+       "lag_n": 0,
+       "release_interval_days": 1,
+       "grace_days": 4,
+       "stale_after_days": 5,
+       "next_release_expected": "2026-12-25",
+       "stale": false,
+       "stale_reason": null,
        "freq": "D",
-       "stale": false
+       "oldest_parent": "US.S6.UST_10Y"
       }
      ],
-     "oldest_input_age_days": 52,
+     "oldest_input_age_days": 24,
      "stale_count": 0
     },
     "stale": false
@@ -1832,6 +1902,10 @@
     {
      "as_of": "2026-12-23",
      "label": "Rising"
+    },
+    {
+     "as_of": "2026-12-24",
+     "label": "Rising"
     }
    ],
    "rule_sha256": "89bc49908553825aec8c3cd2ec1547c8622d71a7600fdef94d6bd48a6be12332"
@@ -1843,14 +1917,17 @@
    "title": "Policy and liquidity",
    "label": "Tightening",
    "sublabel": "Ample",
-   "as_of": "2026-12-23",
+   "sublabel_window": "window: 4.7 years",
+   "as_of": "2026-12-24",
    "data_cutoff": "2026-12-23",
-   "computed_at": "2026-12-24T16:29:36Z",
+   "computed_at": "2026-12-27T06:59:32Z",
    "text": "Policy: Tightening when EFFR 3-month change is at least +25 bp, Easing at most -25 bp, else On hold. Liquidity: Ample when the 13-week change in net liquidity is at the 60th percentile or above, Tight at the 30th or below, else Neutral.",
    "evidence": {
     "features": {
+     "net_liquidity_window_start": "2022-04-20",
+     "net_liquidity_window_years": 4.7,
      "real_policy_gap_pp": 0.73,
-     "priced_path_2y_minus_effr_bp": 72.0
+     "priced_path_2y_minus_effr_bp": 71.0
     },
     "sublabel": "Ample",
     "inputs": [
@@ -1878,25 +1955,43 @@
     "missing": [],
     "veto": false,
     "ragged_edge": {
-     "as_of": "2026-12-23",
+     "as_of": "2026-12-24",
      "data_cutoff": "2026-12-23",
      "inputs": [
       {
        "series_id": "US.S4.EFFR",
        "last_obs_date": "2026-12-23",
-       "age_days": 0,
-       "freq": "D",
-       "stale": false
+       "period_end": "2026-12-23",
+       "age_days": 1,
+       "lag_days": 1,
+       "lag_basis": "documented",
+       "lag_n": 0,
+       "release_interval_days": 1,
+       "grace_days": 4,
+       "stale_after_days": 6,
+       "next_release_expected": "2026-12-25",
+       "stale": false,
+       "stale_reason": null,
+       "freq": "D"
       },
       {
        "series_id": "US.S4.NET_LIQ",
        "last_obs_date": "2026-12-16",
-       "age_days": 7,
-       "freq": "W",
-       "stale": false
+       "period_end": "2026-12-16",
+       "age_days": 8,
+       "lag_days": 1,
+       "lag_basis": "documented",
+       "lag_n": 0,
+       "release_interval_days": 7,
+       "grace_days": 2,
+       "stale_after_days": 10,
+       "next_release_expected": "2026-12-24",
+       "stale": false,
+       "stale_reason": null,
+       "freq": "W"
       }
      ],
-     "oldest_input_age_days": 7,
+     "oldest_input_age_days": 8,
      "stale_count": 0
     },
     "stale": false
@@ -2709,6 +2804,10 @@
     {
      "as_of": "2026-12-23",
      "label": "Tightening"
+    },
+    {
+     "as_of": "2026-12-24",
+     "label": "Tightening"
     }
    ],
    "rule_sha256": "0990aacd388a12a241e39f9be720f606d90151e87c73cca9f6fe284e0adaa739"
@@ -2718,18 +2817,19 @@
    "rule_id": "US.T4.EXTERNAL",
    "rule_version": "1.0",
    "title": "External",
-   "label": "stale",
+   "label": "Strengthening",
    "sublabel": "High",
-   "as_of": "2026-12-23",
-   "data_cutoff": "2026-12-23",
-   "computed_at": "2026-12-24T16:29:36Z",
+   "sublabel_window": null,
+   "as_of": "2026-12-24",
+   "data_cutoff": "2026-12-18",
+   "computed_at": "2026-12-27T06:59:32Z",
    "text": "Strengthening when the broad dollar is up at least 1.5 percent over 3 months, Weakening at most -1.5 percent, else Steady. Position: High at the 80th percentile or above, Low at the 20th or below, else Mid.",
    "evidence": {
     "features": {},
     "sublabel": "High",
     "inputs": [
      {
-      "series_id": "US.S5.DOLLAR_BROAD",
+      "series_id": "US.S5.DOLLAR_BROAD_CHG3M",
       "obs_date": "2026-12-18",
       "value": 5.47,
       "feature": {
@@ -2738,7 +2838,7 @@
       "score": null
      },
      {
-      "series_id": "US.S5.DOLLAR_BROAD",
+      "series_id": "US.S5.DOLLAR_BROAD_PCT",
       "obs_date": "2026-12-18",
       "value": 94.8,
       "feature": {
@@ -2751,28 +2851,46 @@
     "missing": [],
     "veto": false,
     "ragged_edge": {
-     "as_of": "2026-12-23",
-     "data_cutoff": "2026-12-23",
+     "as_of": "2026-12-24",
+     "data_cutoff": "2026-12-18",
      "inputs": [
       {
-       "series_id": "US.S5.DOLLAR_BROAD",
+       "series_id": "US.S5.DOLLAR_BROAD_CHG3M",
        "last_obs_date": "2026-12-18",
-       "age_days": 5,
-       "freq": "D",
-       "stale": true
+       "period_end": "2026-12-18",
+       "age_days": 6,
+       "lag_days": 3,
+       "lag_basis": "documented",
+       "lag_n": 0,
+       "release_interval_days": 7,
+       "grace_days": 2,
+       "stale_after_days": 12,
+       "next_release_expected": "2026-12-28",
+       "stale": false,
+       "stale_reason": null,
+       "freq": "D"
       },
       {
-       "series_id": "US.S5.DOLLAR_BROAD",
+       "series_id": "US.S5.DOLLAR_BROAD_PCT",
        "last_obs_date": "2026-12-18",
-       "age_days": 5,
-       "freq": "D",
-       "stale": true
+       "period_end": "2026-12-18",
+       "age_days": 6,
+       "lag_days": 3,
+       "lag_basis": "documented",
+       "lag_n": 0,
+       "release_interval_days": 7,
+       "grace_days": 2,
+       "stale_after_days": 12,
+       "next_release_expected": "2026-12-28",
+       "stale": false,
+       "stale_reason": null,
+       "freq": "D"
       }
      ],
-     "oldest_input_age_days": 5,
-     "stale_count": 2
+     "oldest_input_age_days": 6,
+     "stale_count": 0
     },
-    "stale": true
+    "stale": false
    },
    "history": [
     {
@@ -3594,6 +3712,10 @@
     {
      "as_of": "2026-12-23",
      "label": "stale"
+    },
+    {
+     "as_of": "2026-12-24",
+     "label": "Strengthening"
     }
    ],
    "rule_sha256": "bf85984877ae80cc498063ac031cf00ca104b1475ff4bb74ef639c4110538f9f"
@@ -3605,45 +3727,46 @@
    "title": "Market pricing",
    "label": "Range-bound",
    "sublabel": null,
-   "as_of": "2026-12-23",
-   "data_cutoff": "2026-12-23",
-   "computed_at": "2026-12-24T16:29:36Z",
+   "sublabel_window": null,
+   "as_of": "2026-12-24",
+   "data_cutoff": "2026-12-24",
+   "computed_at": "2026-12-27T06:59:32Z",
    "text": "Rising when the 10y nominal is up at least 15 bp over 63 trading days, Falling at most -15 bp, else Range-bound. Driver: real-led or breakeven-led by the larger absolute change. Curve panel labels all ten pairs on two axes with 10 bp cutoffs.",
    "evidence": {
     "features": {
-     "chg63_bp": 7.0,
-     "priced_path_2y_minus_effr_bp": 72.0,
-     "slope_10y_minus_effr_bp": 89.0,
-     "real_10y_percentile": 99.1,
-     "term_premium_chg63_bp": 8.5,
+     "chg63_bp": -7.0,
+     "priced_path_2y_minus_effr_bp": 71.0,
+     "slope_10y_minus_effr_bp": 90.0,
+     "real_10y_percentile": 99.2,
+     "term_premium_chg63_bp": 2.1,
      "curve_regimes": [
       {
        "pair": "3m2s",
        "label": "3m2s bear flattener",
        "direction": "bear",
        "spread": "flattener",
-       "spread_chg_bp": -15.0,
-       "mean_leg_chg_bp": 22.5,
+       "spread_chg_bp": -27.0,
+       "mean_leg_chg_bp": 13.5,
        "short": "3m",
        "long": "2y"
       },
       {
        "pair": "3m5s",
-       "label": "3m5s bear flattener",
-       "direction": "bear",
+       "label": "3m5s flatter, direction mixed",
+       "direction": "unchanged",
        "spread": "flattener",
-       "spread_chg_bp": -26.0,
-       "mean_leg_chg_bp": 17.0,
+       "spread_chg_bp": -40.0,
+       "mean_leg_chg_bp": 7.0,
        "short": "3m",
        "long": "5y"
       },
       {
        "pair": "3m10s",
-       "label": "3m10s bear flattener",
-       "direction": "bear",
+       "label": "3m10s flatter, direction mixed",
+       "direction": "unchanged",
        "spread": "flattener",
-       "spread_chg_bp": -23.0,
-       "mean_leg_chg_bp": 18.5,
+       "spread_chg_bp": -34.0,
+       "mean_leg_chg_bp": 10.0,
        "short": "3m",
        "long": "10y"
       },
@@ -3652,8 +3775,8 @@
        "label": "3m30s bear flattener",
        "direction": "bear",
        "spread": "flattener",
-       "spread_chg_bp": -17.0,
-       "mean_leg_chg_bp": 21.5,
+       "spread_chg_bp": -24.0,
+       "mean_leg_chg_bp": 15.0,
        "short": "3m",
        "long": "30y"
       },
@@ -3662,58 +3785,58 @@
        "label": "2s5s flatter, direction mixed",
        "direction": "unchanged",
        "spread": "flattener",
-       "spread_chg_bp": -11.0,
-       "mean_leg_chg_bp": 9.5,
+       "spread_chg_bp": -13.0,
+       "mean_leg_chg_bp": -6.5,
        "short": "2y",
        "long": "5y"
       },
       {
        "pair": "2s10s",
        "label": "2s10s little changed",
-       "direction": "bear",
+       "direction": "unchanged",
        "spread": "flat",
-       "spread_chg_bp": -8.0,
-       "mean_leg_chg_bp": 11.0,
+       "spread_chg_bp": -7.0,
+       "mean_leg_chg_bp": -3.5,
        "short": "2y",
        "long": "10y"
       },
       {
        "pair": "2s30s",
        "label": "2s30s little changed",
-       "direction": "bear",
+       "direction": "unchanged",
        "spread": "flat",
-       "spread_chg_bp": -2.0,
-       "mean_leg_chg_bp": 14.0,
+       "spread_chg_bp": 3.0,
+       "mean_leg_chg_bp": 1.5,
        "short": "2y",
        "long": "30y"
       },
       {
        "pair": "5s10s",
        "label": "5s10s little changed",
-       "direction": "unchanged",
+       "direction": "bull",
        "spread": "flat",
-       "spread_chg_bp": 3.0,
-       "mean_leg_chg_bp": 5.5,
+       "spread_chg_bp": 6.0,
+       "mean_leg_chg_bp": -10.0,
        "short": "5y",
        "long": "10y"
       },
       {
        "pair": "5s30s",
-       "label": "5s30s little changed",
+       "label": "5s30s steeper, direction mixed",
        "direction": "unchanged",
-       "spread": "flat",
-       "spread_chg_bp": 9.0,
-       "mean_leg_chg_bp": 8.5,
+       "spread": "steepener",
+       "spread_chg_bp": 16.0,
+       "mean_leg_chg_bp": -5.0,
        "short": "5y",
        "long": "30y"
       },
       {
        "pair": "10s30s",
        "label": "10s30s little changed",
-       "direction": "bear",
+       "direction": "unchanged",
        "spread": "flat",
-       "spread_chg_bp": 6.0,
-       "mean_leg_chg_bp": 10.0,
+       "spread_chg_bp": 10.0,
+       "mean_leg_chg_bp": -2.0,
        "short": "10y",
        "long": "30y"
       }
@@ -3723,17 +3846,17 @@
     "inputs": [
      {
       "series_id": "US.S6.UST_10Y",
-      "obs_date": "2026-12-23",
-      "value": 5.03,
+      "obs_date": "2026-12-24",
+      "value": 5.04,
       "feature": {
-       "chg63_bp": 7.0
+       "chg63_bp": -7.0
       },
       "score": null
      },
      {
       "series_id": "US.S6.TERM_PREM_10Y",
-      "obs_date": "2026-12-22",
-      "value": 0.661,
+      "obs_date": "2026-12-24",
+      "value": 0.664,
       "feature": {},
       "score": null
      }
@@ -3742,25 +3865,43 @@
     "missing": [],
     "veto": false,
     "ragged_edge": {
-     "as_of": "2026-12-23",
-     "data_cutoff": "2026-12-23",
+     "as_of": "2026-12-24",
+     "data_cutoff": "2026-12-24",
      "inputs": [
       {
        "series_id": "US.S6.UST_10Y",
-       "last_obs_date": "2026-12-23",
+       "last_obs_date": "2026-12-24",
+       "period_end": "2026-12-24",
        "age_days": 0,
-       "freq": "D",
-       "stale": false
+       "lag_days": 0,
+       "lag_basis": "documented",
+       "lag_n": 0,
+       "release_interval_days": 1,
+       "grace_days": 4,
+       "stale_after_days": 5,
+       "next_release_expected": "2026-12-25",
+       "stale": false,
+       "stale_reason": null,
+       "freq": "D"
       },
       {
        "series_id": "US.S6.TERM_PREM_10Y",
-       "last_obs_date": "2026-12-22",
-       "age_days": 1,
-       "freq": "D",
-       "stale": false
+       "last_obs_date": "2026-12-24",
+       "period_end": "2026-12-24",
+       "age_days": 0,
+       "lag_days": 2,
+       "lag_basis": "documented",
+       "lag_n": 0,
+       "release_interval_days": 1,
+       "grace_days": 4,
+       "stale_after_days": 7,
+       "next_release_expected": "2026-12-27",
+       "stale": false,
+       "stale_reason": null,
+       "freq": "D"
       }
      ],
-     "oldest_input_age_days": 1,
+     "oldest_input_age_days": 0,
      "stale_count": 0
     },
     "stale": false
@@ -4584,6 +4725,10 @@
     },
     {
      "as_of": "2026-12-23",
+     "label": "Range-bound"
+    },
+    {
+     "as_of": "2026-12-24",
      "label": "Range-bound"
     }
    ],

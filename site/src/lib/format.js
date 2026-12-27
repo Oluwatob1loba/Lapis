@@ -55,6 +55,10 @@ export function shortName(id, seriesMeta) {
   return id;
 }
 
+// Stored state records are append-only: External evidence now writes the two derived feature ids,
+// older records carry the base id twice. Readers accept either.
+export const DOLLAR_IDS = ["US.S5.DOLLAR_BROAD_CHG3M", "US.S5.DOLLAR_BROAD_PCT", "US.S5.DOLLAR_BROAD"];
+
 export function fmt(v, d = 2) {
   if (v === null || v === undefined || Number.isNaN(Number(v))) return "n/a";
   return Number(v).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: d });
@@ -193,7 +197,7 @@ export function tileRead(tile, seriesMeta) {
     byId[i.series_id].push(i);
   }
   const get = (sid, key) => {
-    for (const i of byId[sid] || []) if (i.feature && key in i.feature) return i.feature[key];
+    for (const s of [].concat(sid)) for (const i of byId[s] || []) if (i.feature && key in i.feature) return i.feature[key];
     return undefined;
   };
   switch (tile.id) {
@@ -215,8 +219,8 @@ export function tileRead(tile, seriesMeta) {
       break;
     }
     case "external": {
-      const c = get("US.S5.DOLLAR_BROAD", "chg3m_pct");
-      const p = get("US.S5.DOLLAR_BROAD", "percentile");
+      const c = get(DOLLAR_IDS, "chg3m_pct");
+      const p = get(DOLLAR_IDS, "percentile");
       if (c !== undefined) parts.push(`Broad dollar ${signed(c, 2)}% over 3 months.`);
       if (p !== undefined) parts.push(`Level at the ${fmt(p, 1)}th percentile of 10 years.`);
       break;
@@ -239,7 +243,7 @@ export function tileFigure(tile) {
   const f = ev.features || {};
   const inputs = ev.inputs || [];
   const feat = (sid, key) => {
-    for (const i of inputs) if (i.series_id === sid && i.feature && key in i.feature) return i.feature[key];
+    for (const s of [].concat(sid)) for (const i of inputs) if (i.series_id === s && i.feature && key in i.feature) return i.feature[key];
     return undefined;
   };
   const val = (sid) => {
@@ -269,8 +273,8 @@ export function tileFigure(tile) {
       };
     }
     case "external": {
-      const c = feat("US.S5.DOLLAR_BROAD", "chg3m_pct");
-      const p = feat("US.S5.DOLLAR_BROAD", "percentile");
+      const c = feat(DOLLAR_IDS, "chg3m_pct");
+      const p = feat(DOLLAR_IDS, "percentile");
       return {
         figure: c !== undefined ? `Broad dollar ${signed(c, 2)}% in 3m` : "Dollar missing",
         note: p !== undefined ? `${fmt(p, 1)}th percentile of 10 years` : "",

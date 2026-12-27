@@ -4,14 +4,126 @@ from __future__ import annotations
 import calendar
 import hashlib
 import json
+import math
 import sqlite3
-from datetime import date
+from datetime import date, timedelta
 
-from .config import canonical, utcnow
+from .config import canonical, series_by_id, utcnow
 from .derive import pct_rank
 
 RULE_VERSION = "1.0"
-LAGS = {"D": 3, "W": 10, "M": 45, "Q": 120}
+
+# Per-series staleness (D-048, proposal P-2; return 01 section 2). A series is stale when its next
+# release should already have arrived: age from the period end against the publication lag, plus the
+# release interval, plus a grace allowance. Replaces the old fixed LAGS by observation frequency.
+GRACE_DAYS = {"D": 4, "W": 2, "M": 7, "Q": 10}
+LAG_SAMPLE = {"D": (26, 12), "W": (26, 12), "M": (24, 6), "Q": (12, 4)}  # last N releases, minimum
+LAG_BASIS_ALLOWED = ("observed", "calendar")  # assumed dates never estimate a lag
+# documented lag, release interval, grace: fallback when the registry row is missing
+FREQ_STALE_DEFAULTS = {"D": (0, 1, 4), "W": (5, 7, 2), "M": (14, 31, 7), "Q": (30, 92, 10)}
+
+
+def period_end(obs_date: str, freq: str) -> str:
+    """End of the period an observation refers to: the date for D and W, month end for M, quarter end for Q."""
+    d = date.fromisoformat(obs_date)
+    if freq == "M":
+        return f"{d.year}-{d.month:02d}-{calendar.monthrange(d.year, d.month)[1]:02d}"
+    if freq == "Q":
+        qm = ((d.month - 1) // 3 + 1) * 3
+        return f"{d.year}-{qm:02d}-{calendar.monthrange(d.year, qm)[1]:02d}"
+    return d.isoformat()
+
+
+def release_history(rows, freq: str, basis: str = "assumed") -> list[dict]:
+    """First release per period from stored observations [(obs_date, published_at, value)], kept only
+    when the basis is observed or calendar. Assumed dates never estimate a lag.
+    Step 1: stored publication dates are formula dates, so the basis is assumed for every row and the
+    list is empty; every series runs on its documented lag. Step 2 passes the stored published_basis."""
+    if basis not in LAG_BASIS_ALLOWED:
+        return []
+    first: dict[str, str] = {}
+    for d, p, _v in rows:
+        pe = period_end(d, freq)
+        if pe not in first or p < first[pe]:
+            first[pe] = p
+    return [{"period_end": pe, "published_at": p, "basis": basis} for pe, p in sorted(first.items())]
+
+
+def observed_lag(releases, freq: str, as_of: str | None = None):
+    """90th percentile, rounded up, of published_at minus period_end over the last N releases with
+    basis observed or calendar. Returns (lag_days, n_used), or (None, n) below the minimum sample."""
+    n_max, n_min = LAG_SAMPLE.get(freq, (24, 6))
+    lags = []
+    for r in releases:
+        if r.get("basis") not in LAG_BASIS_ALLOWED:
+            continue
+        if as_of is not None and r["published_at"] > as_of:
+            continue
+        lags.append((date.fromisoformat(r["published_at"]) - date.fromisoformat(r["period_end"])).days)
+    lags = lags[-n_max:]
+    if len(lags) < n_min:
+        return None, len(lags)
+    lags.sort()
+    pos = 0.9 * (len(lags) - 1)
+    lo = int(pos)
+    hi = min(lo + 1, len(lags) - 1)
+    value = lags[lo] + (lags[hi] - lags[lo]) * (pos - lo)
+    return math.ceil(value), len(lags)
+
+
+def staleness_row(series_id: str, last_obs_date: str, as_of: str, freq: str, cfg: dict | None = None,
+                  releases=()) -> dict:
+    """One ragged-edge input row: age from the period end, lag, interval, grace, stale."""
+    cfg = cfg or {}
+    lag_doc, interval, grace = FREQ_STALE_DEFAULTS.get(freq, (0, 1, 4))
+    lag_doc = cfg.get("documented_lag_days", lag_doc)
+    interval = cfg.get("release_interval_days", interval)
+    grace = cfg.get("grace_days", grace)
+    pe = period_end(last_obs_date, freq)
+    age = (date.fromisoformat(as_of) - date.fromisoformat(pe)).days
+    lag_obs, n = observed_lag(releases, freq, as_of)
+    if lag_obs is None:
+        lag_days, lag_basis = lag_doc, "documented"
+    else:
+        lag_days, lag_basis = lag_obs, "observed"
+    stale_after = lag_days + interval + grace
+    next_release = (date.fromisoformat(pe) + timedelta(days=interval + lag_days)).isoformat()
+    return {"series_id": series_id, "last_obs_date": last_obs_date, "period_end": pe, "age_days": age,
+            "lag_days": lag_days, "lag_basis": lag_basis, "lag_n": n,
+            "release_interval_days": interval, "grace_days": grace, "stale_after_days": stale_after,
+            "next_release_expected": next_release, "stale": age > stale_after, "stale_reason": None}
+
+
+def series_staleness(book: "Book", series_id: str, last_obs_date: str, as_of: str, reg: dict,
+                     cache: dict | None = None, _seen=None) -> dict:
+    """Staleness for one input. A derived series is stale when any parent is stale and shows the
+    oldest parent. When a declared parent is not stored (ephemeral) or none is declared, the series
+    is aged from its own last observation with its own registry cadence."""
+    cache = {} if cache is None else cache
+    cfg = reg.get(series_id, {})
+    freq = cfg.get("freq") or "D"
+    if series_id not in cache:
+        cache[series_id] = release_history(book.rows.get(series_id, []), freq)
+    own = staleness_row(series_id, last_obs_date, as_of, freq, cfg, cache[series_id])
+    own["freq"] = freq
+    parents = cfg.get("parents") or []
+    seen = set(_seen or ())
+    if not parents or series_id in seen:
+        return own
+    seen.add(series_id)
+    rows = []
+    for pid in parents:
+        pobs = book.upto(pid, as_of)
+        if not pobs:
+            return own  # a parent is not stored (ephemeral): age the series itself
+        rows.append(series_staleness(book, pid, pobs[-1][0], as_of, reg, cache, seen))
+    oldest = max(rows, key=lambda r: r["age_days"] if r["age_days"] is not None else -1)
+    late = [r for r in rows if r["stale"]]
+    out = dict(oldest)
+    out.update({"series_id": series_id, "last_obs_date": last_obs_date, "freq": freq,
+                "oldest_parent": oldest["series_id"], "stale": bool(late),
+                "stale_reason": f"parent stale: {late[0]['series_id']}" if late else None})
+    return out
 
 # ---------------------------------------------------------------- data access
 
@@ -193,9 +305,17 @@ def t3_policy(book: Book, as_of: str) -> dict:
     sub = "insufficient"
     if len(nl) >= 80:
         chg13 = [nl[i][1] - nl[i - 13][1] for i in range(13, len(nl))]
-        window = chg13[max(0, len(chg13) - 521):-1]
+        start = max(0, len(chg13) - 521)
+        window = chg13[start:-1]
         pct = pct_rank(window, chg13[-1])
         sub = "Ample" if pct >= 60 else ("Tight" if pct <= 30 else "Neutral")
+        # window length of the percentile history, shown beside the sub-label (return 01 section 1.3)
+        try:
+            ctx["net_liquidity_window_start"] = nl[start][0]
+            ctx["net_liquidity_window_years"] = round(
+                (date.fromisoformat(as_of) - date.fromisoformat(nl[start][0])).days / 365.25, 1)
+        except ValueError:
+            pass  # synthetic test dates: the window length is display only
         inputs.append(_input("US.S4.NET_LIQ", nl, round(nl[-1][1], 1),
                              {"chg13w_bn": round(chg13[-1], 1), "percentile": round(pct, 1)}, None))
     else:
@@ -218,13 +338,13 @@ def t4_external(book: Book, as_of: str) -> dict:
     if chg:
         c = chg[-1][1]
         label = "Strengthening" if c >= 1.5 else ("Weakening" if c <= -1.5 else "Steady")
-        inputs.append(_input("US.S5.DOLLAR_BROAD", chg, round(c, 2), {"chg3m_pct": round(c, 2)}, None))
+        inputs.append(_input("US.S5.DOLLAR_BROAD_CHG3M", chg, round(c, 2), {"chg3m_pct": round(c, 2)}, None))
     else:
-        missing.append("US.S5.DOLLAR_BROAD")
+        missing.append("US.S5.DOLLAR_BROAD_CHG3M")
     if pct:
         p = pct[-1][1]
         sub = "High" if p >= 80 else ("Low" if p <= 20 else "Mid")
-        inputs.append(_input("US.S5.DOLLAR_BROAD", pct, round(p, 1), {"percentile": round(p, 1)}, None))
+        inputs.append(_input("US.S5.DOLLAR_BROAD_PCT", pct, round(p, 1), {"percentile": round(p, 1)}, None))
     return {"label": label, "sublabel": sub, "inputs": inputs, "missing": missing,
             "features": {}, "breadth": f"{len(inputs)} of 2 present", "veto": False}
 
@@ -533,6 +653,7 @@ def evaluate(conn: sqlite3.Connection, history_start: str = "2022-01-01") -> lis
     as_ofs = month_ends(history_start, latest[:7] + "-01")
     as_ofs = sorted(set(d for d in as_ofs if d <= latest) | {latest})
     computed_at = utcnow()
+    reg = series_by_id()
     records = []
     for rule in RULES + OBJECT_RULES:
         rh = rule_hash(rule)
@@ -554,6 +675,7 @@ def evaluate(conn: sqlite3.Connection, history_start: str = "2022-01-01") -> lis
             (rule["id"], RULE_VERSION, rh, "rule", json.dumps(rule["inputs"]), rule["text"],
              "docs/12", "10y percentile window; 3m change; 63 trading days", "", "2026-12-23", ""),
         )
+        stale_cache: dict[str, list[dict]] = {}
         for as_of in as_ofs:
             res = rule["fn"](book, as_of)
             if res["label"] == "insufficient":
@@ -563,21 +685,18 @@ def evaluate(conn: sqlite3.Connection, history_start: str = "2022-01-01") -> lis
             data_cutoff = max(used) if used else as_of
             ev = {"features": res["features"], "sublabel": res["sublabel"], "inputs": res["inputs"],
                   "breadth": res["breadth"], "missing": res["missing"], "veto": res["veto"]}
-            # ragged edge and staleness
+            # ragged edge and staleness per series (D-048, return 01 section 2)
             ragged = []
             for i in res["inputs"]:
                 sid = i["series_id"]
-                meta_freq = "D"
-                try:
-                    fr = conn.execute("SELECT freq FROM series WHERE series_id=?", (sid,)).fetchone()
-                    if fr and fr["freq"]:
-                        meta_freq = fr["freq"]
-                except Exception:
-                    pass
-                age = (date.fromisoformat(as_of) - date.fromisoformat(i["obs_date"])).days if i["obs_date"] else None
-                lag = LAGS.get(meta_freq, 30)
-                ragged.append({"series_id": sid, "last_obs_date": i["obs_date"], "age_days": age,
-                               "freq": meta_freq, "stale": bool(age is not None and age > 1.5 * lag)})
+                if not i["obs_date"]:
+                    ragged.append({"series_id": sid, "last_obs_date": None, "period_end": None,
+                                   "age_days": None, "lag_days": None, "lag_basis": None, "lag_n": 0,
+                                   "release_interval_days": None, "grace_days": None,
+                                   "stale_after_days": None, "next_release_expected": None,
+                                   "stale": False, "stale_reason": None, "freq": None})
+                    continue
+                ragged.append(series_staleness(book, sid, i["obs_date"], as_of, reg, stale_cache))
             ev["ragged_edge"] = {"as_of": as_of, "data_cutoff": data_cutoff, "inputs": ragged,
                                  "oldest_input_age_days": max((r["age_days"] or 0) for r in ragged) if ragged else None,
                                  "stale_count": sum(1 for r in ragged if r["stale"])}

@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-24T16:31:31Z",
- "as_of": "2026-12-23",
+ "generated_at": "2026-12-27T06:59:46Z",
+ "as_of": "2026-12-24",
  "rule": {
   "id": "US.R1.RATES",
   "version": "1.0",
@@ -31,20 +31,20 @@
  "read": {
   "label": "High",
   "sublabel": null,
-  "as_of": "2026-12-23",
-  "data_cutoff": "2026-12-23",
-  "computed_at": "2026-12-24T16:29:36Z",
+  "as_of": "2026-12-24",
+  "data_cutoff": "2026-12-24",
+  "computed_at": "2026-12-27T06:59:32Z",
   "evidence": {
    "features": {
     "dimensions": {
      "level": {
-      "value": 5.03,
+      "value": 5.04,
       "percentile": 98.8,
       "label": "High"
      },
      "real": {
-      "value": 2.86,
-      "percentile": 99.1,
+      "value": 2.87,
+      "percentile": 99.2,
       "label": "High"
      },
      "breakeven": {
@@ -53,34 +53,34 @@
       "label": "Mid"
      },
      "term_premium": {
-      "value": 0.661,
-      "percentile": 90.7,
+      "value": 0.664,
+      "percentile": 91.0,
       "label": "High"
      },
      "curve": {
-      "spread_2s10s_bp": 17.0,
-      "spread_3m10y_bp": 57.0,
-      "spread_5s30s_bp": 55.0,
-      "curvature_2s5s10s_bp": -15.0,
+      "spread_2s10s_bp": 19.0,
+      "spread_3m10y_bp": 58.0,
+      "spread_5s30s_bp": 57.0,
+      "curvature_2s5s10s_bp": -17.0,
       "label": "Flat"
      },
      "priced_path": {
-      "two_year_minus_effr_bp": 72.0,
-      "fwd_1y1y": 4.97,
-      "fwd_2y1y": 4.86,
-      "fwd_5y5y": 5.19,
+      "two_year_minus_effr_bp": 71.0,
+      "fwd_1y1y": 4.93,
+      "fwd_2y1y": 4.85,
+      "fwd_5y5y": 5.22,
       "label": "Hikes"
      },
      "momentum": {
-      "chg63_bp": 7.0,
-      "real_chg63_bp": 23.0,
-      "breakeven_chg63_bp": -16.0,
-      "term_premium_chg63_bp": 8.5,
+      "chg63_bp": -7.0,
+      "real_chg63_bp": 11.0,
+      "breakeven_chg63_bp": -18.0,
+      "term_premium_chg63_bp": 2.1,
       "label": "Range-bound",
       "driver": null
      },
      "curve_momentum": {
-      "spread_2s10s_chg63_bp": -8.0,
+      "spread_2s10s_chg63_bp": -7.0,
       "label": "Stable"
      }
     },
@@ -89,28 +89,28 @@
       "id": "F1",
       "text": "10y moves at least 25 bp in 21 trading days",
       "active": false,
-      "value": 11.0,
+      "value": 13.0,
       "unit": "bp"
      },
      {
       "id": "F2",
       "text": "2s10s moves at least 15 bp in 63 trading days",
       "active": false,
-      "value": -8.0,
+      "value": -7.0,
       "unit": "bp"
      },
      {
       "id": "F3",
       "text": "term premium moves at least 20 bp in 63 days while the real yield moves less than 10 bp",
       "active": false,
-      "value": 8.5,
+      "value": 2.1,
       "unit": "bp"
      },
      {
       "id": "F4",
       "text": "10y real yield moves at least 25 bp in 63 trading days",
       "active": false,
-      "value": 23.0,
+      "value": 11.0,
       "unit": "bp"
      },
      {
@@ -123,88 +123,97 @@
      {
       "id": "F6",
       "text": "2y minus EFFR moves at least 25 bp in 63 trading days",
-      "active": false,
-      "value": -11.0,
+      "active": true,
+      "value": -26.0,
       "unit": "bp"
      }
     ],
     "identities": {
      "nominal_minus_real_minus_breakeven_pp": 0.0,
-     "nominal_minus_rn_minus_tp_pp": -0.0197
+     "nominal_minus_rn_minus_tp_pp": -0.0147
     },
-    "ust10y_level": 5.03,
+    "ust10y_level": 5.04,
     "ust10y_percentile": 98.8,
-    "ust10y_chg63_bp": 7.0,
-    "real_10y_percentile": 99.1,
+    "ust10y_chg63_bp": -7.0,
+    "real_10y_percentile": 99.2,
     "breakeven_10y_percentile": 45.0,
-    "term_premium_10y_percentile": 90.7,
-    "spread_2s10s_bp": 17.0,
-    "spread_2s10s_chg63_bp": -8.0,
-    "two_minus_effr_bp": 72.0,
-    "be_5y5y": 2.16
+    "term_premium_10y_percentile": 91.0,
+    "spread_2s10s_bp": 19.0,
+    "spread_2s10s_chg63_bp": -7.0,
+    "two_minus_effr_bp": 71.0,
+    "be_5y5y": 2.18
    },
    "sublabel": null,
    "inputs": [
     {
      "series_id": "US.S6.UST_10Y",
-     "obs_date": "2026-12-23",
-     "value": 5.03,
+     "obs_date": "2026-12-24",
+     "value": 5.04,
      "feature": {
-      "chg63_bp": 7.0,
+      "chg63_bp": -7.0,
       "percentile": 98.8
      },
      "score": null
     },
     {
      "series_id": "US.S6.UST_10Y_REAL",
-     "obs_date": "2026-12-23",
-     "value": 2.86,
+     "obs_date": "2026-12-24",
+     "value": 2.87,
      "feature": {
-      "chg63_bp": 23.0,
-      "percentile": 99.1
+      "chg63_bp": 11.0,
+      "percentile": 99.2
      },
      "score": null
     },
     {
      "series_id": "US.S6.BREAKEVEN_10Y",
-     "obs_date": "2026-12-23",
+     "obs_date": "2026-12-24",
      "value": 2.17,
      "feature": {
-      "chg63_bp": -16.0,
+      "chg63_bp": -18.0,
       "percentile": 45.0
      },
      "score": null
     },
     {
      "series_id": "US.S6.TERM_PREM_10Y",
-     "obs_date": "2026-12-22",
-     "value": 0.661,
+     "obs_date": "2026-12-24",
+     "value": 0.664,
      "feature": {
-      "chg63_bp": 8.5,
-      "percentile": 90.7
+      "chg63_bp": 2.1,
+      "percentile": 91.0
      },
      "score": null
     },
     {
      "series_id": "US.S6.RN_10Y",
-     "obs_date": "2026-12-22",
-     "value": 4.389,
+     "obs_date": "2026-12-24",
+     "value": 4.391,
      "feature": {},
      "score": null
     },
     {
      "series_id": "US.S6.SPREAD_2S10S",
-     "obs_date": "2026-12-23",
-     "value": 0.17,
+     "obs_date": "2026-12-24",
+     "value": 0.19,
      "feature": {
-      "bp": 17.0,
-      "chg63_bp": -8.0
+      "bp": 19.0,
+      "chg63_bp": -7.0
      },
      "score": null
     },
     {
      "series_id": "US.S6.SPREAD_3M10Y",
-     "obs_date": "2026-12-23",
+     "obs_date": "2026-12-24",
+     "value": 0.58,
+     "feature": {
+      "bp": 58.0
+     },
+     "score": null
+    },
+    {
+     "series_id": "US.S6.SPREAD_5S30S",
+     "obs_date": "2026-12-24",
      "value": 0.57,
      "feature": {
       "bp": 57.0
@@ -212,29 +221,20 @@
      "score": null
     },
     {
-     "series_id": "US.S6.SPREAD_5S30S",
-     "obs_date": "2026-12-23",
-     "value": 0.55,
-     "feature": {
-      "bp": 55.0
-     },
-     "score": null
-    },
-    {
      "series_id": "US.S6.CURV_2S5S10S",
-     "obs_date": "2026-12-23",
-     "value": -0.15,
+     "obs_date": "2026-12-24",
+     "value": -0.17,
      "feature": {
-      "bp": -15.0
+      "bp": -17.0
      },
      "score": null
     },
     {
      "series_id": "US.S6.UST_2Y",
-     "obs_date": "2026-12-23",
-     "value": 4.86,
+     "obs_date": "2026-12-24",
+     "value": 4.85,
      "feature": {
-      "two_minus_effr_bp": 72.0
+      "two_minus_effr_bp": 71.0
      },
      "score": null
     },
@@ -247,50 +247,50 @@
     },
     {
      "series_id": "US.S6.UST_3M",
-     "obs_date": "2026-12-23",
+     "obs_date": "2026-12-24",
      "value": 4.46,
      "feature": {},
      "score": null
     },
     {
      "series_id": "US.S6.UST_5Y",
-     "obs_date": "2026-12-23",
-     "value": 4.87,
-     "feature": {},
-     "score": null
-    },
-    {
-     "series_id": "US.S6.UST_30Y",
-     "obs_date": "2026-12-23",
-     "value": 5.42,
-     "feature": {},
-     "score": null
-    },
-    {
-     "series_id": "US.S6.FWD_1Y1Y",
-     "obs_date": "2026-12-23",
-     "value": 4.97,
-     "feature": {},
-     "score": null
-    },
-    {
-     "series_id": "US.S6.FWD_2Y1Y",
-     "obs_date": "2026-12-23",
+     "obs_date": "2026-12-24",
      "value": 4.86,
      "feature": {},
      "score": null
     },
     {
+     "series_id": "US.S6.UST_30Y",
+     "obs_date": "2026-12-24",
+     "value": 5.43,
+     "feature": {},
+     "score": null
+    },
+    {
+     "series_id": "US.S6.FWD_1Y1Y",
+     "obs_date": "2026-12-24",
+     "value": 4.93,
+     "feature": {},
+     "score": null
+    },
+    {
+     "series_id": "US.S6.FWD_2Y1Y",
+     "obs_date": "2026-12-24",
+     "value": 4.85,
+     "feature": {},
+     "score": null
+    },
+    {
      "series_id": "US.S6.FWD_5Y5Y",
-     "obs_date": "2026-12-23",
-     "value": 5.19,
+     "obs_date": "2026-12-24",
+     "value": 5.22,
      "feature": {},
      "score": null
     },
     {
      "series_id": "US.S6.BE_5Y5Y",
-     "obs_date": "2026-12-23",
-     "value": 2.16,
+     "obs_date": "2026-12-24",
+     "value": 2.18,
      "feature": {},
      "score": null
     }
@@ -299,134 +299,305 @@
    "missing": [],
    "veto": false,
    "ragged_edge": {
-    "as_of": "2026-12-23",
-    "data_cutoff": "2026-12-23",
+    "as_of": "2026-12-24",
+    "data_cutoff": "2026-12-24",
     "inputs": [
      {
       "series_id": "US.S6.UST_10Y",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
-      "freq": "D",
-      "stale": false
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
+      "freq": "D"
      },
      {
       "series_id": "US.S6.UST_10Y_REAL",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
-      "freq": "D",
-      "stale": false
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
+      "freq": "D"
      },
      {
       "series_id": "US.S6.BREAKEVEN_10Y",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
       "freq": "D",
-      "stale": false
+      "oldest_parent": "US.S6.UST_10Y"
      },
      {
       "series_id": "US.S6.TERM_PREM_10Y",
-      "last_obs_date": "2026-12-22",
-      "age_days": 1,
-      "freq": "D",
-      "stale": false
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
+      "age_days": 0,
+      "lag_days": 2,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 7,
+      "next_release_expected": "2026-12-27",
+      "stale": false,
+      "stale_reason": null,
+      "freq": "D"
      },
      {
       "series_id": "US.S6.RN_10Y",
-      "last_obs_date": "2026-12-22",
-      "age_days": 1,
-      "freq": "D",
-      "stale": false
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
+      "age_days": 0,
+      "lag_days": 2,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 7,
+      "next_release_expected": "2026-12-27",
+      "stale": false,
+      "stale_reason": null,
+      "freq": "D"
      },
      {
       "series_id": "US.S6.SPREAD_2S10S",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
       "freq": "D",
-      "stale": false
+      "oldest_parent": "US.S6.UST_10Y"
      },
      {
       "series_id": "US.S6.SPREAD_3M10Y",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
       "freq": "D",
-      "stale": false
+      "oldest_parent": "US.S6.UST_10Y"
      },
      {
       "series_id": "US.S6.SPREAD_5S30S",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
       "freq": "D",
-      "stale": false
+      "oldest_parent": "US.S6.UST_30Y"
      },
      {
       "series_id": "US.S6.CURV_2S5S10S",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
       "freq": "D",
-      "stale": false
+      "oldest_parent": "US.S6.UST_5Y"
      },
      {
       "series_id": "US.S6.UST_2Y",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
-      "freq": "D",
-      "stale": false
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
+      "freq": "D"
      },
      {
       "series_id": "US.S4.EFFR",
       "last_obs_date": "2026-12-23",
-      "age_days": 0,
-      "freq": "D",
-      "stale": false
+      "period_end": "2026-12-23",
+      "age_days": 1,
+      "lag_days": 1,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 6,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
+      "freq": "D"
      },
      {
       "series_id": "US.S6.UST_3M",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
-      "freq": "D",
-      "stale": false
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
+      "freq": "D"
      },
      {
       "series_id": "US.S6.UST_5Y",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
-      "freq": "D",
-      "stale": false
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
+      "freq": "D"
      },
      {
       "series_id": "US.S6.UST_30Y",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
-      "freq": "D",
-      "stale": false
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
+      "freq": "D"
      },
      {
       "series_id": "US.S6.FWD_1Y1Y",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
       "freq": "D",
-      "stale": false
+      "oldest_parent": "US.S6.UST_1Y"
      },
      {
       "series_id": "US.S6.FWD_2Y1Y",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
       "freq": "D",
-      "stale": false
+      "oldest_parent": "US.S6.UST_2Y"
      },
      {
       "series_id": "US.S6.FWD_5Y5Y",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
       "freq": "D",
-      "stale": false
+      "oldest_parent": "US.S6.UST_5Y"
      },
      {
       "series_id": "US.S6.BE_5Y5Y",
-      "last_obs_date": "2026-12-23",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
       "age_days": 0,
+      "lag_days": 0,
+      "lag_basis": "documented",
+      "lag_n": 0,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
       "freq": "D",
-      "stale": false
+      "oldest_parent": "US.S6.BREAKEVEN_10Y"
      }
     ],
     "oldest_input_age_days": 1,
@@ -1250,6 +1421,10 @@
    {
     "as_of": "2026-12-23",
     "label": "High"
+   },
+   {
+    "as_of": "2026-12-24",
+    "label": "High"
    }
   ]
  },
@@ -1258,8 +1433,8 @@
   "trial_id": "RT-US-007",
   "sample": {
    "start": "2010-01-31",
-   "end": "2026-12-23",
-   "months": 204,
+   "end": "2026-12-24",
+   "months": 205,
    "stale_months": 0,
    "months_missing_an_input": 3
   },
@@ -1267,26 +1442,26 @@
   "labels": {
    "Low": {
     "count": 80,
-    "share": 0.3922
+    "share": 0.3902
    },
    "Mid": {
     "count": 67,
-    "share": 0.3284
+    "share": 0.3268
    },
    "High": {
-    "count": 57,
-    "share": 0.2794
+    "count": 58,
+    "share": 0.2829
    }
   },
   "modal_label": "Low",
-  "modal_share": 0.3922,
+  "modal_share": 0.3902,
   "runs": {
    "count": 26,
    "median_months": 3.5,
    "max_months": 43
   },
-  "persistence_share": 0.8768,
-  "flip_rate": 0.1232,
+  "persistence_share": 0.8775,
+  "flip_rate": 0.1225,
   "hit_rate": {
    "horizon_months": 3,
    "n": 25,
@@ -1320,8 +1495,8 @@
    "leg": "1y1y forward (par, approx)",
    "series_id": "US.S6.FWD_1Y1Y",
    "title": "1y1y forward rate (from par yields)",
-   "latest_date": "2026-12-23",
-   "latest_value": 4.9701,
+   "latest_date": "2026-12-24",
+   "latest_value": 4.9301,
    "units": "percent",
    "freq": "D",
    "source": "Derived",
@@ -1337,8 +1512,8 @@
    "leg": "2y1y forward (par, approx)",
    "series_id": "US.S6.FWD_2Y1Y",
    "title": "2y1y forward rate (from par yields)",
-   "latest_date": "2026-12-23",
-   "latest_value": 4.86,
+   "latest_date": "2026-12-24",
+   "latest_value": 4.85,
    "units": "percent",
    "freq": "D",
    "source": "Derived",
@@ -1354,8 +1529,8 @@
    "leg": "5y5y forward (par, approx)",
    "series_id": "US.S6.FWD_5Y5Y",
    "title": "5y5y forward rate (from par yields)",
-   "latest_date": "2026-12-23",
-   "latest_value": 5.1902,
+   "latest_date": "2026-12-24",
+   "latest_value": 5.2203,
    "units": "percent",
    "freq": "D",
    "source": "Derived",
@@ -1371,7 +1546,7 @@
    "leg": "3m bill",
    "series_id": "US.S6.UST_3M",
    "title": "3m Treasury bill yield",
-   "latest_date": "2026-12-23",
+   "latest_date": "2026-12-24",
    "latest_value": 4.46,
    "units": "percent",
    "freq": "D",
@@ -1388,7 +1563,7 @@
    "leg": "6m bill",
    "series_id": "US.S6.UST_6M",
    "title": "6m Treasury bill yield",
-   "latest_date": "2026-12-23",
+   "latest_date": "2026-12-24",
    "latest_value": 4.66,
    "units": "percent",
    "freq": "D",
@@ -1405,8 +1580,8 @@
    "leg": "1y",
    "series_id": "US.S6.UST_1Y",
    "title": "1y nominal Treasury yield",
-   "latest_date": "2026-12-23",
-   "latest_value": 4.75,
+   "latest_date": "2026-12-24",
+   "latest_value": 4.77,
    "units": "percent",
    "freq": "D",
    "source": "US Treasury",
@@ -1422,8 +1597,8 @@
    "leg": "2y",
    "series_id": "US.S6.UST_2Y",
    "title": "2y nominal Treasury yield",
-   "latest_date": "2026-12-23",
-   "latest_value": 4.86,
+   "latest_date": "2026-12-24",
+   "latest_value": 4.85,
    "units": "percent",
    "freq": "D",
    "source": "US Treasury",
@@ -1439,8 +1614,8 @@
    "leg": "3y",
    "series_id": "US.S6.UST_3Y",
    "title": "3y nominal Treasury yield",
-   "latest_date": "2026-12-23",
-   "latest_value": 4.86,
+   "latest_date": "2026-12-24",
+   "latest_value": 4.85,
    "units": "percent",
    "freq": "D",
    "source": "US Treasury",
@@ -1456,8 +1631,8 @@
    "leg": "5y",
    "series_id": "US.S6.UST_5Y",
    "title": "5y nominal Treasury yield",
-   "latest_date": "2026-12-23",
-   "latest_value": 4.87,
+   "latest_date": "2026-12-24",
+   "latest_value": 4.86,
    "units": "percent",
    "freq": "D",
    "source": "US Treasury",
@@ -1473,7 +1648,7 @@
    "leg": "7y",
    "series_id": "US.S6.UST_7Y",
    "title": "7y nominal Treasury yield",
-   "latest_date": "2026-12-23",
+   "latest_date": "2026-12-24",
    "latest_value": 4.93,
    "units": "percent",
    "freq": "D",
@@ -1490,8 +1665,8 @@
    "leg": "10y",
    "series_id": "US.S6.UST_10Y",
    "title": "10y nominal Treasury yield",
-   "latest_date": "2026-12-23",
-   "latest_value": 5.03,
+   "latest_date": "2026-12-24",
+   "latest_value": 5.04,
    "units": "percent",
    "freq": "D",
    "source": "US Treasury",
@@ -1507,8 +1682,8 @@
    "leg": "20y",
    "series_id": "US.S6.UST_20Y",
    "title": "20y nominal Treasury yield",
-   "latest_date": "2026-12-23",
-   "latest_value": 5.45,
+   "latest_date": "2026-12-24",
+   "latest_value": 5.46,
    "units": "percent",
    "freq": "D",
    "source": "US Treasury",
@@ -1524,8 +1699,8 @@
    "leg": "30y",
    "series_id": "US.S6.UST_30Y",
    "title": "30y nominal Treasury yield",
-   "latest_date": "2026-12-23",
-   "latest_value": 5.42,
+   "latest_date": "2026-12-24",
+   "latest_value": 5.43,
    "units": "percent",
    "freq": "D",
    "source": "US Treasury",
@@ -1541,8 +1716,8 @@
    "leg": "5y real",
    "series_id": "US.S6.UST_5Y_REAL",
    "title": "5y real Treasury yield",
-   "latest_date": "2026-12-23",
-   "latest_value": 2.69,
+   "latest_date": "2026-12-24",
+   "latest_value": 2.7,
    "units": "percent",
    "freq": "D",
    "source": "US Treasury",
@@ -1558,8 +1733,8 @@
    "leg": "10y real",
    "series_id": "US.S6.UST_10Y_REAL",
    "title": "10y real Treasury yield",
-   "latest_date": "2026-12-23",
-   "latest_value": 2.86,
+   "latest_date": "2026-12-24",
+   "latest_value": 2.87,
    "units": "percent",
    "freq": "D",
    "source": "US Treasury",
@@ -1575,8 +1750,8 @@
    "leg": "20y real",
    "series_id": "US.S6.UST_20Y_REAL",
    "title": "20y real Treasury yield",
-   "latest_date": "2026-12-23",
-   "latest_value": 3.11,
+   "latest_date": "2026-12-24",
+   "latest_value": 3.13,
    "units": "percent",
    "freq": "D",
    "source": "US Treasury",
@@ -1592,8 +1767,8 @@
    "leg": "30y real",
    "series_id": "US.S6.UST_30Y_REAL",
    "title": "30y real Treasury yield",
-   "latest_date": "2026-12-23",
-   "latest_value": 3.26,
+   "latest_date": "2026-12-24",
+   "latest_value": 3.27,
    "units": "percent",
    "freq": "D",
    "source": "US Treasury",
@@ -1609,8 +1784,8 @@
    "leg": "5y breakeven",
    "series_id": "US.S6.BREAKEVEN_5Y",
    "title": "5y breakeven inflation",
-   "latest_date": "2026-12-23",
-   "latest_value": 2.18,
+   "latest_date": "2026-12-24",
+   "latest_value": 2.16,
    "units": "percent",
    "freq": "D",
    "source": "Derived",
@@ -1626,7 +1801,7 @@
    "leg": "10y breakeven",
    "series_id": "US.S6.BREAKEVEN_10Y",
    "title": "10y breakeven inflation",
-   "latest_date": "2026-12-23",
+   "latest_date": "2026-12-24",
    "latest_value": 2.17,
    "units": "percent",
    "freq": "D",
@@ -1643,8 +1818,8 @@
    "leg": "20y breakeven",
    "series_id": "US.S6.BREAKEVEN_20Y",
    "title": "20y breakeven inflation",
-   "latest_date": "2026-12-23",
-   "latest_value": 2.34,
+   "latest_date": "2026-12-24",
+   "latest_value": 2.33,
    "units": "percent",
    "freq": "D",
    "source": "Derived",
@@ -1660,7 +1835,7 @@
    "leg": "30y breakeven",
    "series_id": "US.S6.BREAKEVEN_30Y",
    "title": "30y breakeven inflation",
-   "latest_date": "2026-12-23",
+   "latest_date": "2026-12-24",
    "latest_value": 2.16,
    "units": "percent",
    "freq": "D",
@@ -1677,8 +1852,8 @@
    "leg": "5y5y forward breakeven",
    "series_id": "US.S6.BE_5Y5Y",
    "title": "5y5y forward breakeven inflation",
-   "latest_date": "2026-12-23",
-   "latest_value": 2.16,
+   "latest_date": "2026-12-24",
+   "latest_value": 2.18,
    "units": "percent",
    "freq": "D",
    "source": "Derived",
@@ -1694,8 +1869,8 @@
    "leg": "2y term premium (ACM)",
    "series_id": "US.S6.TERM_PREM_2Y",
    "title": "2y term premium (ACM)",
-   "latest_date": "2026-12-22",
-   "latest_value": 0.10135421854542148,
+   "latest_date": "2026-12-24",
+   "latest_value": 0.10388890248175464,
    "units": "percent",
    "freq": "D",
    "source": "NY Fed ACM",
@@ -1711,8 +1886,8 @@
    "leg": "5y term premium (ACM)",
    "series_id": "US.S6.TERM_PREM_5Y",
    "title": "5y term premium (ACM)",
-   "latest_date": "2026-12-22",
-   "latest_value": 0.2979400498250975,
+   "latest_date": "2026-12-24",
+   "latest_value": 0.2938303404522804,
    "units": "percent",
    "freq": "D",
    "source": "NY Fed ACM",
@@ -1728,8 +1903,8 @@
    "leg": "10y term premium (ACM)",
    "series_id": "US.S6.TERM_PREM_10Y",
    "title": "10y term premium (ACM)",
-   "latest_date": "2026-12-22",
-   "latest_value": 0.6608632433225541,
+   "latest_date": "2026-12-24",
+   "latest_value": 0.6635783570125096,
    "units": "percent",
    "freq": "D",
    "source": "NY Fed ACM",
@@ -1745,8 +1920,8 @@
    "leg": "2y risk-neutral yield (ACM)",
    "series_id": "US.S6.RN_2Y",
    "title": "2y risk-neutral yield (ACM)",
-   "latest_date": "2026-12-22",
-   "latest_value": 4.642310473699779,
+   "latest_date": "2026-12-24",
+   "latest_value": 4.656966868018043,
    "units": "percent",
    "freq": "D",
    "source": "NY Fed ACM",
@@ -1762,8 +1937,8 @@
    "leg": "5y risk-neutral yield (ACM)",
    "series_id": "US.S6.RN_5Y",
    "title": "5y risk-neutral yield (ACM)",
-   "latest_date": "2026-12-22",
-   "latest_value": 4.531269084891519,
+   "latest_date": "2026-12-24",
+   "latest_value": 4.53665555890786,
    "units": "percent",
    "freq": "D",
    "source": "NY Fed ACM",
@@ -1779,8 +1954,8 @@
    "leg": "10y risk-neutral yield (ACM)",
    "series_id": "US.S6.RN_10Y",
    "title": "10y risk-neutral yield (ACM)",
-   "latest_date": "2026-12-22",
-   "latest_value": 4.388829633077282,
+   "latest_date": "2026-12-24",
+   "latest_value": 4.391087426648636,
    "units": "percent",
    "freq": "D",
    "source": "NY Fed ACM",
@@ -1796,8 +1971,8 @@
    "leg": "2s10s",
    "series_id": "US.S6.SPREAD_2S10S",
    "title": "2s10s spread",
-   "latest_date": "2026-12-23",
-   "latest_value": 0.17,
+   "latest_date": "2026-12-24",
+   "latest_value": 0.19,
    "units": "percent",
    "freq": "D",
    "source": "Derived",
@@ -1813,8 +1988,8 @@
    "leg": "3m10y",
    "series_id": "US.S6.SPREAD_3M10Y",
    "title": "3m10y spread",
-   "latest_date": "2026-12-23",
-   "latest_value": 0.57,
+   "latest_date": "2026-12-24",
+   "latest_value": 0.58,
    "units": "percent",
    "freq": "D",
    "source": "Derived",
@@ -1830,8 +2005,8 @@
    "leg": "5s30s",
    "series_id": "US.S6.SPREAD_5S30S",
    "title": "5s30s spread",
-   "latest_date": "2026-12-23",
-   "latest_value": 0.55,
+   "latest_date": "2026-12-24",
+   "latest_value": 0.57,
    "units": "percent",
    "freq": "D",
    "source": "Derived",
@@ -1847,8 +2022,8 @@
    "leg": "2s5s10s curvature",
    "series_id": "US.S6.CURV_2S5S10S",
    "title": "2s5s10s curvature",
-   "latest_date": "2026-12-23",
-   "latest_value": -0.15,
+   "latest_date": "2026-12-24",
+   "latest_value": -0.17,
    "units": "percent",
    "freq": "D",
    "source": "Derived",
