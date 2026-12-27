@@ -37,8 +37,16 @@ RELEASE_FOR = {
 BLS_15TH = {"US.S1.PAYROLLS", "US.S1.UNRATE", "US.S3.CPI_CORE",
             "US.S3.CPI_HEADLINE", "US.S3.CPI_FOOD", "US.S3.CPI_ENERGY",
             "US.S3.CPI_CORE_GOODS", "US.S3.CPI_CORE_SERVICES", "US.S3.CPI_SHELTER",
-            "US.S3.EARNINGS"}
-MONTH_END_FOLLOWING = {"US.S3.PCE_CORE", "US.S3.PCE_HEADLINE", "US.S1.GDP_REAL"}
+            "US.S3.EARNINGS", "US.S1.HOURS_WEEKLY"}
+MONTH_END_FOLLOWING = {"US.S3.PCE_CORE", "US.S3.PCE_HEADLINE", "US.S1.GDP_REAL",
+                       "US.S1.GDP_CONSUMPTION", "US.S1.GDP_INVESTMENT", "US.S1.GDP_GOVERNMENT",
+                       "US.S1.GDP_NET_EXPORTS", "US.S1.GDI_REAL", "US.S1.REAL_INCOME_LESS_TRANSFERS",
+                       "US.S1.REAL_CONSUMPTION", "US.S5.TRADE_EXPORTS", "US.S5.TRADE_IMPORTS",
+                       "US.S5.CURRENT_ACCOUNT", "US.S5.CA_RECEIPTS", "US.S5.CA_PAYMENTS",
+                       "US.S1.GDP_NOMINAL", "US.S7.CORP_PROFITS"}
+# Safe assumed dates for releases that land in the second month after the period (lag about 35 days).
+BLS_15TH_2M = {"US.S1.JOLTS_OPENINGS_RATE"}
+QUARTER_END_2M = {"US.S1.PRODUCTIVITY"}
 
 
 def ensure_schema(conn: sqlite3.Connection) -> None:
@@ -157,11 +165,19 @@ def resolve_publication(series_id: str, obs_date: str, freq: str, cfg: dict,
         return f"{y:04d}-{m:02d}-15", "assumed", pe
     if series_id in MONTH_END_FOLLOWING:
         return _add_months_last_day(pe, 1), "assumed", pe
+    if series_id in BLS_15TH_2M:
+        d = date.fromisoformat(pe)
+        total = d.year * 12 + (d.month - 1) + 2
+        y, m = total // 12, total % 12 + 1
+        return f"{y:04d}-{m:02d}-15", "assumed", pe
+    if series_id in QUARTER_END_2M:
+        return _add_months_last_day(pe, 2), "assumed", pe
     lag = cfg.get("documented_lag_days", 0)
+    if freq in ("D", "W", "M") and lag > 0:
+        # documented lag in days after the observation date (or period start for monthly)
+        return (date.fromisoformat(obs_date) + timedelta(days=lag)).isoformat(), "assumed", pe
     if freq == "D" and lag == 0:
         return obs_date, "observed", pe
-    if freq == "D" and lag > 0:
-        return (date.fromisoformat(obs_date) + timedelta(days=lag)).isoformat(), "assumed", pe
     if cfg.get("policy") == "derived":
         return obs_date, "observed", pe
     return obs_date, "assumed", pe

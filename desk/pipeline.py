@@ -22,6 +22,7 @@ H41_SERIES = {
     "US.S6.H41_ON_RRP": "on_rrp",
     "US.S6.H41_TGA": "tga",
     "US.S6.H41_CIC": "cic",
+    "US.S6.H41_TOTAL_LIABC": "total_liabc",
 }
 H10_SERIES = {
     "US.S5.DOLLAR_BROAD_H10": "broad",
@@ -46,7 +47,10 @@ TRIALS = [
     ("RT-US-005", "market_pricing", "US.T5.MARKET_PRICING"),
     ("RT-US-006", "curve_regime", "US.D1.CURVE_REGIME"),
     ("RT-US-007", "rates_complex", "US.R1.RATES"),
+    ("RT-US-008", "growth_vector", "US.V1.GROWTH"),
     ("RT-US-009", "inflation_vector", "US.V2.INFLATION"),
+    ("RT-US-011", "external_vector", "US.V4.EXTERNAL"),
+    ("RT-US-012", "balance_sheet_vector", "US.V5.BALANCE_SHEET"),
 ]
 
 
@@ -82,6 +86,14 @@ def seed_trials(conn: sqlite3.Connection) -> None:
              "2026-11-30", "RTDSM archive where available, else snapshot_only", "none", 3, "{}",
              "planned", "Frozen before first evaluation (docs/12 section 9.3).", now),
         )
+        if r:
+            # A trial row seeded before its rule existed records the frozen definition here,
+            # while it is still planned and before any evaluation.
+            conn.execute(
+                """UPDATE rule_trial SET config_sha256=?, hypothesis=?
+                   WHERE trial_id=? AND config_sha256 IS NULL""",
+                (sha, text, trial_id),
+            )
     conn.commit()
 
 
@@ -263,6 +275,18 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
             for s in group:
                 errors[s["id"]] = adapters.redact(str(e))[:200]
 
+    # NY Fed EFFR: one answer feeds EFFR and the target range bounds
+    effr_group = [s for s in series if s.get("adapter") == "nyfed_effr"]
+    effr_got: dict[str, list[dict]] = {}
+    if effr_group:
+        cols = {s["id"]: ("percentRate" if s.get("source_series_id") == "EFFR"
+                          else s.get("source_series_id")) for s in effr_group}
+        try:
+            effr_got = adapters.fetch_effr_many(cols, "2010-01-01", TODAY)
+        except Exception as e:  # noqa: BLE001
+            for s in effr_group:
+                errors[s["id"]] = adapters.redact(str(e))[:200]
+
     for s in series:
         sid = s["id"]
         adapter = s.get("adapter")
@@ -284,7 +308,17 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
                     errors[sid] = "BLS flat file returned no data"
                     continue
             elif adapter == "nyfed_effr":
-                chunks = adapters.fetch_effr("2010-01-01", TODAY)
+                if sid in errors:
+                    continue
+                chunks = effr_got.get(sid, [])
+                if not chunks:
+                    errors[sid] = "NY Fed EFFR returned no data"
+                    continue
+            elif adapter == "nyfed_sofr":
+                chunks = adapters.fetch_sofr("2018-04-02", TODAY)
+            elif adapter == "bea_nipa":
+                chunks = adapters.fetch_bea(s["bea_table"], s.get("bea_line", ""), s.get("bea_freq", "M"),
+                                            match=s.get("bea_match"))
             elif adapter == "nyfed_onrrp":
                 chunks = adapters.fetch_onrrp("2013-01-01", TODAY)
             elif adapter == "dts_tga":
@@ -419,7 +453,10 @@ BASE_TRIAL = {
     "US.T5.MARKET_PRICING": "RT-US-005",
     "US.D1.CURVE_REGIME": "RT-US-006",
     "US.R1.RATES": "RT-US-007",
+    "US.V1.GROWTH": "RT-US-008",
     "US.V2.INFLATION": "RT-US-009",
+    "US.V4.EXTERNAL": "RT-US-011",
+    "US.V5.BALANCE_SHEET": "RT-US-012",
 }
 
 

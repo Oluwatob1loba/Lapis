@@ -1040,6 +1040,613 @@ OBJECT_RULES.append(
 )
 
 
+# ---------------------------------------------------------------- growth, balance sheet, external
+
+VECTOR_HORIZONS_Q = [("1q", 1), ("2q", 2), ("3q", 3), ("4q", 4)]
+VECTOR_HORIZONS_W = [("1m", 4), ("3m", 13), ("6m", 26), ("12m", 52)]
+
+
+def _quarters(book: Book, sid: str, as_of: str) -> dict[str, float]:
+    out = {}
+    for d, v in book.upto(sid, as_of):
+        out[f"{d[:4]}Q{(int(d[5:7]) - 1) // 3 + 1}"] = v
+    return out
+
+
+def _q_add(q: str, n: int) -> str:
+    total = int(q[:4]) * 4 + int(q[5]) - 1 + n
+    return f"{total // 4:04d}Q{total % 4 + 1}"
+
+
+def _step_add(key: str, h: int, step: str) -> str:
+    if step == "M":
+        return _month_add(key, h)
+    if step == "Q":
+        return _q_add(key, h)
+    return (date.fromisoformat(key) + timedelta(days=7 * h)).isoformat()
+
+
+def _median_abs_step(feat: dict[str, float], h: int, latest: str, step: str, n: int,
+                     pct: bool = False) -> float | None:
+    vals = []
+    for k in sorted(feat):
+        if k >= latest:
+            continue
+        prev = feat.get(_step_add(k, -h, step))
+        if prev is None or (pct and prev == 0):
+            continue
+        vals.append(abs(feat[k] / prev - 1.0) * 100.0 if pct else abs(feat[k] - prev))
+    vals = vals[-n:]
+    return statistics.median(vals) if vals else None
+
+
+def _feature_dimension(feat: dict[str, float], *, step: str, horizons, prior_n: int, per_year: int,
+                       unit: str = "", decimals: int = 2, value_fmt=None, change_pct: bool = False,
+                       little: bool = True, median_n: int | None = None,
+                       window_label: str | None = None) -> dict:
+    """Readout for one vector dimension: value, percentile against the prior window excluding
+    today, word High/Mid/Low, and four changes with the 'little changed' rule."""
+    keys = sorted(feat)
+    if not keys:
+        return {"value": None, "percentile": None, "label": None, "changes": [], "as_of": None,
+                "value_text": "n/a", "position_text": "n/a"}
+    latest = keys[-1]
+    v = feat[latest]
+    prior = [feat[k] for k in keys if k < latest][-prior_n:]
+    p = _pct_against(prior, v)
+    changes = []
+    mn = median_n or prior_n
+    for lab, h in horizons:
+        prev = feat.get(_step_add(latest, -h, step))
+        if prev is None or (change_pct and prev == 0):
+            changes.append({"label": lab, "text": "n/a", "value": None})
+            continue
+        d = (v / prev - 1.0) * 100.0 if change_pct else v - prev
+        med = _median_abs_step(feat, h, latest, step, mn, pct=change_pct)
+        if little and (abs(d) < 1e-9 or (med is not None and abs(d) < med)):
+            text = "little changed"
+        else:
+            text = f"{d:+.1f}%" if change_pct else f"{d:+.{decimals}f}{unit}"
+        changes.append({"label": lab, "text": text, "value": round(d, 4),
+                        "median_abs": None if med is None else round(med, 4)})
+    out = {"value": round(v, 3), "percentile": p, "label": _bucket(p), "changes": changes,
+           "as_of": latest, "window": window_label or _years_label(len(prior), per_year),
+           "percentile_window": len(prior)}
+    out["value_text"] = value_fmt(v) if value_fmt else f"{_fmt2(v)}{unit}"
+    out["position_text"] = f"{_rank_text(p)} of {out['window']}"
+    return out
+
+
+def _claims_dimension(obs: list[tuple[str, float]]) -> dict:
+    """Claims row: the stored value is already the percentile of the 4-week average against
+    ten years. Changes are shown in percentile points, weekly horizons."""
+    if not obs:
+        return {"value": None, "percentile": None, "label": None, "changes": [], "as_of": None,
+                "value_text": "n/a", "position_text": "n/a"}
+    v = obs[-1][1]
+    prior = [x for _, x in obs[:-1]][-522:]
+    changes = []
+    for lab, h in VECTOR_HORIZONS_W:
+        if len(obs) <= h:
+            changes.append({"label": lab, "text": "n/a", "value": None})
+            continue
+        d = v - obs[-1 - h][1]
+        med = _median_abs_daily(obs, h, 522)
+        if med is not None and abs(d) < med:
+            text = "little changed"
+        else:
+            text = f"{d:+.0f} pts"
+        changes.append({"label": lab, "text": text, "value": round(d, 2),
+                        "median_abs": None if med is None else round(med, 3)})
+    return {"value": round(v, 1), "percentile": None, "label": _bucket(v), "changes": changes,
+            "as_of": obs[-1][0], "window": _years_label(len(prior), 52),
+            "percentile_window": len(prior),
+            "value_text": "lowest in 10 years" if v <= 0.5 else f"{v:.0f}th percentile",
+            "position_text": "percentile of the 4-week average over 10 years"}
+
+
+def _median_abs_daily_pct(obs: list[tuple[str, float]], horizon: int, n: int = 2520) -> float | None:
+    vals = []
+    for i in range(horizon, len(obs) - 1):
+        a, b = obs[i][1], obs[i - horizon][1]
+        if a and b:
+            vals.append(abs(a / b - 1.0) * 100.0)
+    vals = vals[-n:]
+    return statistics.median(vals) if vals else None
+
+
+def _pct_daily_dimension(obs: list[tuple[str, float]]) -> dict:
+    """Daily index level: percentile against the prior 10 years excluding today, four percent
+    changes, 'little changed' against the median absolute percent change for that horizon."""
+    if len(obs) < 64:
+        return {"value": None, "percentile": None, "label": None, "changes": [], "as_of": None,
+                "value_text": "n/a", "position_text": "n/a"}
+    v = obs[-1][1]
+    prior = [x for _, x in obs[max(0, len(obs) - 2521):-1]]
+    p = _pct_against(prior, v)
+    changes = []
+    for lab, h in VECTOR_HORIZONS_D:
+        if len(obs) <= h or not obs[-1 - h][1]:
+            changes.append({"label": lab, "text": "n/a", "value": None})
+            continue
+        d = (v / obs[-1 - h][1] - 1.0) * 100.0
+        med = _median_abs_daily_pct(obs, h)
+        if med is not None and abs(d) < med:
+            text = "little changed"
+        else:
+            text = f"{d:+.1f}%"
+        changes.append({"label": lab, "text": text, "value": round(d, 3),
+                        "median_abs": None if med is None else round(med, 3)})
+    win = _years_label(len(prior), 252)
+    return {"value": round(v, 3), "percentile": p, "label": _bucket(p), "changes": changes,
+            "as_of": obs[-1][0], "window": win, "percentile_window": len(prior),
+            "value_text": f"{v:.2f}", "position_text": f"{_rank_text(p)} of {win}"}
+
+
+def v1_growth(book: Book, as_of: str) -> dict:
+    """US growth and labour vector, 04_US.md section 2. Seven dimensions, each High/Mid/Low on the
+    10-year percentile of its feature, excluding today. Output and income are quarterly at an
+    annual rate; jobs is the 3-month average change in payrolls; slack is the unemployment rate,
+    where a low rate means little slack and the row prints 'Low rate, little slack'."""
+    inputs, missing, missing_reasons = [], [], {}
+    gdp_obs = book.upto("US.S1.GDP_REAL", as_of)
+    gdi_obs = book.upto("US.S1.GDI_REAL", as_of)
+    pay_obs = book.upto("US.S1.PAYROLLS", as_of)
+    un_obs = book.upto("US.S1.UNRATE", as_of)
+    claims_obs = book.upto("US.S2.CLAIMS", as_of)
+    hours_obs = book.upto("US.S1.HOURS_WEEKLY", as_of)
+    prod_obs = book.upto("US.S1.PRODUCTIVITY", as_of)
+    for sid, o in (("US.S1.GDP_REAL", gdp_obs), ("US.S1.GDI_REAL", gdi_obs),
+                   ("US.S1.PAYROLLS", pay_obs), ("US.S1.UNRATE", un_obs),
+                   ("US.S2.CLAIMS", claims_obs), ("US.S1.HOURS_WEEKLY", hours_obs),
+                   ("US.S1.PRODUCTIVITY", prod_obs)):
+        if o:
+            inputs.append(_input(sid, o, round(o[-1][1], 3), {}, None))
+        else:
+            missing.append(sid)
+    # legs that are not yet loaded in v1.0
+    for sid in ("US.S1.PARTICIPATION", "US.S1.INDUSTRIAL_PRODUCTION",
+                "US.S1.REAL_INCOME_LESS_TRANSFERS", "US.S1.REAL_CONSUMPTION",
+                "US.S1.JOLTS_OPENINGS_RATE"):
+        o = book.upto(sid, as_of)
+        if o:
+            inputs.append(_input(sid, o, round(o[-1][1], 3), {}, None))
+        else:
+            missing.append(sid)
+            missing_reasons[sid] = "not loaded in v1.0"
+    for sid in ("US.S1.PARTICIPATION", "US.S1.INDUSTRIAL_PRODUCTION"):
+        missing_reasons[sid] = "route not confirmed in v1.0"
+    missing_reasons["ISM"] = "missing: terms. What would supply it: a free official business survey"
+
+    comp_sids = [("Consumption", "US.S1.GDP_CONSUMPTION"), ("Investment", "US.S1.GDP_INVESTMENT"),
+                 ("Government", "US.S1.GDP_GOVERNMENT"), ("Net exports", "US.S1.GDP_NET_EXPORTS")]
+    comp_q: dict[str, dict[str, float]] = {}
+    for lab, sid in comp_sids:
+        o = book.upto(sid, as_of)
+        if o:
+            comp_q[lab] = _quarters(book, sid, as_of)
+            inputs.append(_input(sid, o, round(o[-1][1], 3), {"qq_saar": round(o[-1][1], 3)}, None))
+        else:
+            missing.append(sid)
+
+    gdp_q = _quarters(book, "US.S1.GDP_REAL", as_of)
+    gdi_q = _quarters(book, "US.S1.GDI_REAL", as_of)
+    prod_q = _quarters(book, "US.S1.PRODUCTIVITY", as_of)
+    pay_m: dict[str, float] = {}
+    for i in range(3, len(pay_obs)):
+        d1 = pay_obs[i][1] - pay_obs[i - 1][1]
+        d2 = pay_obs[i - 1][1] - pay_obs[i - 2][1]
+        d3 = pay_obs[i - 2][1] - pay_obs[i - 3][1]
+        pay_m[pay_obs[i][0][:7]] = (d1 + d2 + d3) / 3.0
+    un_m = {d[:7]: v for d, v in un_obs}
+    hours_m = {d[:7]: v for d, v in hours_obs}
+
+    dims = {
+        "output": _feature_dimension(gdp_q, step="Q", horizons=VECTOR_HORIZONS_Q, prior_n=40, per_year=4,
+                                     unit=" pp", decimals=1, value_fmt=lambda v: f"{v:.1f}%"),
+        "income": _feature_dimension(gdi_q, step="Q", horizons=VECTOR_HORIZONS_Q, prior_n=40, per_year=4,
+                                     unit=" pp", decimals=1, value_fmt=lambda v: f"{v:.1f}%"),
+        "jobs": _feature_dimension(pay_m, step="M", horizons=VECTOR_HORIZONS, prior_n=120, per_year=12,
+                                   unit="k", decimals=0, value_fmt=lambda v: f"{v:,.0f}k"),
+        "slack": _feature_dimension(un_m, step="M", horizons=VECTOR_HORIZONS, prior_n=120, per_year=12,
+                                    unit=" pp", decimals=1, value_fmt=lambda v: f"{v:.1f}%"),
+        "claims": _claims_dimension(claims_obs),
+        "hours": _feature_dimension(hours_m, step="M", horizons=VECTOR_HORIZONS, prior_n=120, per_year=12,
+                                    unit=" h", decimals=1, value_fmt=lambda v: f"{v:.1f} h"),
+        "productivity": _feature_dimension(prod_q, step="Q", horizons=VECTOR_HORIZONS_Q, prior_n=40,
+                                           per_year=4, unit=" pp", decimals=1,
+                                           value_fmt=lambda v: f"{v:.1f}%"),
+    }
+    if dims["slack"]["label"] == "Low":
+        dims["slack"]["note"] = "Low rate, little slack"
+
+    cross_rows, comp_sum, residual, comp_fault = [], None, None, None
+    if gdp_q and all(comp_q.get(lab) for lab, _ in comp_sids):
+        latest_q = sorted(gdp_q)[-1]
+        if all(latest_q in comp_q[lab] for lab, _ in comp_sids):
+            vals = [comp_q[lab][latest_q] for lab, _ in comp_sids]
+            comp_sum = sum(vals)
+            residual = gdp_q[latest_q] - comp_sum
+            comp_fault = abs(residual) > 0.1
+            cross_rows = [{"tenor": lab, "now": round(comp_q[lab][latest_q], 2)} for lab, _ in comp_sids]
+
+    g2 = mean([gdp_obs[-1][1], gdp_obs[-2][1]]) if len(gdp_obs) >= 2 else None
+    un_chg = un_obs[-1][1] - un_obs[-4][1] if len(un_obs) >= 4 else None
+    sahm = None
+    if len(un_obs) >= 16:
+        ma = [mean([un_obs[i - 2][1], un_obs[i - 1][1], un_obs[i][1]]) for i in range(2, len(un_obs))]
+        sahm = ma[-1] - min(ma[-13:-1])
+    p3 = dims["jobs"]["value"]
+    cl_p = claims_obs[-1][1] if claims_obs else None
+
+    flags = []
+    if p3 is not None:
+        flags.append({"id": "F1", "text": "Payroll 3-month average reaches 50k",
+                      "active": p3 >= 50.0, "value": round(p3, 1), "unit": "k"})
+        flags.append({"id": "F2", "text": "Payroll 3-month average reaches 100k",
+                      "active": p3 >= 100.0, "value": round(p3, 1), "unit": "k"})
+    if g2 is not None:
+        flags.append({"id": "F3", "text": "GDP 2-quarter average falls below 2.0%",
+                      "active": g2 < 2.0, "value": round(g2, 2), "unit": "%"})
+        flags.append({"id": "F4", "text": "GDP 2-quarter average falls below 1.0%",
+                      "active": g2 < 1.0, "value": round(g2, 2), "unit": "%"})
+    if un_chg is not None:
+        flags.append({"id": "F5", "text": "Unemployment 3-month change above 0",
+                      "active": un_chg > 0, "value": round(un_chg, 2), "unit": "pp"})
+        flags.append({"id": "F6", "text": "Unemployment 3-month change at +0.3 points",
+                      "active": un_chg >= 0.3, "value": round(un_chg, 2), "unit": "pp"})
+    if cl_p is not None:
+        flags.append({"id": "F7", "text": "Claims percentile above 40",
+                      "active": cl_p > 40, "value": round(cl_p, 1), "unit": "th"})
+        flags.append({"id": "F8", "text": "Claims percentile at 80",
+                      "active": cl_p >= 80, "value": round(cl_p, 1), "unit": "th"})
+    if sahm is not None:
+        flags.append({"id": "F9", "text": "Sahm gap reaches 0.50",
+                      "active": sahm >= 0.5, "value": round(sahm, 2), "unit": "pp"})
+
+    links = [
+        {"id": "L1", "from": "Policy rate", "to": "Growth", "kind": "hypothesis",
+         "direction": "minus", "lag": "6 to 18 months"},
+        {"id": "L2", "from": "Growth above trend", "to": "Core inflation", "kind": "hypothesis",
+         "direction": "plus", "lag": "6 months"},
+        {"id": "L3", "from": "Unemployment change", "to": "Sahm gap", "kind": "identity"},
+    ]
+
+    if not gdp_q or not dims["output"]["value"]:
+        return {"label": "insufficient", "sublabel": None, "inputs": inputs, "missing": missing,
+                "features": {}, "breadth": "insufficient", "veto": False}
+
+    label = dims["output"]["label"] or "Mid"
+    gdp_v = gdp_q[sorted(gdp_q)[-1]]
+    scalars = {
+        "gdp_qq": _fmt2(gdp_v), "gdp_pct": _rank_text(dims["output"]["percentile"]),
+        "gdi_qq": _fmt2(dims["income"]["value"]), "gdi_pct": _rank_text(dims["income"]["percentile"]),
+        "payrolls_k": _fmt2(p3), "payrolls_pct": _rank_text(dims["jobs"]["percentile"]),
+        "unrate": _fmt2(dims["slack"]["value"]), "unrate_pct": _rank_text(dims["slack"]["percentile"]),
+        "unrate_chg3m": "n/a" if un_chg is None else f"{un_chg:+.2f}",
+        "sahm": "n/a" if sahm is None else f"{sahm:+.2f}",
+        "claims": "n/a" if cl_p is None else _fmt2(cl_p),
+        "hours": _fmt2(dims["hours"]["value"]),
+        "productivity": _fmt2(dims["productivity"]["value"]),
+        "gdp_2q_avg": "n/a" if g2 is None else f"{g2:.2f}",
+    }
+    features = {
+        "dimensions": dims,
+        "flags": flags,
+        "identities": {"gdp_contribution_residual_pp": None if residual is None else round(residual, 3)},
+        "composition": {"parts": cross_rows,
+                        "sum": None if comp_sum is None else round(comp_sum, 2),
+                        "gdp": round(gdp_v, 2),
+                        "residual": None if residual is None else round(residual, 3),
+                        "fault": comp_fault},
+        "links": links,
+        "cross_rows": cross_rows,
+        "gdp_qq": gdp_v,
+        "gdp_percentile": dims["output"]["percentile"],
+        "payrolls_3m_k": p3,
+        "unrate": un_obs[-1][1] if un_obs else None,
+        "unrate_3m_change_pp": None if un_chg is None else round(un_chg, 2),
+        "sahm_gap": None if sahm is None else round(sahm, 3),
+        "claims_percentile": cl_p,
+        "scalars": scalars,
+    }
+    present = sum(1 for k in ("output", "income", "jobs", "slack", "claims", "hours", "productivity")
+                  if dims[k]["value"] is not None)
+    return {"label": label, "sublabel": None, "inputs": inputs, "missing": missing,
+            "missing_reasons": missing_reasons, "features": features,
+            "breadth": f"{present} of 7 core inputs present", "veto": False}
+
+
+def v5_balance_sheet(book: Book, as_of: str) -> dict:
+    """US balance sheet vector, 04_US.md section 5. Six dimensions in USD bn, each High/Mid/Low on
+    the 10-year percentile of its level, excluding today. Reverse repo and the Treasury account
+    show changes in USD bn; the rest show percent changes. Identity: total assets equals total
+    liabilities and capital within USD 1 million."""
+    inputs, missing = [], []
+    sids = {"assets": "US.S4.FED_ASSETS_H41", "treasuries": "US.S6.H41_TREASURIES",
+            "mbs": "US.S6.H41_MBS", "reserves": "US.S6.H41_RESERVES",
+            "rrp": "US.S6.H41_RRP_TOTAL", "on_rrp": "US.S6.H41_ON_RRP",
+            "tga": "US.S6.H41_TGA", "cic": "US.S6.H41_CIC",
+            "net_liq": "US.S4.NET_LIQ", "liabc": "US.S6.H41_TOTAL_LIABC"}
+    obs = {}
+    for key, sid in sids.items():
+        o = book.upto(sid, as_of)
+        obs[key] = o
+        if o:
+            inputs.append(_input(sid, o, round(o[-1][1], 3), {}, None))
+        else:
+            missing.append(sid)
+    if not obs["assets"]:
+        return {"label": "insufficient", "sublabel": None, "inputs": inputs, "missing": missing,
+                "features": {}, "breadth": "insufficient", "veto": False}
+
+    def bn(o):
+        return {d: v * 0.001 for d, v in o}
+
+    dims = {
+        "total_assets": _feature_dimension(bn(obs["assets"]), step="W", horizons=VECTOR_HORIZONS_W,
+                                           prior_n=520, per_year=52, change_pct=True,
+                                           value_fmt=lambda v: f"{v:,.1f}"),
+        "treasuries": _feature_dimension(bn(obs["treasuries"]), step="W", horizons=VECTOR_HORIZONS_W,
+                                         prior_n=520, per_year=52, change_pct=True,
+                                         value_fmt=lambda v: f"{v:,.1f}"),
+        "reserves": _feature_dimension(bn(obs["reserves"]), step="W", horizons=VECTOR_HORIZONS_W,
+                                       prior_n=520, per_year=52, change_pct=True,
+                                       value_fmt=lambda v: f"{v:,.1f}"),
+        "reverse_repo_total": _feature_dimension(bn(obs["rrp"]), step="W", horizons=VECTOR_HORIZONS_W,
+                                                 prior_n=520, per_year=52, change_pct=False,
+                                                 unit=" bn", decimals=0,
+                                                 value_fmt=lambda v: f"{v:,.1f}"),
+        "treasury_account": _feature_dimension(bn(obs["tga"]), step="W", horizons=VECTOR_HORIZONS_W,
+                                               prior_n=520, per_year=52, change_pct=False,
+                                               unit=" bn", decimals=0,
+                                               value_fmt=lambda v: f"{v:,.1f}"),
+        "net_liquidity": _feature_dimension({d: v for d, v in obs["net_liq"]}, step="W",
+                                            horizons=VECTOR_HORIZONS_W, prior_n=520, per_year=52,
+                                            change_pct=True, value_fmt=lambda v: f"{v:,.1f}"),
+    }
+    for d in dims.values():
+        d["unit"] = "USD bn"
+
+    legs = {}
+    for key, label in (("mbs", "Housing bonds"), ("cic", "Currency in circulation"),
+                       ("on_rrp", "Overnight reverse repo")):
+        o = obs[key]
+        if not o:
+            continue
+        v = o[-1][1] * 0.001
+        prior = [x * 0.001 for _, x in o[:-1]][-520:]
+        p = _pct_against(prior, v)
+        yoy = None
+        if len(o) > 52 and o[-1 - 52][1]:
+            yoy = (o[-1][1] / o[-1 - 52][1] - 1.0) * 100.0
+        legs[key] = {"label": label, "value_bn": round(v, 1), "percentile": p,
+                     "label_word": _bucket(p), "yoy_pct": None if yoy is None else round(yoy, 2),
+                     "window": _years_label(len(prior), 52)}
+
+    residual = None
+    if obs["liabc"]:
+        residual = obs["assets"][-1][1] - obs["liabc"][-1][1]
+    nl_resid = None
+    if obs["net_liq"] and obs["on_rrp"] and obs["tga"]:
+        calc = (obs["assets"][-1][1] - obs["on_rrp"][-1][1] - obs["tga"][-1][1]) * 0.001
+        nl_resid = obs["net_liq"][-1][1] - calc
+
+    chg13 = next((c.get("value") for c in dims["total_assets"]["changes"] if c["label"] == "3m"), None)
+    res_p = dims["reserves"]["percentile"]
+    onrrp_bn = obs["on_rrp"][-1][1] * 0.001 if obs["on_rrp"] else None
+    flags = []
+    if chg13 is not None:
+        flags.append({"id": "F1", "text": "Total assets 13-week change turns lower",
+                      "active": chg13 < 0, "value": round(chg13, 2), "unit": "%"})
+    if res_p is not None:
+        flags.append({"id": "F2", "text": "Reserves percentile at or below 20",
+                      "active": res_p <= 20, "value": res_p, "unit": "th"})
+    if onrrp_bn is not None:
+        flags.append({"id": "F3", "text": "Overnight reverse repo at or below USD 10bn",
+                      "active": onrrp_bn <= 10.0, "value": round(onrrp_bn, 1), "unit": "bn"})
+
+    rrp_bn = dims["reverse_repo_total"]["value"]
+    trap = (f"Two reverse repo figures exist. The total, {rrp_bn:,.1f}, includes foreign central banks. "
+            f"Net liquidity uses the overnight facility only, {onrrp_bn:,.1f}.")
+    other_assets = None
+    if obs["treasuries"] and obs["mbs"]:
+        other_assets = (obs["assets"][-1][1] - obs["treasuries"][-1][1] - obs["mbs"][-1][1]) * 0.001
+
+    label = dims["total_assets"]["label"] or "Mid"
+    scalars = {
+        "total_assets": _fmt2(dims["total_assets"]["value"]),
+        "total_assets_pct": _rank_text(dims["total_assets"]["percentile"]),
+        "treasuries": _fmt2(dims["treasuries"]["value"]),
+        "treasuries_pct": _rank_text(dims["treasuries"]["percentile"]),
+        "reserves": _fmt2(dims["reserves"]["value"]),
+        "reserves_pct": _rank_text(dims["reserves"]["percentile"]),
+        "rrp_total": _fmt2(rrp_bn),
+        "tga": _fmt2(dims["treasury_account"]["value"]),
+        "tga_pct": _rank_text(dims["treasury_account"]["percentile"]),
+        "net_liq": _fmt2(dims["net_liquidity"]["value"]),
+        "net_liq_pct": _rank_text(dims["net_liquidity"]["percentile"]),
+        "on_rrp": _fmt2(onrrp_bn),
+        "mbs": _fmt2(legs.get("mbs", {}).get("value_bn")),
+        "cic": _fmt2(legs.get("cic", {}).get("value_bn")),
+        "definition_trap": trap,
+        "assets_residual_usd_m": "n/a" if residual is None else f"{residual:,.0f}",
+    }
+    features = {
+        "dimensions": dims,
+        "legs": legs,
+        "flags": flags,
+        "identities": {"assets_minus_liabilities_capital_usd_m": None if residual is None else round(residual, 3),
+                       "net_liquidity_residual_usd_bn": None if nl_resid is None else round(nl_resid, 4)},
+        "composition": {"assets_usd_m": obs["assets"][-1][1],
+                        "liabilities_capital_usd_m": obs["liabc"][-1][1] if obs["liabc"] else None,
+                        "residual_usd_m": None if residual is None else round(residual, 3),
+                        "fault": None if residual is None else abs(residual) > 1.0,
+                        "other_assets_bn": None if other_assets is None else round(other_assets, 1)},
+        "definition_trap": trap,
+        "total_assets_bn": dims["total_assets"]["value"],
+        "total_assets_percentile": dims["total_assets"]["percentile"],
+        "reserves_percentile": res_p,
+        "on_rrp_bn": None if onrrp_bn is None else round(onrrp_bn, 1),
+        "scalars": scalars,
+    }
+    present = sum(1 for d in dims.values() if d["value"] is not None)
+    return {"label": label, "sublabel": None, "inputs": inputs, "missing": missing,
+            "features": features, "breadth": f"{present} of 6 core inputs present", "veto": False}
+
+
+def v4_external(book: Book, as_of: str) -> dict:
+    """US external vector, 04_US.md section 6. Dollar indexes are daily levels with percent changes;
+    trade and current account are quarterly, in percent of GDP with USD bn beside them; foreign
+    holdings of Treasuries are monthly, in USD bn. Identity: current account equals receipts minus
+    payments within USD 1bn."""
+    inputs, missing, missing_reasons = [], [], {}
+    broad = book.upto("US.S5.DOLLAR_BROAD_H10", as_of)
+    afe = book.upto("US.S5.DOLLAR_AFE", as_of)
+    eme = book.upto("US.S5.DOLLAR_EME", as_of)
+    exports = book.upto("US.S5.TRADE_EXPORTS", as_of)
+    imports = book.upto("US.S5.TRADE_IMPORTS", as_of)
+    ca = book.upto("US.S5.CURRENT_ACCOUNT", as_of)
+    rec = book.upto("US.S5.CA_RECEIPTS", as_of)
+    pay = book.upto("US.S5.CA_PAYMENTS", as_of)
+    gdpn = book.upto("US.S1.GDP_NOMINAL", as_of)
+    tic = book.upto("US.S6.TIC_TOTAL", as_of)
+    for sid, o in (("US.S5.DOLLAR_BROAD_H10", broad), ("US.S5.DOLLAR_AFE", afe),
+                   ("US.S5.DOLLAR_EME", eme), ("US.S5.TRADE_EXPORTS", exports),
+                   ("US.S5.TRADE_IMPORTS", imports), ("US.S5.CURRENT_ACCOUNT", ca),
+                   ("US.S5.CA_RECEIPTS", rec), ("US.S5.CA_PAYMENTS", pay),
+                   ("US.S1.GDP_NOMINAL", gdpn), ("US.S6.TIC_TOTAL", tic)):
+        if o:
+            inputs.append(_input(sid, o, round(o[-1][1], 3), {}, None))
+        else:
+            missing.append(sid)
+    for sid, reason in (("US.S6.FX_FORWARD", "missing: no free source"),
+                        ("US.S6.UST_10Y_GAP", "missing until a foreign curve is held"),
+                        ("US.S5.NET_INVESTMENT_POSITION", "not wired in v1.0")):
+        missing.append(sid)
+        missing_reasons[sid] = reason
+
+    ex_q = _quarters(book, "US.S5.TRADE_EXPORTS", as_of)
+    im_q = _quarters(book, "US.S5.TRADE_IMPORTS", as_of)
+    gdp_q = _quarters(book, "US.S1.GDP_NOMINAL", as_of)
+    ca_q = _quarters(book, "US.S5.CURRENT_ACCOUNT", as_of)
+    tb_q = {q: ex_q[q] - im_q[q] for q in ex_q if q in im_q}
+    tb_ratio_q = {q: tb_q[q] / gdp_q[q] * 100.0 for q in tb_q if gdp_q.get(q)}
+    ca_ratio_q = {q: ca_q[q] / gdp_q[q] * 100.0 for q in ca_q if gdp_q.get(q)}
+    tic_m = {d[:7]: v for d, v in tic}
+
+    dims = {
+        "dollar_broad": _pct_daily_dimension(broad),
+        "dollar_afe": _pct_daily_dimension(afe),
+        "dollar_eme": _pct_daily_dimension(eme),
+        "trade_balance": _feature_dimension(tb_ratio_q, step="Q", horizons=VECTOR_HORIZONS_Q,
+                                            prior_n=40, per_year=4, unit=" pp", decimals=2,
+                                            value_fmt=lambda v: f"{v:.2f}% of GDP"),
+        "current_account": _feature_dimension(ca_ratio_q, step="Q", horizons=VECTOR_HORIZONS_Q,
+                                              prior_n=40, per_year=4, unit=" pp", decimals=2,
+                                              value_fmt=lambda v: f"{v:.1f}% of GDP"),
+        "tic_holdings": _feature_dimension(tic_m, step="M", horizons=VECTOR_HORIZONS, prior_n=120,
+                                           per_year=12, change_pct=True, value_fmt=lambda v: f"{v:,.1f}"),
+    }
+    if tb_q:
+        q_last = sorted(tb_q)[-1]
+        dims["trade_balance"]["value_bn"] = round(tb_q[q_last] / 1000.0, 1)
+    if ca_q:
+        q_last = sorted(ca_q)[-1]
+        dims["current_account"]["value_bn"] = round(ca_q[q_last] / 1000.0, 1)
+
+    ca_resid = None
+    if ca and rec and pay:
+        ca_resid = ca[-1][1] - (rec[-1][1] - pay[-1][1])
+    broad_chg3 = next((c.get("value") for c in dims["dollar_broad"]["changes"] if c["label"] == "3m"), None)
+    broad_p = dims["dollar_broad"]["percentile"]
+    flags = []
+    if broad_chg3 is not None:
+        flags.append({"id": "F1", "text": "Broad dollar 3-month change at or above +1.5%",
+                      "active": broad_chg3 >= 1.5, "value": round(broad_chg3, 2), "unit": "%"})
+        flags.append({"id": "F2", "text": "Broad dollar 3-month change at or below -1.5%",
+                      "active": broad_chg3 <= -1.5, "value": round(broad_chg3, 2), "unit": "%"})
+    if broad_p is not None:
+        flags.append({"id": "F3", "text": "Broad dollar percentile at or above 80",
+                      "active": broad_p >= 80, "value": broad_p, "unit": "th"})
+        flags.append({"id": "F4", "text": "Broad dollar percentile at or below 20",
+                      "active": broad_p <= 20, "value": broad_p, "unit": "th"})
+
+    links = [
+        {"id": "L1", "from": "Current account", "to": "National saving minus investment", "kind": "identity"},
+        {"id": "L2", "from": "Dollar", "to": "Import prices", "kind": "hypothesis", "direction": "minus"},
+        {"id": "L3", "from": "Dollar", "to": "Emerging market currencies", "kind": "identity",
+         "note": "in part, since they are in the index"},
+        {"id": "L4", "from": "Oil and cocoa prices", "to": "Dollar", "kind": "association",
+         "direction": "minus", "tested": False},
+    ]
+
+    if not broad:
+        return {"label": "insufficient", "sublabel": None, "inputs": inputs, "missing": missing,
+                "features": {}, "breadth": "insufficient", "veto": False}
+    label = dims["dollar_broad"]["label"] or "Mid"
+    scalars = {
+        "broad": _fmt2(dims["dollar_broad"]["value"]),
+        "broad_pct": _rank_text(dims["dollar_broad"]["percentile"]),
+        "afe": _fmt2(dims["dollar_afe"]["value"]),
+        "afe_pct": _rank_text(dims["dollar_afe"]["percentile"]),
+        "eme": _fmt2(dims["dollar_eme"]["value"]),
+        "eme_pct": _rank_text(dims["dollar_eme"]["percentile"]),
+        "broad_chg3m": "n/a" if broad_chg3 is None else f"{broad_chg3:+.2f}",
+        "trade_balance_bn": "n/a" if not tb_q else f"{tb_q[sorted(tb_q)[-1]] / 1000.0:,.1f}",
+        "trade_balance_pct_gdp": _fmt2(dims["trade_balance"]["value"]),
+        "current_account_bn": "n/a" if not ca_q else f"{ca_q[sorted(ca_q)[-1]] / 1000.0:,.1f}",
+        "current_account_pct_gdp": _fmt2(dims["current_account"]["value"]),
+        "tic_bn": _fmt2(dims["tic_holdings"]["value"]),
+        "tic_pct": _rank_text(dims["tic_holdings"]["percentile"]),
+        "tic_window": dims["tic_holdings"].get("window"),
+    }
+    features = {
+        "dimensions": dims,
+        "flags": flags,
+        "identities": {"current_account_residual_usd_m": None if ca_resid is None else round(ca_resid, 3)},
+        "links": links,
+        "broad_dollar": dims["dollar_broad"]["value"],
+        "broad_dollar_percentile": broad_p,
+        "broad_dollar_chg3m": broad_chg3,
+        "scalars": scalars,
+    }
+    present = sum(1 for d in dims.values() if d["value"] is not None)
+    return {"label": label, "sublabel": None, "inputs": inputs, "missing": missing,
+            "missing_reasons": missing_reasons, "features": features,
+            "breadth": f"{present} of 6 core inputs present", "veto": False}
+
+
+OBJECT_RULES.append(
+    {"id": "US.V1.GROWTH", "tile": "growth_vector", "title": "US growth and labour", "fn": v1_growth,
+     "object": True,
+     "inputs": ["US.S1.GDP_REAL", "US.S1.GDI_REAL", "US.S1.PAYROLLS", "US.S1.UNRATE",
+                "US.S2.CLAIMS", "US.S1.HOURS_WEEKLY", "US.S1.PRODUCTIVITY",
+                "US.S1.GDP_CONSUMPTION", "US.S1.GDP_INVESTMENT", "US.S1.GDP_GOVERNMENT",
+                "US.S1.GDP_NET_EXPORTS", "US.S1.REAL_INCOME_LESS_TRANSFERS", "US.S1.REAL_CONSUMPTION",
+                "US.S1.JOLTS_OPENINGS_RATE"],
+     "text": "US growth and labour vector (04_US.md section 2). Words in vectors: High at or above the 80th percentile, Low at or below the 20th, else Mid; ten years, excluding today, or the full history if shorter, with the length printed. A change smaller than the median absolute change for that horizon reads 'little changed'. Dimensions: Output: real GDP, q/q annual rate, percentile of 40 quarters, last four quarters shown. Income: real gross domestic income, same form. Jobs: payrolls, 3-month average change in thousands. Slack: unemployment rate; when the word is Low the row prints 'Low rate, little slack'. Claims: percentile of the 4-week average. Hours: average weekly hours, total private. Productivity: output per hour, y/y. Composition: GDP growth equals consumption plus investment plus government plus net exports, in percentage points; a residual above 0.1 is a data fault and blocks the block. Flags F1 to F9: payroll 3-month average at or above 50k and 100k; GDP 2-quarter average below 2.0 and 1.0 percent; unemployment 3-month change above 0 and at +0.3 points; claims percentile above 40 and at 80; Sahm gap at 0.50. Headline word: percentile of real GDP q/q annual rate."},
+)
+
+OBJECT_RULES.append(
+    {"id": "US.V5.BALANCE_SHEET", "tile": "balance_sheet_vector", "title": "US balance sheet",
+     "fn": v5_balance_sheet, "object": True,
+     "inputs": ["US.S4.FED_ASSETS_H41", "US.S6.H41_TREASURIES", "US.S6.H41_MBS",
+                "US.S6.H41_RESERVES", "US.S6.H41_RRP_TOTAL", "US.S6.H41_ON_RRP",
+                "US.S6.H41_TGA", "US.S6.H41_CIC", "US.S4.NET_LIQ", "US.S6.H41_TOTAL_LIABC"],
+     "text": "US balance sheet vector (04_US.md section 5). Words in vectors: High at or above the 80th percentile, Low at or below the 20th, else Mid; ten years, excluding today, or the full history if shorter, with the length printed. A change smaller than the median absolute change for that horizon reads 'little changed'. Dimensions, USD bn, Wednesday levels: Total assets; Treasuries; Reserves; Reverse repo, total; Treasury account; Net liquidity. Reverse repo and the Treasury account show changes in USD bn; the rest show percent changes. Legs: housing bonds, currency in circulation, overnight reverse repo. Identity: total assets equals total liabilities and capital within USD 1 million; a larger residual is a data fault. Net liquidity equals total assets minus overnight reverse repo minus the Treasury account. Flags F1 to F3: total assets 13-week change turns lower; reserves percentile at or below 20; overnight reverse repo at or below USD 10bn. Headline word: percentile of total assets."},
+)
+
+OBJECT_RULES.append(
+    {"id": "US.V4.EXTERNAL", "tile": "external_vector", "title": "US external and the dollar",
+     "fn": v4_external, "object": True,
+     "inputs": ["US.S5.DOLLAR_BROAD_H10", "US.S5.DOLLAR_AFE", "US.S5.DOLLAR_EME",
+                "US.S5.TRADE_EXPORTS", "US.S5.TRADE_IMPORTS", "US.S5.CURRENT_ACCOUNT",
+                "US.S5.CA_RECEIPTS", "US.S5.CA_PAYMENTS", "US.S1.GDP_NOMINAL", "US.S6.TIC_TOTAL"],
+     "text": "US external vector (04_US.md section 6). Words in vectors: High at or above the 80th percentile, Low at or below the 20th, else Mid; ten years, excluding today, or the full history if shorter, with the length printed. A change smaller than the median absolute change for that horizon reads 'little changed'. Dimensions: Dollar, broad; Dollar, advanced economies; Dollar, emerging markets, each a daily index with percent changes; Goods and services balance, exports minus imports, percent of GDP; Current account, percent of GDP with USD bn beside it; Foreign holdings of Treasuries, USD bn, full window printed. Identity: current account equals receipts minus payments within USD 1bn. Flags F1 to F4: broad dollar 3-month change at or above +1.5 percent or at or below -1.5 percent; broad dollar percentile at or above 80 or at or below 20. Headline word: percentile of the broad dollar."},
+)
+
+
 def rule_hash(rule: dict) -> str:
     return hashlib.sha256(canonical({"id": rule["id"], "version": RULE_VERSION, "text": rule["text"],
                                      "inputs": rule["inputs"]}).encode("utf-8")).hexdigest()

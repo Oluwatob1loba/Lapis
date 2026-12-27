@@ -134,6 +134,45 @@ def fetch_effr(start: str, end: str) -> list[dict]:
              "status": 200, "rows": rows}]
 
 
+def fetch_effr_many(columns: dict[str, str], start: str, end: str) -> dict[str, list[dict]]:
+    """One NY Fed EFFR answer feeds EFFR and the target range bounds.
+    columns: {series_id: json field}, for example percentRate, targetRateFrom, targetRateTo."""
+    url = f"https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate={start}&endDate={end}"
+    with _client() as c:
+        r = c.get(url)
+        r.raise_for_status()
+    data = r.json()
+    out: dict[str, list[dict]] = {}
+    for sid, field in columns.items():
+        rows = []
+        for x in data.get("refRates", []):
+            d = x.get("effectiveDate")
+            v = x.get(field)
+            if d and v is not None:
+                rows.append((d, None, float(v), "ok", None))
+        rows.sort()
+        out[sid] = [{"endpoint": "nyfed_effr", "url": url, "content": r.content,
+                     "ctype": "application/json", "status": 200, "rows": rows}]
+    return out
+
+
+def fetch_sofr(start: str, end: str) -> list[dict]:
+    url = f"https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate={start}&endDate={end}"
+    with _client() as c:
+        r = c.get(url)
+        r.raise_for_status()
+    data = r.json()
+    rows = []
+    for x in data.get("refRates", []):
+        d = x.get("effectiveDate")
+        v = x.get("percentRate")
+        if d and v is not None:
+            rows.append((d, None, float(v), "ok", None))
+    rows.sort()
+    return [{"endpoint": "nyfed_sofr", "url": url, "content": r.content, "ctype": "application/json",
+             "status": 200, "rows": rows}]
+
+
 def fetch_onrrp(start: str, end: str) -> list[dict]:
     url = ("https://markets.newyorkfed.org/api/rp/reverserepo/propositions/search.json"
            f"?startDate={start}&endDate={end}")
@@ -264,10 +303,18 @@ def fetch_bls_flat(series_ids: list[str], program: str, filename: str) -> dict[s
             if len(p) < 4:
                 continue
             year, period = p[1].strip(), p[2].strip()
-            if not period.startswith("M") or period == "M13":
+            if period.startswith("M"):
+                if period == "M13":
+                    continue
+                month = int(period[1:])
+            elif period.startswith("Q"):
+                q = int(period[1:])
+                if q not in (1, 2, 3, 4):
+                    continue
+                month = q * 3
+            else:
                 continue
             try:
-                month = int(period[1:])
                 val = float(p[3].strip().replace(",", ""))
             except ValueError:
                 continue
@@ -493,6 +540,8 @@ MISSING_SENTINEL = "-999999"
 H41_SPECS = {
     "total_assets": ("Assets", "Total Assets", "Total", "Total assets",
                      "Wednesday level", "Weekly (Wednesday)"),
+    "total_liabc": ("Liabilities and Capital", "Total Liabilities and Capital", "Total",
+                    "Total liabilities and capital", "Wednesday level", "Weekly (Wednesday)"),
     "treasuries": ("Assets", "Securities Held Outright", "Total", "U.S. Treasury securities",
                    "Wednesday level", "Weekly (Wednesday)"),
     "mbs": ("Assets", "Securities Held Outright", "Total", "Mortgage-backed securities",

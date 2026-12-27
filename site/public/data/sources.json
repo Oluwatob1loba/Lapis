@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-27T22:48:24Z",
+ "generated_at": "2026-12-27T23:16:24Z",
  "sources": [
   {
    "name": "BEA",
@@ -29,6 +29,15 @@
    "health": "live"
   },
   {
+   "name": "BEA",
+   "adapter": "bea_nipa",
+   "url": null,
+   "series": 14,
+   "latest": "2026-11-01",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
    "name": "BLS",
    "adapter": "bls",
    "url": "https://www.bls.gov/",
@@ -41,7 +50,7 @@
    "name": "BLS",
    "adapter": "bls_flat",
    "url": "https://download.bls.gov/pub/time.series/",
-   "series": 7,
+   "series": 10,
    "latest": "2026-11-01",
    "terms": "Not read for v1.0. The public site shows derived values and the source link.",
    "health": "live"
@@ -77,7 +86,7 @@
    "name": "Fed H.4.1",
    "adapter": "fed_h41",
    "url": "https://www.federalreserve.gov/releases/h41/current/h41.htm",
-   "series": 8,
+   "series": 9,
    "latest": "2026-12-16",
    "terms": "Not read for v1.0. The public site shows derived values and the source link.",
    "health": "live"
@@ -95,7 +104,7 @@
    "name": "NY Fed",
    "adapter": "nyfed_effr",
    "url": "https://www.newyorkfed.org/markets/reference-rates/effr",
-   "series": 1,
+   "series": 3,
    "latest": "2026-12-23",
    "terms": "Not read for v1.0. The public site shows derived values and the source link.",
    "health": "live"
@@ -106,6 +115,15 @@
    "url": "https://www.newyorkfed.org/markets/desk-operations/reverse-repo",
    "series": 1,
    "latest": "2026-12-24",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "NY Fed",
+   "adapter": "nyfed_sofr",
+   "url": null,
+   "series": 1,
+   "latest": "2026-12-23",
    "terms": "Not read for v1.0. The public site shows derived values and the source link.",
    "health": "live"
   },

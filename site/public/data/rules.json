@@ -120,6 +120,73 @@
     "US.S6.UST_10Y_REAL"
    ],
    "sha256": "84aafb35f3b4361ee61a3b8fae50804228325adcbed3949784adfe6655085aaf"
+  },
+  {
+   "id": "US.V1.GROWTH",
+   "version": "1.0",
+   "title": "US growth and labour",
+   "tile": null,
+   "kind": "object",
+   "text": "US growth and labour vector (04_US.md section 2). Words in vectors: High at or above the 80th percentile, Low at or below the 20th, else Mid; ten years, excluding today, or the full history if shorter, with the length printed. A change smaller than the median absolute change for that horizon reads 'little changed'. Dimensions: Output: real GDP, q/q annual rate, percentile of 40 quarters, last four quarters shown. Income: real gross domestic income, same form. Jobs: payrolls, 3-month average change in thousands. Slack: unemployment rate; when the word is Low the row prints 'Low rate, little slack'. Claims: percentile of the 4-week average. Hours: average weekly hours, total private. Productivity: output per hour, y/y. Composition: GDP growth equals consumption plus investment plus government plus net exports, in percentage points; a residual above 0.1 is a data fault and blocks the block. Flags F1 to F9: payroll 3-month average at or above 50k and 100k; GDP 2-quarter average below 2.0 and 1.0 percent; unemployment 3-month change above 0 and at +0.3 points; claims percentile above 40 and at 80; Sahm gap at 0.50. Headline word: percentile of real GDP q/q annual rate.",
+   "inputs": [
+    "US.S1.GDP_REAL",
+    "US.S1.GDI_REAL",
+    "US.S1.PAYROLLS",
+    "US.S1.UNRATE",
+    "US.S2.CLAIMS",
+    "US.S1.HOURS_WEEKLY",
+    "US.S1.PRODUCTIVITY",
+    "US.S1.GDP_CONSUMPTION",
+    "US.S1.GDP_INVESTMENT",
+    "US.S1.GDP_GOVERNMENT",
+    "US.S1.GDP_NET_EXPORTS",
+    "US.S1.REAL_INCOME_LESS_TRANSFERS",
+    "US.S1.REAL_CONSUMPTION",
+    "US.S1.JOLTS_OPENINGS_RATE"
+   ],
+   "sha256": "252f3df963d29ab8f9ed6c37377551203b670a7fbbdf75f8fabf27c00276211d"
+  },
+  {
+   "id": "US.V5.BALANCE_SHEET",
+   "version": "1.0",
+   "title": "US balance sheet",
+   "tile": null,
+   "kind": "object",
+   "text": "US balance sheet vector (04_US.md section 5). Words in vectors: High at or above the 80th percentile, Low at or below the 20th, else Mid; ten years, excluding today, or the full history if shorter, with the length printed. A change smaller than the median absolute change for that horizon reads 'little changed'. Dimensions, USD bn, Wednesday levels: Total assets; Treasuries; Reserves; Reverse repo, total; Treasury account; Net liquidity. Reverse repo and the Treasury account show changes in USD bn; the rest show percent changes. Legs: housing bonds, currency in circulation, overnight reverse repo. Identity: total assets equals total liabilities and capital within USD 1 million; a larger residual is a data fault. Net liquidity equals total assets minus overnight reverse repo minus the Treasury account. Flags F1 to F3: total assets 13-week change turns lower; reserves percentile at or below 20; overnight reverse repo at or below USD 10bn. Headline word: percentile of total assets.",
+   "inputs": [
+    "US.S4.FED_ASSETS_H41",
+    "US.S6.H41_TREASURIES",
+    "US.S6.H41_MBS",
+    "US.S6.H41_RESERVES",
+    "US.S6.H41_RRP_TOTAL",
+    "US.S6.H41_ON_RRP",
+    "US.S6.H41_TGA",
+    "US.S6.H41_CIC",
+    "US.S4.NET_LIQ",
+    "US.S6.H41_TOTAL_LIABC"
+   ],
+   "sha256": "e01eda0adbb01ef34d855bb8fc2badbd759f1daa7eff012120ebfeb664e35d41"
+  },
+  {
+   "id": "US.V4.EXTERNAL",
+   "version": "1.0",
+   "title": "US external and the dollar",
+   "tile": null,
+   "kind": "object",
+   "text": "US external vector (04_US.md section 6). Words in vectors: High at or above the 80th percentile, Low at or below the 20th, else Mid; ten years, excluding today, or the full history if shorter, with the length printed. A change smaller than the median absolute change for that horizon reads 'little changed'. Dimensions: Dollar, broad; Dollar, advanced economies; Dollar, emerging markets, each a daily index with percent changes; Goods and services balance, exports minus imports, percent of GDP; Current account, percent of GDP with USD bn beside it; Foreign holdings of Treasuries, USD bn, full window printed. Identity: current account equals receipts minus payments within USD 1bn. Flags F1 to F4: broad dollar 3-month change at or above +1.5 percent or at or below -1.5 percent; broad dollar percentile at or above 80 or at or below 20. Headline word: percentile of the broad dollar.",
+   "inputs": [
+    "US.S5.DOLLAR_BROAD_H10",
+    "US.S5.DOLLAR_AFE",
+    "US.S5.DOLLAR_EME",
+    "US.S5.TRADE_EXPORTS",
+    "US.S5.TRADE_IMPORTS",
+    "US.S5.CURRENT_ACCOUNT",
+    "US.S5.CA_RECEIPTS",
+    "US.S5.CA_PAYMENTS",
+    "US.S1.GDP_NOMINAL",
+    "US.S6.TIC_TOTAL"
+   ],
+   "sha256": "4832e6ce96652a366e8dce12f6e6af25e6f6c7dc6b17ec5847b34e7a20f487d4"
   }
  ],
  "pairs": [

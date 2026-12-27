@@ -52,15 +52,24 @@ REFERENCE = {
 # Object rules (docs/13, 04_US.md). Reported separately from the five tile rules.
 OBJECT_ORDINAL = {
     "US.R1.RATES": {"Low": -1, "Mid": 0, "High": 1},
+    "US.V1.GROWTH": {"Low": -1, "Mid": 0, "High": 1},
     "US.V2.INFLATION": {"Low": -1, "Mid": 0, "High": 1},
+    "US.V4.EXTERNAL": {"Low": -1, "Mid": 0, "High": 1},
+    "US.V5.BALANCE_SHEET": {"Low": -1, "Mid": 0, "High": 1},
 }
 OBJECT_TRIAL = {
     "US.R1.RATES": "RT-US-007",
+    "US.V1.GROWTH": "RT-US-008",
     "US.V2.INFLATION": "RT-US-009",
+    "US.V4.EXTERNAL": "RT-US-011",
+    "US.V5.BALANCE_SHEET": "RT-US-012",
 }
 OBJECT_REFERENCE = {
     "US.R1.RATES": ("ust10y_level", "10-year nominal yield level, percent"),
+    "US.V1.GROWTH": ("gdp_qq", "Real GDP, q/q annual rate, percent"),
     "US.V2.INFLATION": ("core_cpi_ann3m", "Core CPI 3-month annualized rate, percent"),
+    "US.V4.EXTERNAL": ("broad_dollar", "Broad nominal dollar index level"),
+    "US.V5.BALANCE_SHEET": ("total_assets_bn", "Total assets, USD bn"),
 }
 
 VINTAGE_NOTE = ("Latest-vintage values with publication dates from agency release calendars or first-seen "
