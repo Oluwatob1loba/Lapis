@@ -8,13 +8,15 @@ Date: 27 December 2026. This file records where the build is and what the next s
 - Step 5 checkpoint: two builds in a row add no trial row; a backup restore test passed before pruning; 55 tests pass; six frozen hashes unchanged; board and rate page clean at 1280 and 420 px; steps 4 and 5 pushed (`18e75ec`).
 - Step 6: route test from the laptop. 70 addresses opened once, 51 works, 19 blocked, 0 changed; 62 samples in `research/samples/`; full ledger, terms sentences, U-to-R resolutions and OPEN answers or defaults in `research/route_test_v1.md`. No adapter written. Step 6 is local only, not pushed.
 
-## Next: step 7, object template from config
+- Step 7: object template from config. `config/objects/US.OBJ.RATES.toml` and `desk/objects.py` write `site/public/data/objects/US.OBJ.RATES.json` from `desk/export.py`; shared blocks in `site/src/components/object/` and one `ObjectPage.svelte` draw them in order; `RatesComplex.svelte` removed. Step 7 checkpoint: 588 visible words at 1280 by 800 (under 700), 8 of 8 lines above the fold at 1280 and 6 of 8 at 420 by 900, all observed values and the benchmark unchanged, 63 Python tests plus 4 Playwright tests pass, six frozen hashes unchanged. Step 7 is marked ship; steps 6 and 7 push together fast-forward.
 
-Work. `config/objects/US.OBJ.RATES.toml` (definition, eight line templates with a second form for missing data, dimensions, legs, gaps, composition, links, change list). `desk/export.py` writes `objects/<id>.json` including the eight lines as text. Shared blocks in `site/src/components/object/` (ObjectHeader, EightLines, VectorStrip, HorizonRow, MainChart, CrossSection, Composition, Links, Certainty, PricedIn, ReadChange, LegTable, RulePanel, StateBadge, GapRow) and one `ObjectPage.svelte` in order. Move the rate page onto it and remove `RatesComplex.svelte` when every fact appears. Charts: 10-year window, 20 and 80 lines, keyboard, text readout, table view. Colour and type changes in `site/src/app.css`. Playwright as a dev dependency and `site/tests/`.
+## Next: step 8, desk shell
 
-Tests. `TEST-OBJECT-PAGE`, `TEST-FIRST-SCREEN`, `TEST-WORD-BUDGET`, `TEST-STATES`, `TEST-RP-A11Y`, `TEST-RP-CLICKS`, `TEST-NEUTRAL-COLOUR`, `TEST-PLAYWRIGHT`.
+Work. All 40 routes and five redirects in `site/src/App.svelte` and `site/src/lib/routes.js`. Header, path line, footer, search. The board as a state table, `site/src/components/Board.svelte`. Four homes, one component. Pages with no data show "Not built": the seven questions, question 1 copy, planned legs, and the step number. Short first versions of the eight reference pages; links, calendar and glossary reuse what exists. Help strip. Data: `board.json` in the new shape from `desk/export.py`; `config/objects/*.toml` stubs with name, definition and place for all 27.
 
-Checkpoint. The rate page renders from config, under 700 visible words, with the same numbers as before.
+Tests. `TEST-PAGE-COUNT`, `TEST-BOARD-MATRIX`, `TEST-STATES`, `TEST-PLAYWRIGHT` on all routes.
+
+Checkpoint. A stranger who opens the site can say what the whole desk covers and what is not built.
 
 ## Standing rules for every step
 

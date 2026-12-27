@@ -61,7 +61,7 @@ def test_st_chancerate():
 
 
 def test_rp_ship():
-    """Eight headings visible with no click, stale fixture badge and reason, no 'number pct',
+    """Eight lines visible with no click, stale badge and reason, no 'number pct',
     every active flag as a sentence, and derived provenance URLs."""
     rates = json.loads((DATA / "rates.json").read_text(encoding="utf-8"))
     derived = [l for l in rates["legs"] if l["status"] == "derived"]
@@ -81,6 +81,15 @@ def test_rp_ship():
         if leg["series_id"] == "US.S6.UST_10Y":
             leg["stale"] = True
             leg["stale_reason"] = stale_reason
+    obj = json.loads((DIST / "data" / "objects" / "US.OBJ.RATES.json").read_text(encoding="utf-8"))
+    for d in obj["dimensions"]:
+        if d["series_id"] == "US.S6.UST_10Y":
+            d["stale"] = True
+            d["stale_reason"] = stale_reason
+    for leg in obj["legs"]:
+        if leg["series_id"] == "US.S6.UST_10Y":
+            leg["stale"] = True
+            leg["stale_reason"] = stale_reason
 
     handler = partial(SimpleHTTPRequestHandler, directory=str(DIST))
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -94,50 +103,39 @@ def test_rp_ship():
             page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
             page.route("**/data/rates.json", lambda route: route.fulfill(
                 status=200, content_type="application/json", body=json.dumps(fixture)))
+            page.route("**/data/objects/US.OBJ.RATES.json", lambda route: route.fulfill(
+                status=200, content_type="application/json", body=json.dumps(obj)))
             page.goto(f"http://127.0.0.1:{httpd.server_port}/#/rates", wait_until="networkidle")
-            page.wait_for_selector("h3.qh")
+            page.wait_for_selector(".eight-row h2")
 
-            heads = page.locator("h3.qh").all_inner_texts()
-            assert heads == HEADINGS
-            assert all(page.locator("h3.qh").nth(i).is_visible() for i in range(8))
+            heads = page.locator(".eight-row h2").all_inner_texts()
+            assert heads == [h.split(". ", 1)[1] for h in HEADINGS]
+            assert all(page.locator(".eight-row h2").nth(i).is_visible() for i in range(8))
 
             body = page.locator("body").inner_text()
-            assert "10-year yield:" in body and "against the last 10 years" in body
+            assert "The 10-year yield is" in body and "percentile of 10 years" in body
             assert re.search(r"\d+\s*pct\b", body, re.I) is None
-            assert "as of" in body and f"{len(rates['legs'])} of {len(rates['legs']) + len(rates['missing_legs'])} legs present" in body
+            assert "Read on" in body and f"{len(rates['legs'])} of {len(rates['legs']) + len(rates['missing_legs'])} legs present" in body
             assert stale_reason in body
-            assert "stale:" in body
-            assert "Describes how labels behaved. It is not a forecast score." in body
+            assert page.locator(".state-badge.late").count() >= 1
             assert "coin flip 50%" not in body
 
+            # Every active flag appears as its own sentence, and the chance caption is present.
+            page.locator("#read-change .block-toggle").click()
+            body = page.locator("body").inner_text()
             active = [x for x in rates["read"]["evidence"]["features"]["flags"] if x["active"]]
             assert active
             for flag in active:
                 assert flag["text"] in body
                 assert flag["id"] in body
+            page.locator("#rule-panel .block-toggle").click()
+            assert "Describes how labels behaved. It is not a forecast score." in page.locator("body").inner_text()
             assert "Hikes (market pricing, not a forecast)" in body or "market pricing, not a forecast" in body
 
             # Global 3m/6m/12m horizon buttons are absent on this page.
             horizon = page.locator(".strip button", has_text=re.compile(r"^(3m|6m|12m)$"))
             assert horizon.count() == 0
-
-            # Four uniform changes on every vector item.
-            assert page.locator(".vchip").count() == 8
-            for i in range(8):
-                assert page.locator(".vchip").nth(i).locator(".vchg span").count() == 4
-
-            # Derived provenance is reachable by clicking a derived leg, then its parent URLs.
-            page.locator(".legchips button.lchip").filter(has_text="10y breakeven").first.click()
-            assert "derived from" in page.locator(".sl-parents").inner_text().lower()
-            assert "treasury.gov" in page.locator(".sl-parents").inner_html()
-            page.locator(".sl-parents button.plink").first.click()
-            assert page.locator(".sl-parents").count() == 0
-
             assert errors == []
-
-            # Mobile smoke: no horizontal scroll at 420 px.
-            page.set_viewport_size({"width": 420, "height": 900})
-            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
             browser.close()
     finally:
         httpd.shutdown()

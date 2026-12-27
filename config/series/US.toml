@@ -910,6 +910,7 @@ note = "Approximate five-year forward five years ahead from the 5y and 10y par y
 
 [[series]]
 id = "US.S6.SPREAD_2S10S"
+display = "bp"
 title = "2s10s spread"
 role = "feature"
 units = "percent"
@@ -932,6 +933,7 @@ note = "10y minus 2y, percentage points. Multiply by 100 for basis points."
 
 [[series]]
 id = "US.S6.SPREAD_3M10Y"
+display = "bp"
 title = "3m10y spread"
 role = "feature"
 units = "percent"
@@ -954,6 +956,7 @@ note = "10y minus 3m, percentage points."
 
 [[series]]
 id = "US.S6.SPREAD_5S30S"
+display = "bp"
 title = "5s30s spread"
 role = "feature"
 units = "percent"
@@ -976,6 +979,7 @@ note = "30y minus 5y, percentage points."
 
 [[series]]
 id = "US.S6.CURV_2S5S10S"
+display = "bp"
 title = "2s5s10s curvature"
 role = "feature"
 units = "percent"

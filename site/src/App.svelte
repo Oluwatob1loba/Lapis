@@ -1,13 +1,12 @@
 <script>
   import { onMount } from "svelte";
-  import { loadAll } from "./lib/data.js";
+  import { loadAll, loadFirstScreen, loadObject } from "./lib/data.js";
   import { makeAnnotator } from "./lib/annotate.js";
   import { fmtDate, fmtDateTime, shortName } from "./lib/format.js";
   import GlossaryTip from "./components/GlossaryTip.svelte";
   import Board from "./components/Board.svelte";
   import InflationCockpit from "./components/InflationCockpit.svelte";
-  import RatesPanel from "./components/RatesPanel.svelte";
-  import RatesComplex from "./components/RatesComplex.svelte";
+  import ObjectPage from "./components/object/ObjectPage.svelte";
   import ReleaseLedger from "./components/ReleaseLedger.svelte";
   import GlossaryPage from "./components/GlossaryPage.svelte";
   import RulePanel from "./components/RulePanel.svelte";
@@ -29,27 +28,34 @@
   let ruleTile = $state(null);
 
   onMount(async () => {
-    try {
-      data = await loadAll();
-    } catch (e) {
-      error = String(e.message || e);
-    }
     const setRoute = () => {
       const h = (location.hash || "#/board").replace(/^#\/?/, "");
       route = ROUTES.includes(h) ? h : "board";
     };
     setRoute();
     window.addEventListener("hashchange", setRoute);
+    try {
+      if (route === "rates") {
+        // First screen is one object file plus board and glossary, under 300 KB.
+        data = await loadFirstScreen();
+        loadAll().then((full) => { if (full.objects) data = { ...full, objects: full.objects }; else data = full; })
+          .catch(() => {});
+      } else {
+        data = await loadAll();
+      }
+    } catch (e) {
+      error = String(e.message || e);
+    }
   });
 
   let board = $derived(data ? data.board : null);
-  let seriesMap = $derived(data ? Object.fromEntries(data.series.series.map((s) => [s.id, s])) : {});
+  let seriesMap = $derived(data?.series ? Object.fromEntries(data.series.series.map((s) => [s.id, s])) : {});
   let provByTile = $derived(
-    data ? Object.fromEntries(data.provenance.tiles.map((p) => [p.tile, p])) : {}
+    data?.provenance ? Object.fromEntries(data.provenance.tiles.map((p) => [p.tile, p])) : {}
   );
-  let ruleById = $derived(data ? Object.fromEntries(data.rules.rules.map((r) => [r.id, r])) : {});
-  let annotate = $derived(data ? makeAnnotator(data.glossary.terms) : (s) => String(s ?? ""));
-  let core = $derived(data ? data.series.series.filter((s) => s.role === "core") : []);
+  let ruleById = $derived(data?.rules ? Object.fromEntries(data.rules.rules.map((r) => [r.id, r])) : {});
+  let annotate = $derived(data?.glossary ? makeAnnotator(data.glossary.terms) : (s) => String(s ?? ""));
+  let core = $derived(data?.series ? data.series.series.filter((s) => s.role === "core") : []);
   let missingCore = $derived(core.filter((s) => !s.latest && s.policy !== "ephemeral"));
   let present = $derived(core.length - missingCore.length);
   let tiles = $derived(board ? board.tiles : []);
@@ -102,16 +108,16 @@
         {seriesMap}
         {provByTile}
         {annotate}
-        benchmarks={data.benchmarks.rules}
+        benchmarks={data.benchmarks ? data.benchmarks.rules : []}
         onRule={(t) => (ruleTile = t)}
       />
     {:else if route === "inflation"}
       <InflationCockpit {board} {seriesMap} />
     {:else if route === "rates"}
-      {#if data.rates}
-        <RatesComplex rates={data.rates} {seriesMap} {board} {annotate} terms={data.glossary.terms} />
+      {#if data.objects && data.objects["US.OBJ.RATES"]}
+        <ObjectPage obj={data.objects["US.OBJ.RATES"]} {seriesMap} />
       {:else}
-        <RatesPanel {board} {seriesMap} />
+        <div class="strip">Loading the rate complex...</div>
       {/if}
     {:else if route === "edges"}
       <EdgesPanel graph={data.graph} {annotate} />

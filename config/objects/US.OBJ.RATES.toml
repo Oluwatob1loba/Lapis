@@ -1,0 +1,269 @@
+# Object template for the US rate complex. Step 7 of the whole-product return.
+# Every number in the eight lines is filled from the store by desk/export.py.
+# Frozen rule: US.R1.RATES version 1.0, hash 0424e71f5720ec7ea86f468802b088dbbb0e00f256053dbd259b4206adfe5683.
+
+id = "US.OBJ.RATES"
+place = "United States"
+route = "#/rates"
+title = "US rate complex"
+definition = "What the US government pays to borrow, from overnight to 30 years."
+question1 = "What it costs the US government to borrow, from overnight to 30 years, and the parts that cost is made of. Most other interest rates in dollars are set with these as a base. This page is about the whole set, with the 10-year yield as the anchor."
+rule_id = "US.R1.RATES"
+trial_id = "RT-US-007"
+main_series = "US.S6.UST_10Y"
+window_years = 10
+percentile_window_years = 10
+word_budget = 700
+line_words_max = 25
+source_of_numbers = "data/desk.sqlite and site/public/data/rates.json"
+
+# Eight lines on the first screen, in order. Each has a second form for missing data.
+[[eight_lines]]
+id = "q1"
+question = "What is it?"
+block = "object-header"
+template = "US government borrowing costs from overnight to 30 years. {part_count} parts, {leg_count} of {leg_total} legs present."
+missing = "US government borrowing costs from overnight to 30 years. The leg count is not available at {as_of}."
+requires = ["leg_count", "leg_total"]
+
+[[eight_lines]]
+id = "q2"
+question = "Where does it stand?"
+block = "vector-strip"
+template = "The 10-year yield is {y10}% ({y10_position}), {y10_word}. Real {real}%, breakeven {be}%."
+missing = "The 10-year yield is not published for {as_of}. No substitute is shown. See the leg table for the reason."
+requires = ["y10", "y10_position", "y10_word"]
+
+[[eight_lines]]
+id = "q3"
+question = "Which way is it going?"
+block = "main-chart"
+template = "Over 63 trading days the 10-year is {momentum_word} ({momentum_bp} bp). Real {real_bp} bp, breakeven {be_bp} bp. Curve {curve_momentum_word}."
+missing = "Direction is not scored while the 10-year is missing. No substitute is shown."
+requires = ["momentum_word", "momentum_bp"]
+
+[[eight_lines]]
+id = "q4"
+question = "What is it made of?"
+block = "composition"
+template = "10-year nominal {y10}% = real {real}% + inflation compensation {be}%, residual {resid} pp. Risk-neutral {rn}% plus term premium {tp}% is a model split."
+missing = "The 10-year split is not available while the nominal, real or breakeven leg is missing."
+requires = ["y10", "real", "be", "resid"]
+
+[[eight_lines]]
+id = "q5"
+question = "What is moving it?"
+block = "links"
+template = "{link_count} links are listed: {identity_count} arithmetic identities, {hypothesis_count} hypotheses. None is proven to be a cause."
+missing = "No link list is available at {as_of}."
+requires = ["link_count"]
+
+[[eight_lines]]
+id = "q6"
+question = "How sure are we?"
+block = "certainty"
+template = "Yields are not revised. Term premium {tp}% is a model estimate. {leg_count} of {leg_total} legs present, {stale_count} stale, {missing_count} missing."
+missing = "The leg count and term premium are not available at {as_of}."
+requires = ["leg_count", "leg_total"]
+
+[[eight_lines]]
+id = "q7"
+question = "What is priced in?"
+block = "priced-in"
+template = "2-year is {gap_bp} bp above the policy rate ({priced_word}). 1y1y {fwd1y1y}%, 5y5y {fwd5y5y}%."
+missing = "Market pricing is not available while the policy rate or forward legs are missing."
+requires = ["gap_bp", "priced_word"]
+
+[[eight_lines]]
+id = "q8"
+question = "What would change this read?"
+block = "read-change"
+template = "{change_conditions}. {active_flag_count} of {flag_count} active now."
+missing = "Change conditions are not scored while the 10-year is missing."
+requires = ["change_conditions", "flag_count"]
+
+# VectorStrip: one row per dimension. Formatting and tooltips are shared by all objects.
+[[dimensions]]
+key = "level"
+label = "10y nominal"
+series_id = "US.S6.UST_10Y"
+word_key = "level"
+tip_plain = "The 10-year Treasury yield, the anchor leg of the complex."
+tip_how = "Percentile of the last ten years: 80 or above reads High, 20 or below reads Low, in between Mid. It describes the level, not the direction."
+tip_technical = "US.S6.UST_10Y, Treasury daily par yield curve. Rule US.R1.RATES v1.0."
+
+[[dimensions]]
+key = "real"
+label = "10y real"
+series_id = "US.S6.UST_10Y_REAL"
+word_key = "real"
+glossary_id = "real_yield"
+tip_plain = "The 10-year TIPS yield, inflation-adjusted."
+tip_how = "Percentile of the last ten years: 80 or above reads High, 20 or below reads Low."
+tip_technical = "US.S6.UST_10Y_REAL, Treasury TIPS real yield."
+
+[[dimensions]]
+key = "breakeven"
+label = "10y breakeven"
+series_id = "US.S6.BREAKEVEN_10Y"
+word_key = "breakeven"
+glossary_id = "breakeven"
+tip_plain = "10-year nominal minus 10-year real."
+tip_how = "Percentile of the last ten years. Not a forecast."
+tip_technical = "US.S6.BREAKEVEN_10Y, derived from nominal and real."
+
+[[dimensions]]
+key = "term_premium"
+label = "10y term premium"
+series_id = "US.S6.TERM_PREM_10Y"
+word_key = "term_premium"
+glossary_id = "term_premium"
+tip_plain = "The extra yield investors ask for to lend long, from an ACM model."
+tip_how = "Percentile of the model sample. Model estimate: the whole history can change."
+tip_technical = "US.S6.TERM_PREM_10Y, New York Fed ACM estimate."
+
+[[dimensions]]
+key = "curve"
+label = "2s10s curve"
+series_id = "US.S6.SPREAD_2S10S"
+word_key = "curve"
+glossary_id = "treasury_curve"
+tip_plain = "The 10-year yield minus the 2-year yield."
+tip_how = "Below zero is Inverted, under 50 bp is Flat, 50 bp or more is Steep."
+tip_technical = "US.S6.SPREAD_2S10S in basis points."
+
+[[dimensions]]
+key = "priced_path"
+label = "Priced path"
+series_id = "US.S6.FWD_5Y5Y"
+word_key = "priced_path"
+tip_plain = "What the market prices for the policy rate, from the 2-year yield and forwards."
+tip_how = "2y at least 25 bp above EFFR reads Hikes, at least 25 bp below reads Cuts, otherwise On hold. Market pricing, not a forecast."
+tip_technical = "US.S6.UST_2Y minus US.S4.EFFR; forwards US.S6.FWD_1Y1Y, FWD_2Y1Y, FWD_5Y5Y."
+
+[[dimensions]]
+key = "momentum"
+label = "Momentum, 63d"
+series_id = "US.S6.UST_10Y"
+word_key = "momentum"
+tip_plain = "The change in the 10-year yield over about three months."
+tip_how = "Up 15 bp or more reads Rising, down 15 bp or more reads Falling, otherwise Range-bound."
+tip_technical = "US.S6.UST_10Y change over 63 trading days."
+
+[[dimensions]]
+key = "curve_momentum"
+label = "Curve momentum, 63d"
+series_id = "US.S6.SPREAD_2S10S"
+word_key = "curve_momentum"
+tip_plain = "The change in the 2s10s spread over about three months."
+tip_how = "Wider by 10 bp or more is Steepening, narrower by 10 bp or more is Flattening, otherwise Stable."
+tip_technical = "US.S6.SPREAD_2S10S change over 63 trading days."
+
+# Composition: parts, whole, residual.
+[[composition]]
+id = "nominal_split"
+label = "10y nominal split"
+kind = "identity"
+whole = "US.S6.UST_10Y"
+parts = ["US.S6.UST_10Y_REAL", "US.S6.BREAKEVEN_10Y"]
+residual_field = "nominal_minus_real_minus_breakeven_pp"
+note = "Nominal equals real plus breakeven."
+
+[[composition]]
+id = "acm_split"
+label = "10y model split"
+kind = "estimate"
+whole = "US.S6.UST_10Y"
+parts = ["US.S6.RN_10Y", "US.S6.TERM_PREM_10Y"]
+residual_field = "nominal_minus_rn_minus_tp_pp"
+note = "Estimate. ACM history can change."
+
+# Links in sentence form, in rule text order.
+[[links]]
+id = "L1"
+from = "US.S6.UST_10Y_REAL"
+to = "US.S6.UST_10Y"
+kind = "identity"
+sign = "+"
+text = "10y real to 10y nominal: identity."
+
+[[links]]
+id = "L2"
+from = "US.S6.BREAKEVEN_10Y"
+to = "US.S6.UST_10Y"
+kind = "identity"
+sign = "+"
+text = "10y breakeven to 10y nominal: identity."
+
+[[links]]
+id = "L3"
+from = "US.S4.EFFR"
+to = "US.S6.UST_2Y"
+kind = "hypothesis"
+sign = "+"
+lag = "3 months"
+text = "Policy rate to 2-year yield. Hypothesis, not tested. Sign: plus. Lag: 3 months."
+
+[[links]]
+id = "L4"
+from = "US.S6.H41_TREASURIES"
+to = "US.S6.TERM_PREM_10Y"
+kind = "hypothesis"
+sign = "+"
+lag = "untested"
+text = "Fed holdings of Treasuries to term premium. Hypothesis, at rung 0, not tested. Expected sign: plus."
+
+[[links]]
+id = "L5"
+from = "US.S6.TIC_TOTAL"
+to = "US.S6.TERM_PREM_10Y"
+kind = "hypothesis"
+sign = "-"
+lag = "untested"
+text = "Foreign holdings of Treasuries to term premium. Hypothesis, at rung 0, not tested. Expected sign: minus."
+
+# Certainty: always the same five lines, in this order.
+[certainty]
+freshness = "As of {as_of}, cutoff {data_cutoff}. Daily yields to {as_of}; foreign holdings to {tic_date}."
+revisions = "Yields are not revised. Term premium and risk-neutral yields are ACM estimates and can move with the model."
+disagreement = "Over 63 days real moved {real_bp} bp and breakeven {be_bp} bp. Both sit inside the {momentum_word} headline."
+breadth = "{leg_count} of {leg_total} legs present. {stale_count} stale, {missing_count} missing, {closed_count} closed, {provisional_count} provisional."
+rule_record = "After a label change the 10-year moved the same way three months later in {hit_rate_text} of cases (n = {hit_n}). Chance {chance_text}. Describes how labels behaved. It is not a forecast score."
+
+[priced_in]
+template = "1y1y {fwd1y1y}%, 2y1y {fwd2y1y}%, 5y5y {fwd5y5y}%. 2-year minus policy rate {gap_bp} bp ({priced_word}). 5y5y forward breakeven {be5y5y}%. Break-even rates include a risk premium. Not a forecast."
+
+[read_change]
+title = "What would change this read"
+headline_flags = ["F1", "F2"]
+footer = "Next: {next_dates}. {expected_notes}"
+
+[charts]
+main = "10-year nominal yield, percent"
+cross = "Treasury curve, percent"
+curve_tenors = ["3m", "6m", "1y", "2y", "3y", "5y", "7y", "10y", "20y", "30y"]
+curve_sids = ["US.S6.UST_3M", "US.S6.UST_6M", "US.S6.UST_1Y", "US.S6.UST_2Y", "US.S6.UST_3Y", "US.S6.UST_5Y", "US.S6.UST_7Y", "US.S6.UST_10Y", "US.S6.UST_20Y", "US.S6.UST_30Y"]
+compare_tabs = [
+  ["10y parts", "US.S6.UST_10Y", "US.S6.UST_10Y_REAL", "US.S6.BREAKEVEN_10Y"],
+  ["Forwards", "US.S6.FWD_1Y1Y", "US.S6.FWD_2Y1Y", "US.S6.FWD_5Y5Y"],
+  ["2s10s", "US.S6.SPREAD_2S10S"],
+]
+
+[part_short]
+"Policy rate and path" = "Policy"
+"Bill and front end" = "Front end"
+Curve = "Curve"
+"Real yields" = "Real"
+Breakevens = "Breakevens"
+"Term premium and risk-neutral" = "Term premium"
+"Spreads and curvature" = "Spreads"
+"Supply and demand" = "Supply"
+"Cross-checks" = "Cross-checks"
+
+[[gaps]]
+leg = "Credit spreads"
+supply = "A free official corporate yield series"
+
+[auctions]
+groups = ["Nominal", "Inflation-protected", "Floating"]
+note = "Nominal, inflation-protected and floating issues are shown in separate groups. High yield is as published and is not used in any score. Source: Treasury FiscalData auctions query."

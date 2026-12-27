@@ -226,7 +226,8 @@ def build_rates(conn, out_dir) -> dict:
             "part": part, "leg": label, "series_id": sid, "title": meta.get("title"),
             "latest_date": latest["obs_date"] if latest else None,
             "latest_value": latest["value"] if latest else None,
-            "units": meta.get("units"), "freq": meta.get("freq"), "source": meta.get("source"),
+            "units": meta.get("units"), "display": meta.get("display"),
+            "freq": meta.get("freq"), "source": meta.get("source"),
             "source_series_id": meta.get("source_series_id"), "adapter": meta.get("adapter"),
             "source_url": url, "parents": parents,
             "published_basis": latest["published_basis"] if latest else None,
@@ -356,8 +357,11 @@ def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
         })
     (out_dir / "provenance.json").write_text(json.dumps({"tiles": prov}, ensure_ascii=False, indent=1), encoding="utf-8")
     rates = build_rates(conn, out_dir)
+    from . import objects as objects_mod
+    objects_out = objects_mod.export_objects(conn, out_dir)
     return {"tiles": len(tiles), "series": len(series_out), "as_of": as_of, "benchmarks": len(bench),
-            "edges": len(graph_out["edges"]), "rates_legs": rates.get("legs", 0)}
+            "edges": len(graph_out["edges"]), "rates_legs": rates.get("legs", 0),
+            "objects": len(objects_out)}
 
 
 def _sublabel_window(tile, ev):

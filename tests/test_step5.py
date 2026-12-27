@@ -133,7 +133,7 @@ def test_banned_words():
             page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
             for route in ("#/", "#/rates"):
                 page.goto(f"http://127.0.0.1:{httpd.server_port}/{route}", wait_until="networkidle")
-                page.wait_for_selector(".tile" if route == "#/" else "h3.qh")
+                page.wait_for_selector(".tile" if route == "#/" else ".eight-row h2")
                 body = page.locator("body").inner_text()
                 for bad in ("docs/12", "0th pct", "0.0th pct", "hot and", "cool of", "US.S4.", "US.S5.", "US.S6."):
                     assert bad not in body, (route, bad)
