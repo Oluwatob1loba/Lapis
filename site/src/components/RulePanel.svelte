@@ -127,7 +127,7 @@
     <h3 class="sub">Freeze and trial</h3>
     <div class="kvline"><span class="k">Rule hash</span><span class="v">{tile.rule_sha256}</span></div>
     <div class="kvline"><span class="k">Trial row</span><span class="v">{TRIAL[tile.rule_id] || "n/a"} {bench && bench.sample && bench.sample.months ? "(evaluated: benchmark report, not a pass or fail)" : "(planned, not run)"}</span></div>
-    <div class="kvline"><span class="k">Definition</span><span class="v">docs/12_round4_us_state_rules.md</span></div>
+    <div class="kvline"><span class="k">Definition</span><span class="v">Written state rule, version 1.0</span></div>
     <p class="small">A change to any threshold, window or label map creates a new rule version and a new trial row. The old version stays on the site.</p>
 
     {#if prov && prov.inputs}

@@ -27,7 +27,6 @@
   let error = $state(null);
   let route = $state("board");
   let ruleTile = $state(null);
-  let horizon = $state("6m");
 
   onMount(async () => {
     try {
@@ -94,14 +93,6 @@
           <span class="small">(missing: {missingCore.map((s) => shortName(s.id, seriesMap)).join(", ")})</span>
         {/if}
       </span>
-      {#if route !== "rates"}
-        <span class="small" title="State labels describe the current state and do not depend on the horizon. The horizon applies to forecasts in the asset module.">
-          Horizon
-          {#each ["3m", "6m", "12m"] as h}
-            <button class="btn" style={horizon === h ? "background:var(--ink); color:var(--card); border-color:var(--ink)" : ""} onclick={() => (horizon = h)}>{h}</button>
-          {/each}
-        </span>
-      {/if}
     </div>
 
     {#if route === "board"}
@@ -132,9 +123,9 @@
 
     <div class="footer-note">
       Macro Desk, United States module. Sources: US Treasury, NY Fed, Treasury DTS, Treasury FiscalData, BLS, BEA, and DOL
-      via FRED as an ephemeral convenience read. Labels are outputs of rule version 1.0 in <span class="small">docs/12</span>
-      and the rate complex rule in <span class="small">docs/13</span>; they are descriptions of the current state, not
-      forecasts. Every tile opens its rule, inputs, timing, sources and how the rule has scored against naive benchmarks.
+      via FRED as an ephemeral convenience read. Labels are outputs of written rules, version 1.0; they describe the
+      current state and are not forecasts. Every tile opens its rule, inputs, timing, sources and how the rule has
+      scored against naive benchmarks.
     </div>
   {/if}
 </main>

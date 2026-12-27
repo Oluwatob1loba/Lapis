@@ -1,6 +1,7 @@
 """Stage 1 pipeline: init, fetch, derive, rules, export, ledger."""
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 from datetime import date
@@ -339,10 +340,11 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
             conn.execute(
                 """INSERT OR REPLACE INTO auction (auction_date, security_type, security_term, high_yield,
                      bid_to_cover, offering_amt, total_accepted, dealer_share, indirect_share, reopening,
-                     source_url, fetched_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                     source_url, fetched_at, is_inflation_protected, is_floating, auction_group)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (x["auction_date"], x["security_type"], x["security_term"], x["high_yield"], x["bid_to_cover"],
                  x["offering_amt"], x["total_accepted"], x["dealer_share"], x["indirect_share"], x["reopening"],
-                 x["source_url"], now),
+                 x["source_url"], now, x["is_inflation_protected"], x["is_floating"], x["auction_group"]),
             )
         summary["US.RC.AUCTIONS"] = len(au["rows"])
     except Exception as e:  # noqa: BLE001
@@ -394,27 +396,75 @@ BASE_TRIAL = {
 }
 
 
+CODE_VERSION = "2026-12-27-step5"
+
+
+def input_fingerprint(rule_id: str, rule_hash: str | None, vintage_policy: str,
+                      break_policy: str, code_version: str = CODE_VERSION) -> str:
+    """Identity of one rule version under one data policy. Same inputs, one trial row."""
+    payload = json.dumps({
+        "rule_id": rule_id, "rule_hash": rule_hash, "vintage_policy": vintage_policy,
+        "break_policy": break_policy, "code_version": code_version,
+    }, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:24]
+
+
+def canonical_trial(conn: sqlite3.Connection, rule_id: str, fingerprint: str,
+                    rule_hash: str | None, vintage_policy: str, break_policy: str,
+                    prefix: str, family: str, hypothesis: str, sample_start: str,
+                    sample_end: str, notes: str) -> str:
+    """Return the one trial id for this rule version and data policy. Insert only when new.
+
+    Legacy rows without a fingerprint are adopted by the earliest matching row; the rest are
+    marked 'duplicate of <canonical>' so the trial ledger counts trials, not builds (C-16).
+    """
+    exact = conn.execute(
+        "SELECT trial_id FROM rule_trial WHERE rule_id=? AND input_fingerprint=? "
+        "ORDER BY created_at, trial_id LIMIT 1", (rule_id, fingerprint)).fetchone()
+    if exact:
+        return exact["trial_id"]
+    legacy = conn.execute(
+        """SELECT trial_id FROM rule_trial
+           WHERE rule_id=? AND input_fingerprint IS NULL AND config_sha256 IS ?
+             AND vintage_policy=? AND break_policy=? AND supersedes IS NULL
+           ORDER BY trial_id LIMIT 1""",
+        (rule_id, rule_hash, vintage_policy, break_policy)).fetchone()
+    if legacy:
+        tid = legacy["trial_id"]
+        conn.execute("UPDATE rule_trial SET input_fingerprint=? WHERE trial_id=?", (fingerprint, tid))
+        conn.execute(
+            """UPDATE rule_trial SET supersedes=?
+               WHERE rule_id=? AND input_fingerprint IS NULL AND config_sha256 IS ?
+                 AND vintage_policy=? AND break_policy=? AND trial_id<>? AND supersedes IS NULL""",
+            ("duplicate of " + tid, rule_id, rule_hash, vintage_policy, break_policy, tid))
+        return tid
+    n = conn.execute("SELECT COUNT(*) FROM rule_trial WHERE trial_id LIKE ?", (prefix + "%",)).fetchone()[0] + 1
+    tid = f"{prefix}{n}"
+    conn.execute(
+        """INSERT OR IGNORE INTO rule_trial (trial_id, family, target, rule_id, rule_version,
+             config_sha256, hypothesis, sample_start, sample_end, vintage_policy, break_policy,
+             embargo_months, metrics_json, outcome, notes, created_at, input_fingerprint)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (tid, family, "label", rule_id, rules.RULE_VERSION, rule_hash, hypothesis,
+         sample_start, sample_end, vintage_policy, break_policy, 3, "{}", "evaluated",
+         notes, utcnow(), fingerprint),
+    )
+    return tid
+
+
 def record_trials(conn: sqlite3.Connection) -> dict[str, str]:
-    """Write a new rule_trial row per rule on every re-run, with vintage_policy stated."""
+    """One rule_trial row per rule version and data policy, with vintage_policy stated."""
     by_id = {r["id"]: r for r in rules.RULES + rules.OBJECT_RULES}
-    now = utcnow()
     out: dict[str, str] = {}
     for rule_id, base in BASE_TRIAL.items():
-        prefix = f"{base}-P1-"
-        n = conn.execute("SELECT COUNT(*) FROM rule_trial WHERE trial_id LIKE ?", (prefix + "%",)).fetchone()[0] + 1
-        tid = f"{prefix}{n}"
         r = by_id.get(rule_id)
-        conn.execute(
-            """INSERT OR IGNORE INTO rule_trial (trial_id, family, target, rule_id, rule_version,
-                 config_sha256, hypothesis, sample_start, sample_end, vintage_policy, break_policy,
-                 embargo_months, metrics_json, outcome, notes, created_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-            (tid, "publication_dates", "label", rule_id, rules.RULE_VERSION,
-             rules.rule_hash(r) if r else None, r["text"] if r else "", "2010-01-01", "2026-12-24",
-             STEP2_VINTAGE_POLICY, "none", 3, "{}", "evaluated",
-             "Step 2 publication-date migration; state records append-only, no old record edited.", now),
-        )
-        out[rule_id] = tid
+        sha = rules.rule_hash(r) if r else None
+        fp = input_fingerprint(rule_id, sha, STEP2_VINTAGE_POLICY, "none")
+        out[rule_id] = canonical_trial(
+            conn, rule_id, fp, sha, STEP2_VINTAGE_POLICY, "none",
+            f"{base}-P1-", "publication_dates", r["text"] if r else "",
+            "2010-01-01", "2026-12-24",
+            "Step 2 publication-date migration; state records append-only, no old record edited.")
     conn.commit()
     return out
 
@@ -426,21 +476,16 @@ STEP4_BACKFILL_POLICY = (
 
 
 def record_backfill_trial(conn: sqlite3.Connection) -> str:
-    """Append a new trial row for the net liquidity history backfill (Q2, D-072)."""
-    prefix = "RT-US-003-P4-"
-    n = conn.execute("SELECT COUNT(*) FROM rule_trial WHERE trial_id LIKE ?", (prefix + "%",)).fetchone()[0] + 1
-    tid = f"{prefix}{n}"
-    r = next((x for x in rules.RULES if x["id"] == "US.T3.POLICY_LIQUIDITY"), None)
-    conn.execute(
-        """INSERT OR IGNORE INTO rule_trial (trial_id, family, target, rule_id, rule_version,
-             config_sha256, hypothesis, sample_start, sample_end, vintage_policy, break_policy,
-             embargo_months, metrics_json, outcome, notes, created_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-        (tid, "net_liquidity_backfill", "label", "US.T3.POLICY_LIQUIDITY", rules.RULE_VERSION,
-         rules.rule_hash(r) if r else None, r["text"] if r else "", "2002-12-18", "2026-12-24",
-         STEP4_BACKFILL_POLICY, "none", 3, "{}", "evaluated",
-         "Step 4 H.4.1 weekly net liquidity history backfill; frozen rule unchanged.", utcnow()),
-    )
+    """One trial row for the net liquidity history backfill (Q2, D-072)."""
+    rule_id = "US.T3.POLICY_LIQUIDITY"
+    r = next((x for x in rules.RULES if x["id"] == rule_id), None)
+    sha = rules.rule_hash(r) if r else None
+    fp = input_fingerprint(rule_id, sha, STEP4_BACKFILL_POLICY, "none")
+    tid = canonical_trial(
+        conn, rule_id, fp, sha, STEP4_BACKFILL_POLICY, "none",
+        "RT-US-003-P4-", "net_liquidity_backfill", r["text"] if r else "",
+        "2002-12-18", "2026-12-24",
+        "Step 4 H.4.1 weekly net liquidity history backfill; frozen rule unchanged.")
     conn.commit()
     return tid
 

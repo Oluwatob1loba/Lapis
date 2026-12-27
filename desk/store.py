@@ -4,10 +4,14 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import re
 import sqlite3
+from datetime import date
 from pathlib import Path
 
-from .config import RAW, period_end as period_end_of, series_by_id, utcnow
+from .config import DATA, DB_PATH, RAW, period_end as period_end_of, series_by_id, utcnow
+
+BACKUP_DIR = DATA / "backups"
 
 PARSER_VERSION = "stage1-skeleton-0.1"
 
@@ -95,6 +99,69 @@ def prune_snapshots(conn, endpoint: str, keep_latest: int = 1) -> int:
         removed += 1
     conn.commit()
     return removed
+
+
+def backup_database(db_path: Path = DB_PATH, tag: str = "pre_step2") -> Path:
+    """Consistent copy of the live database (including WAL) under data/backups."""
+    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = utcnow().replace(":", "").replace("-", "")
+    out = BACKUP_DIR / f"desk_{tag}_{stamp}.sqlite"
+    src = sqlite3.connect(db_path)
+    dst = sqlite3.connect(out)
+    try:
+        src.backup(dst)
+    finally:
+        dst.close()
+        src.close()
+    return out
+
+
+def restore_backup(backup_path: Path, target_path: Path) -> dict:
+    """Restore one backup using the SQLite backup API and check integrity."""
+    src = sqlite3.connect(backup_path)
+    dst = sqlite3.connect(target_path)
+    try:
+        src.backup(dst)
+        integrity = dst.execute("PRAGMA integrity_check").fetchone()[0]
+        observations = dst.execute("SELECT COUNT(*) FROM observation").fetchone()[0]
+        trials = dst.execute("SELECT COUNT(*) FROM rule_trial").fetchone()[0]
+    finally:
+        dst.close()
+        src.close()
+    return {"integrity": integrity, "observations": observations, "rule_trials": trials,
+            "source": backup_path.name}
+
+
+def prune_backups(backup_dir: Path = BACKUP_DIR, keep_latest: int = 3, keep_daily: int = 7) -> dict:
+    """Keep 3 latest copies, one per day for 7 days, and one before each migration.
+
+    Never deletes anything until the caller has restored and checked a copy.
+    """
+    if not backup_dir.exists():
+        return {"kept": [], "removed": [], "bytes_freed": 0}
+    files = sorted((p for p in backup_dir.glob("*.sqlite") if p.is_file()),
+                   key=lambda p: (p.stat().st_mtime, p.name), reverse=True)
+    keep = set(files[:keep_latest])
+    by_day = {}
+    for p in files:
+        day = date.fromtimestamp(p.stat().st_mtime).isoformat()
+        by_day.setdefault(day, p)
+    for day in sorted(by_day, reverse=True)[:keep_daily]:
+        keep.add(by_day[day])
+    by_migration = {}
+    for p in files:
+        m = re.match(r"desk_(pre_[a-z0-9_]+?)_\d{8}T\d{6}Z\.sqlite$", p.name)
+        if m:
+            by_migration.setdefault(m.group(1), p)
+    keep.update(by_migration.values())
+    removed, freed = [], 0
+    for p in files:
+        if p in keep:
+            continue
+        freed += p.stat().st_size
+        p.unlink()
+        removed.append(p.name)
+    return {"kept": [p.name for p in files if p in keep], "removed": removed, "bytes_freed": freed}
 
 
 def load_observations(conn, series_id, origin=None):

@@ -16,10 +16,9 @@
 
 <h2 class="sec">State board</h2>
 <p class="lede">
-  Each tile is one rule from <span class="small">docs/12</span>, version 1.0. The dot strip shows the monthly history of
-  the tile's label, from 2010 where the inputs reach that far. The two thin rows under the strip are naive benchmarks:
-  repeating last month's label, and always the most common label. The table lists every input, its last observation and
-  the feature the rule reads.
+  Each tile is one written rule, version 1.0. The dot strip shows the monthly history of the tile's label, from 2010
+  where the inputs reach that far. The two thin rows under the strip are naive benchmarks: repeating last month's
+  label, and always the most common label. The table lists every input, its last observation and the feature the rule reads.
 </p>
 
 <div class="grid">

@@ -3,10 +3,14 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import date
+import tomllib
+from datetime import date, timedelta
 
 from . import benchmarks, graph, rules as rules_mod
-from .config import SITE_DATA, load_glossary, load_series, utcnow
+from .config import CONFIG, SITE_DATA, load_glossary, load_series, utcnow
+
+MONTH = ["January", "February", "March", "April", "May", "June", "July", "August",
+         "September", "October", "November", "December"]
 from .rules import PAIRS, RULES, RULE_VERSION, rule_hash
 
 # Rate complex leg map (docs/13 section 2). (part, label, series_id)
@@ -58,6 +62,43 @@ MISSING_LEGS = [
     ("Cross-checks", "Credit spreads",
      "ICE BofA option-adjusted spreads are licensed and hosted on FRED as a convenience read only. Not stored under the licence policy. Shown as a gap, not proxied."),
 ]
+
+# Sources that have ended on purpose. A closed series is never "late" (03 section 6).
+CLOSED_SERIES = {"US.S6.TIC_OLD_BASIS"}
+CLOSED_NOTE = ("Closed series, ends December 2019. Replaced by the live TIC SLT/BL-2 basis "
+               "from January 2020; never joined.")
+
+
+def load_holidays() -> set[str]:
+    """US release holidays from config/holidays.toml."""
+    path = CONFIG / "holidays.toml"
+    if not path.exists():
+        return set()
+    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    return {h["date"] for h in data.get("holiday", [])}
+
+
+def expected_release(raw: str | None, as_of: str, interval_days: int | None,
+                     holidays: set[str]) -> tuple[str | None, str | None]:
+    """Expected release date that skips weekends and holidays and never lies in the past."""
+    if not raw:
+        return None, None
+    try:
+        d = date.fromisoformat(raw[:10])
+        asof = date.fromisoformat(as_of[:10])
+    except ValueError:
+        return None, None
+    note = None
+    if d <= asof:
+        note = f"Expected {d.day} {MONTH[d.month - 1]}. Not seen yet."
+        step = max(1, int(interval_days or 1))
+        d = asof + timedelta(days=step)
+        while d <= asof:
+            d += timedelta(days=step)
+    while d.weekday() >= 5 or d.isoformat() in holidays:
+        d += timedelta(days=1)
+    return d.isoformat(), note
+
 
 SOURCE_URLS = {
     "treasury_nominal": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
@@ -141,9 +182,24 @@ def build_rates(conn, out_dir) -> dict:
                 (rid, r["rule_version"]))]
     auctions = [dict(x) for x in conn.execute(
         """SELECT auction_date, security_type, security_term, high_yield, bid_to_cover, offering_amt,
-                  total_accepted, dealer_share, indirect_share, reopening, source_url
-           FROM auction ORDER BY auction_date DESC, security_term LIMIT 30""")]
+                  total_accepted, dealer_share, indirect_share, reopening, source_url,
+                  is_inflation_protected, is_floating, auction_group
+           FROM auction ORDER BY auction_date DESC, security_term LIMIT 120""")]
+    # Averages are computed inside one group only. Nominal, inflation-protected and floating
+    # issues are never averaged together (TEST-US-AUCTION-TYPE).
+    auction_groups = {}
+    for a in auctions:
+        g = a.get("auction_group") or "Nominal"
+        slot = auction_groups.setdefault(g, {"group": g, "count": 0, "high_yield_mean": None,
+                                             "bid_to_cover_mean": None, "dealer_share_mean": None,
+                                             "indirect_share_mean": None})
+        slot["count"] += 1
+        for field in ("high_yield", "bid_to_cover", "dealer_share", "indirect_share"):
+            vals = [x[field] for x in auctions if (x.get("auction_group") or "Nominal") == g
+                    and x.get(field) is not None]
+            slot[field + "_mean"] = round(sum(vals) / len(vals), 4) if vals else None
     book = rules_mod.Book(conn)
+    holidays = load_holidays()
     legs = []
     for part, label, sid in RATE_LEGS:
         meta = reg.get(sid, {})
@@ -153,9 +209,15 @@ def build_rates(conn, out_dir) -> dict:
         url = SOURCE_URLS.get(meta.get("adapter"))
         if url is None and parents:
             url = next((p["source_url"] for p in parents if p["source_url"]), None)
+        closed = sid in CLOSED_SERIES
         st = None
-        if latest:
+        if latest and not closed:
             st = rules_mod.series_staleness(book, sid, latest["obs_date"], r["as_of"], reg)
+        expected, expected_note = expected_release(
+            (st or {}).get("next_release_expected"), r["as_of"],
+            (st or {}).get("release_interval_days") or meta.get("release_interval_days"), holidays)
+        if closed:
+            expected, expected_note = None, None
         fnote = (latest or {}).get("footnote") or ""
         provisional = bool(latest and (
             latest.get("value_status") in ("preliminary", "provisional")
@@ -171,11 +233,15 @@ def build_rates(conn, out_dir) -> dict:
             "published_at": latest["published_at"] if latest else None,
             "retrieved_at": latest["retrieved_at"] if latest else None,
             "vintage_mode": meta.get("vintage_mode") or "latest-vintage",
+            "state": "closed series" if closed else ("missing" if latest is None else "live"),
+            "closed_series": closed,
+            "closed_note": CLOSED_NOTE if closed else None,
             "stale": bool(st and st["stale"]),
             "stale_reason": (st or {}).get("stale_reason"),
             "age_days": (st or {}).get("age_days"),
             "stale_after_days": (st or {}).get("stale_after_days"),
-            "next_release_expected": (st or {}).get("next_release_expected"),
+            "next_release_expected": expected,
+            "expected_note": expected_note,
             "provisional": provisional,
             "revision_class": meta.get("revision_class"), "status": status, "note": meta.get("note", ""),
             "break_marker": meta.get("breaks"),
@@ -207,6 +273,8 @@ def build_rates(conn, out_dir) -> dict:
         "legs": legs,
         "missing_legs": [{"part": p, "leg": l, "reason": why} for p, l, why in MISSING_LEGS],
         "auctions": auctions,
+        "auction_groups": [auction_groups[g] for g in ("Nominal", "Inflation-protected", "Floating")
+                           if g in auction_groups],
     }
     (out_dir / "rates.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
     return {"as_of": r["as_of"], "legs": len(legs), "auctions": len(auctions)}

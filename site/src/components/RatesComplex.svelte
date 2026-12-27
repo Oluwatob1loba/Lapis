@@ -54,6 +54,8 @@
   let legs = $derived(rates.legs || []);
   let missingLegs = $derived(rates.missing_legs || []);
   let auctions = $derived(rates.auctions || []);
+  let auctionGroups = $derived(rates.auction_groups || []);
+  let auctionGroup = $state("Nominal");
   let bench = $derived(rates.benchmark || {});
   let rule = $derived(rates.rule || {});
   let parts = $derived([...new Set(legs.map((l) => l.part))]);
@@ -371,6 +373,8 @@
   let statusOf = (sid) => legBySid[sid] || null;
   let vecWithStatus = $derived(vec.map((v) => ({ ...v, st: statusOf(v.sid) })));
   let staleLegs = $derived(legs.filter((l) => l.stale));
+  let closedLegs = $derived(legs.filter((l) => l.closed_series));
+  let expectedNotes = $derived([...new Set(legs.map((l) => l.expected_note).filter(Boolean))]);
   let provisionalLegs = $derived(legs.filter((l) => l.provisional));
   let activeFlags = $derived(flags.filter((x) => x.active));
   let chanceText = $derived(
@@ -400,6 +404,7 @@
       how_to_read:
         (lv ? `Latest ${fmtVal(l.series_id, lv[1])} on ${fmtDate(lv[0])}. ` : "No stored observations. ") +
         (l.status === "derived" && chain ? `Parents: ${chain}. ` : "") +
+        (l.closed_series ? `Closed series, ends ${fmtDate(l.latest_date)}. ${l.closed_note || ""} ` : "") +
         (l.stale ? `Stale: ${l.stale_reason || "outside its expected release window"}. ` : "") +
         (l.provisional ? "Provisional print. " : "") +
         (l.break_marker ? `Break marker: ${l.break_marker}. ` : ""),
@@ -415,7 +420,10 @@
 
   let shownLegs = $derived(partFilter === "All" ? legs : legs.filter((l) => l.part === partFilter));
   let shownMissing = $derived(partFilter === "All" ? missingLegs : missingLegs.filter((m) => m.part === partFilter));
-  let shownAuctions = $derived(auctions.slice(0, 30));
+  let shownAuctions = $derived(
+    auctions.filter((a) => (a.auction_group || "Nominal") === auctionGroup).slice(0, 30)
+  );
+  let activeGroup = $derived(auctionGroups.find((g) => g.group === auctionGroup) || null);
 </script>
 
 <div class="rc-head">
@@ -503,6 +511,7 @@
       <div class="sl-title">
         <span class="sl-name">{selLeg.leg}</span>
         <span class="chip {selLeg.status}">{selLeg.status}</span>
+        {#if selLeg.closed_series}<span class="vbadge prov">closed series</span>{/if}
         {#if selLeg.stale}<span class="vbadge stale">stale: {selLeg.stale_reason || "outside its expected release window"}</span>{/if}
         {#if selLeg.provisional}<span class="vbadge prov">provisional</span>{/if}
         {#if selLeg.break_marker}<span class="vbadge prov">break: pre-2020 basis</span>{/if}
@@ -534,11 +543,13 @@
         {:else}
           <span>{selLeg.source}</span>
         {/if}
-        {#if selLeg.source_series_id}<span class="kv">{selLeg.source_series_id}</span>{/if}
-        <span class="kv">{selLeg.series_id}</span>
+        <span title={selLeg.series_id + (selLeg.source_series_id ? " | " + selLeg.source_series_id : "")}>Series record</span>
         <span>{selLeg.latest_date ? fmtDate(selLeg.latest_date) : "n/a"}</span>
         {#if selLeg.published_basis}<span>basis: {selLeg.published_basis}</span>{/if}
       </div>
+      {#if selLeg.closed_series}
+        <div class="sl-meta"><span class="small">Closed series, not late. {selLeg.closed_note || ""}</span></div>
+      {/if}
       {#if selLeg.break_marker}
         <div class="sl-meta"><span class="small">Break marker: {selLeg.break_marker}</span></div>
       {/if}
@@ -615,6 +626,7 @@
       <span class="dot {l.status}"></span>{l.leg}
       {#if l.stale}<span class="vbadge stale">stale</span>{/if}
       {#if l.provisional}<span class="vbadge prov">provisional</span>{/if}
+      {#if l.closed_series}<span class="vbadge prov">closed series</span>{/if}
       {#if l.break_marker}<span class="vbadge prov">break</span>{/if}
     </button>
   {/each}
@@ -655,11 +667,12 @@
       ? `Stale legs: ${staleLegs.map((l) => `${l.leg} (${l.stale_reason || "outside its expected release window"})`).join("; ")}.`
       : "No leg is stale under its publication lag, release interval and grace (D-048)."}
     {provisionalLegs.length ? `Provisional prints: ${provisionalLegs.map((l) => l.leg).join(", ")}.` : "No leg carries a provisional print."}
+    {closedLegs.length ? `Closed series: ${closedLegs.map((l) => `${l.leg} (ends ${fmtDate(l.latest_date)}, not late)`).join("; ")}.` : ""}
     Missing legs: {missingLegs.map((m) => m.leg).join(", ") || "none"}.
-    TIC holdings use the live SLT/BL-2 basis from 2020-01 onward; the older MFH basis before 2020 is a separate leg with a break marker and is never joined. Fed H.4.1, H.10 and DOL primary routes run in parallel with the FRED convenience reads until one clean week of agreement; default redistribution is denied while parallel.
+    TIC holdings use the live SLT/BL-2 basis from 2020-01 onward; the older MFH basis before 2020 is a separate closed series with a break marker and is never joined. Fed H.4.1, H.10 and DOL primary routes run in parallel with the FRED convenience reads until one clean week of agreement; default redistribution is denied while parallel.
   </p>
   <p>
-    Yields are market prices and are not revised. Term premium and risk-neutral yields are ACM model estimates and move with the model. Breakevens are market prices, not forecasts. The forwards here are computed from par yields treated as zero-coupon: an approximation. TIPS real yields carry a liquidity premium. Auction results are shown as published; a few high-yield entries look inconsistent with the curve and are not used in any score.
+    Yields are market prices and are not revised. Term premium and risk-neutral yields are ACM model estimates and move with the model. Breakevens are market prices, not forecasts. The forwards here are computed from par yields treated as zero-coupon: an approximation. TIPS real yields carry a liquidity premium. Auction results are shown in three groups, nominal, inflation-protected and floating, because their high yields are not comparable; high yield is as published and is not used in any score.
   </p>
   <p>
     How it scored: the sample has {bench.sample?.months} months. The label repeats last month's label in {fmt((bench.persistence_share || 0) * 100, 1)}% of months; most frequent label {bench.modal_label} ({fmt((bench.modal_share || 0) * 100, 1)}%). After a label change the 10y moved the same way three months later in
@@ -678,7 +691,7 @@
       <li class={x.active ? "on" : ""}><span class="flagdot"></span>{x.text} <span class="small">(now {signed(x.value, 1)} {x.unit})</span> <span class="fcode">{x.id}</span></li>
     {/each}
   </ul>
-  <p class="small">Expected next releases: {legs.filter((l) => l.next_release_expected).slice(0, 4).map((l) => `${l.leg} ${fmtDate(l.next_release_expected)}`).join(" · ") || "no scheduled release dates in the registry"}.</p>
+  <p class="small">Expected next releases: {legs.filter((l) => l.next_release_expected).slice(0, 4).map((l) => `${l.leg} ${fmtDate(l.next_release_expected)}`).join(" · ") || "no scheduled release dates in the registry"}.{expectedNotes.length ? " " + expectedNotes.slice(0, 3).join(" ") : ""}</p>
 </section>
 
 <div class="panel" bind:this={legTableEl}>
@@ -701,6 +714,7 @@
               <td>{l.latest_date ? fmtDate(l.latest_date) : "n/a"}</td>
               <td>
                 <span class="chip {l.status}">{l.status}</span>
+                {#if l.closed_series}<span class="vbadge prov" title={l.closed_note || ""}>closed series</span>{/if}
                 {#if l.stale}<span class="vbadge stale" title={l.stale_reason || ""}>stale</span>{/if}
                 {#if l.provisional}<span class="vbadge prov">provisional</span>{/if}
                 {#if l.break_marker}<span class="vbadge prov" title={l.break_marker}>break</span>{/if}
@@ -711,7 +725,7 @@
                 {:else}
                   {l.source}
                 {/if}
-                {#if l.source_series_id}<span class="small"> ({l.source_series_id})</span>{/if}
+                {#if l.source_series_id}<span class="small" title={l.source_series_id}> (source key)</span>{/if}
                 {#if l.parents && l.parents.length}
                   <div class="prov-chain">
                     derived from
@@ -746,6 +760,22 @@
     <h4>Treasury auctions</h4>
     <span class="small">latest {shownAuctions.length} of {auctions.length} stored results</span>
   </div>
+  <div class="legbar" style="margin-bottom:8px">
+    {#each ["Nominal", "Inflation-protected", "Floating"] as g}
+      <button type="button" class="lchip" style={auctionGroup === g ? "border-color:var(--ink);background:#eef2f6" : ""}
+              onclick={() => (auctionGroup = g)}>
+        {g} ({auctions.filter((a) => (a.auction_group || "Nominal") === g).length})
+      </button>
+    {/each}
+  </div>
+  {#if activeGroup}
+    <p class="small" style="margin:0 0 8px">
+      {activeGroup.group}: {activeGroup.count} auctions. Mean high yield
+      {activeGroup.high_yield_mean === null ? "n/a" : fmt(activeGroup.high_yield_mean, 3) + "%"},
+      mean bid-to-cover {activeGroup.bid_to_cover_mean === null ? "n/a" : fmt(activeGroup.bid_to_cover_mean, 2)}.
+      Averages stay inside this group.
+    </p>
+  {/if}
   <div class="table-wrap" style="max-height:440px">
     <table class="data">
       <thead>
@@ -759,7 +789,9 @@
         {#each shownAuctions as a}
           <tr>
             <td>{fmtDate(a.auction_date)}</td>
-            <td>{a.security_term} {a.security_type}{a.reopening === "Yes" ? " (reopening)" : ""}</td>
+            <td>{a.security_term} {a.security_type}{a.reopening === "Yes" ? " (reopening)" : ""}
+              {#if a.auction_group && a.auction_group !== "Nominal"}<span class="vbadge prov">{a.auction_group}</span>{/if}
+            </td>
             <td class="r">{fmt(a.bid_to_cover, 2)}</td>
             <td class="r">{a.dealer_share === null ? "n/a" : fmt(a.dealer_share * 100, 1) + "%"}</td>
             <td class="r">{a.indirect_share === null ? "n/a" : fmt(a.indirect_share * 100, 1) + "%"}</td>
@@ -771,6 +803,7 @@
     </table>
   </div>
   <p class="small" style="margin:8px 0 0">
-    High yield as published; a few entries look inconsistent with the market curve and are not used in any score. Source: Treasury FiscalData auctions query.
+    Nominal, inflation-protected and floating issues are shown in separate groups. High yield is as
+    published and is not used in any score. Source: Treasury FiscalData auctions query.
   </p>
 </div>

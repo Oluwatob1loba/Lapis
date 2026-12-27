@@ -123,8 +123,8 @@ export const FEATURE_LABEL = {
   slope_10y_minus_effr_bp: "10y minus EFFR",
   real_10y_percentile: "Real 10y percentile",
   score_sum: "Score sum",
-  hot: "Hot gauges",
-  cool: "Cool gauges",
+  hot: "Gauges at or above 2.5%",
+  cool: "Gauges at or below 2.0%",
 };
 
 export function featureText(key, v) {
@@ -147,7 +147,9 @@ export function featureText(key, v) {
     case "percentile":
     case "percentile_4wk_avg":
     case "real_10y_percentile":
-      return `${fmt(n, 1)}th pct`;
+      if (n <= 0.1) return "lowest in 10 years";
+      if (n >= 99.9) return "highest in 10 years";
+      return `${fmt(n, 1)}th percentile of 10 years`;
     case "chg3m_bp":
     case "chg63_bp":
     case "real_chg63_bp":
@@ -179,7 +181,13 @@ export function inputValue(input, seriesMeta) {
   const meta = seriesMeta[input.series_id] || {};
   const units = meta.units || "";
   const v = input.value;
-  if (units === "percent" || units === "percentile") return `${fmt(v, 2)}${units === "percent" ? "%" : "th pct"}`;
+  if (units === "percentile") {
+    const n = Number(v);
+    if (n <= 0.1) return "lowest in 10 years";
+    if (n >= 99.9) return "highest in 10 years";
+    return `${fmt(n, 1)}th percentile of 10 years`;
+  }
+  if (units === "percent") return `${fmt(v, 2)}%`;
   if (units === "index") return fmt(v, 2);
   if (units === "thousands") return `${fmt(v, 0)}k`;
   if (units === "USD bn") return `${fmt(v, 1)} bn`;
@@ -207,7 +215,7 @@ export function tileRead(tile, seriesMeta) {
       break;
     }
     case "inflation": {
-      parts.push(`${f.hot ?? 0} hot and ${f.cool ?? 0} cool of 3 gauges. ${ev.breadth || ""}.`);
+      parts.push(`${f.hot ?? 0} of 3 gauges at or above 2.5%, ${f.cool ?? 0} at or below 2.0%. ${ev.breadth || ""}.`);
       break;
     }
     case "policy_liquidity": {
@@ -215,14 +223,14 @@ export function tileRead(tile, seriesMeta) {
       if (bp !== undefined) parts.push(`EFFR ${signed(bp, 1)} bp over 3 months.`);
       const nl = get("US.S4.NET_LIQ", "chg13w_bn");
       const pct = get("US.S4.NET_LIQ", "percentile");
-      if (nl !== undefined) parts.push(`Net liquidity 13-week change ${signed(nl, 1)} bn, ${fmt(pct, 1)}th percentile.`);
+      if (nl !== undefined) parts.push(`Net liquidity 13-week change ${signed(nl, 1)} bn, ${fmt(pct, 1)}th percentile of 10 years.`);
       break;
     }
     case "external": {
       const c = get(DOLLAR_IDS, "chg3m_pct");
       const p = get(DOLLAR_IDS, "percentile");
       if (c !== undefined) parts.push(`Broad dollar ${signed(c, 2)}% over 3 months.`);
-      if (p !== undefined) parts.push(`Level at the ${fmt(p, 1)}th percentile of 10 years.`);
+      if (p !== undefined) parts.push(p <= 0.1 ? "Lowest in 10 years." : p >= 99.9 ? "Highest in 10 years." : `Level at the ${fmt(p, 1)}th percentile of 10 years.`);
       break;
     }
     case "market_pricing": {
@@ -269,7 +277,7 @@ export function tileFigure(tile) {
       const pct = feat("US.S4.NET_LIQ", "percentile");
       return {
         figure: bp !== undefined ? `EFFR ${signed(bp, 1)} bp in 3m` : "EFFR missing",
-        note: pct !== undefined ? `Net liquidity ${fmt(pct, 1)}th pct of 13-week change` : "Net liquidity missing",
+        note: pct !== undefined ? `Net liquidity ${fmt(pct, 1)}th percentile of 10 years for the 13-week change` : "Net liquidity missing",
       };
     }
     case "external": {
@@ -277,7 +285,7 @@ export function tileFigure(tile) {
       const p = feat(DOLLAR_IDS, "percentile");
       return {
         figure: c !== undefined ? `Broad dollar ${signed(c, 2)}% in 3m` : "Dollar missing",
-        note: p !== undefined ? `${fmt(p, 1)}th percentile of 10 years` : "",
+        note: p === undefined ? "" : p <= 0.1 ? "lowest in 10 years" : p >= 99.9 ? "highest in 10 years" : `${fmt(p, 1)}th percentile of 10 years`,
       };
     }
     case "market_pricing": {

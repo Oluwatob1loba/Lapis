@@ -14,6 +14,7 @@ import sqlite3
 from datetime import date, timedelta
 from pathlib import Path
 
+from . import store
 from .config import CONFIG, DATA, DB_PATH, series_by_id, utcnow
 from .rules import period_end as period_end_of
 
@@ -72,6 +73,18 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
              ORDER BY (s2.trial_id=''), s2.trial_id DESC, s2.computed_at DESC LIMIT 1
            )"""
     )
+    rt_cols = {r["name"] for r in conn.execute("PRAGMA table_info(rule_trial)")}
+    if "input_fingerprint" not in rt_cols:
+        conn.execute("ALTER TABLE rule_trial ADD COLUMN input_fingerprint TEXT")
+    if "supersedes" not in rt_cols:
+        conn.execute("ALTER TABLE rule_trial ADD COLUMN supersedes TEXT")
+    au_cols = {r["name"] for r in conn.execute("PRAGMA table_info(auction)")}
+    if "is_inflation_protected" not in au_cols:
+        conn.execute("ALTER TABLE auction ADD COLUMN is_inflation_protected INTEGER DEFAULT 0")
+    if "is_floating" not in au_cols:
+        conn.execute("ALTER TABLE auction ADD COLUMN is_floating INTEGER DEFAULT 0")
+    if "auction_group" not in au_cols:
+        conn.execute("ALTER TABLE auction ADD COLUMN auction_group TEXT DEFAULT 'Nominal'")
     conn.execute(
         """CREATE TABLE IF NOT EXISTS release_calendar (
              source TEXT, release_name TEXT, period_end TEXT, released_at TEXT, basis TEXT,
@@ -150,16 +163,9 @@ def resolve_publication(series_id: str, obs_date: str, freq: str, cfg: dict,
 
 
 def backup_database(db_path: Path = DB_PATH) -> Path:
-    """Consistent copy of the live database (including WAL) before a migration."""
-    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
-    out = BACKUP_DIR / f"desk_pre_step2_{utcnow().replace(':', '').replace('-', '')}.sqlite"
-    src = sqlite3.connect(db_path)
-    dst = sqlite3.connect(out)
-    try:
-        src.backup(dst)
-    finally:
-        dst.close()
-        src.close()
+    """Consistent copy of the live database before a migration, with bounded retention."""
+    out = store.backup_database(db_path, tag="pre_step2")
+    store.prune_backups()
     return out
 
 

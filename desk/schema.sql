@@ -83,7 +83,8 @@ CREATE TABLE IF NOT EXISTS rule_trial (
   trial_id TEXT PRIMARY KEY, family TEXT, target TEXT, rule_id TEXT, rule_version TEXT,
   config_sha256 TEXT, hypothesis TEXT, sample_start TEXT, sample_end TEXT,
   vintage_policy TEXT, break_policy TEXT, embargo_months INTEGER, metrics_json TEXT,
-  outcome TEXT, notes TEXT, created_at TEXT
+  outcome TEXT, notes TEXT, created_at TEXT,
+  input_fingerprint TEXT, supersedes TEXT
 );
 
 CREATE TABLE IF NOT EXISTS causal_node (
@@ -113,5 +114,7 @@ CREATE TABLE IF NOT EXISTS auction (
   auction_date TEXT, security_type TEXT, security_term TEXT,
   high_yield REAL, bid_to_cover REAL, offering_amt REAL, total_accepted REAL,
   dealer_share REAL, indirect_share REAL, reopening TEXT, source_url TEXT, fetched_at TEXT,
+  is_inflation_protected INTEGER DEFAULT 0, is_floating INTEGER DEFAULT 0,
+  auction_group TEXT DEFAULT 'Nominal',
   PRIMARY KEY (auction_date, security_type, security_term)
 );

@@ -372,7 +372,8 @@ def _num(v):
 
 
 AUCTION_FIELDS = ("auction_date,security_type,security_term,high_yield,bid_to_cover_ratio,"
-                  "offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening")
+                  "offering_amt,total_accepted,primary_dealer_accepted,indirect_bidder_accepted,reopening,"
+                  "inflation_index_security,floating_rate")
 
 
 def fetch_auctions(terms: list[tuple[str, str]], start: str = "2016-01-01") -> dict:
@@ -402,10 +403,16 @@ def fetch_auctions(terms: list[tuple[str, str]], start: str = "2016-01-01") -> d
                 total = _num(x.get("total_accepted"))
                 dealer = _num(x.get("primary_dealer_accepted"))
                 indirect = _num(x.get("indirect_bidder_accepted"))
+                is_tips = str(x.get("inflation_index_security") or "No").lower() == "yes"
+                is_frn = str(x.get("floating_rate") or "No").lower() == "yes"
+                group = "Inflation-protected" if is_tips else "Floating" if is_frn else "Nominal"
                 out.append({
                     "auction_date": x.get("auction_date"),
                     "security_type": x.get("security_type"),
                     "security_term": x.get("security_term"),
+                    "is_inflation_protected": int(is_tips),
+                    "is_floating": int(is_frn),
+                    "auction_group": group,
                     "high_yield": _num(x.get("high_yield")),
                     "bid_to_cover": _num(x.get("bid_to_cover_ratio")),
                     "offering_amt": _num(x.get("offering_amt")),

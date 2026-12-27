@@ -4,7 +4,7 @@ A macro dashboard for state awareness. For whatever is in focus (an economy, a y
 
 It does not tell you what to do. It makes you prepared to decide.
 
-The definition of the whole product is `docs/00_problem_definition_v1.md` (24 December 2026). It covers the United States, China, Nigeria, oil, cocoa and assets. The US is built. The rest is defined and next.
+The whole-product definition is `LAPIS_WHOLE_PRODUCT_RETURN.zip` (27 December 2026, 11 files plus `graph.json`). It sets out 40 pages, 33 rules and 20 build steps from this repo to v1.0. The build is at step 5: the US board, six US tile rules, the US rate complex page, and the primary Fed, DOL and TIC routes are built. China, Nigeria, commodities and assets are defined and next.
 
 ## Where the dashboard stands
 
@@ -16,13 +16,13 @@ The definition of the whole product is `docs/00_problem_definition_v1.md` (24 De
 | Commodities (oil and cocoa) | yes, v1.0 | no |
 | Assets (US equities, NGX equities, crypto) | yes, v1.0, with the boundary | no |
 
-The US board today reads: Growth and slack Expanding, Inflation Rising, Policy and liquidity Tightening with Ample liquidity, External stale on the day (last scored Strengthening / High), Market pricing Range-bound. These are headlines. The state is the full read behind them.
+The US board on 24 December 2026 reads: Growth and slack Expanding, Inflation Rising, Policy and liquidity Tightening with Ample liquidity (window: 10.2 years), External Strengthening / High (not stale), Market pricing Range-bound. These are headlines. The state is the full read behind them.
 
 ## What the dashboard shows today (US)
 
 - **Five domain tiles** (navigation): Growth and slack, Inflation, Policy and liquidity, External, Market pricing. Each tile shows one headline (for example Expanding or Rising), its monthly history since 2010, the inputs behind it, and the full rule with thresholds. The headline is a summary, not the state.
 - **Naive benchmarks**: under each history strip sit two comparison rows (repeat last month's label; always the most common label), and the tile and its rule panel report how the rule scores against them: label shares, run lengths, flip rate, and whether the reference feature moved the same way 3 months after a label change.
-- **Top five**: what matters now. Retired by v1.0; it becomes the user's own pins, not the desk's view.
+- **No ranking**: the top five is retired. In v1.0 pins live in the browser only and are never presented as the desk's view.
 - **US rate complex** (the first object page): the whole complex, not one yield. Policy rate and path, bill and front end, the curve to 30 years, real yields, breakevens, ACM term premium and risk-neutral yields, spreads and curvature, Treasury auctions, and the cross-checks. It answers the seven questions, shows every leg with its status (present, derived, missing with the reason), lists the pre-registered read-change flags, and reports how the rule scores against naive benchmarks. The 10-year is the anchor view inside it.
 - **Inflation cockpit**: the three inflation gauges side by side.
 - **Curve panel**: the ten curve pairs and the curve regime, inside the rate complex page.
@@ -30,11 +30,11 @@ The US board today reads: Growth and slack Expanding, Inflation Rising, Policy a
 - **Release ledger**: every release with its first value and surprise against the benchmark.
 - **Glossary**: every technical term in plain words, how to read it, and the precise definition.
 
-What v1.0 adds next: an object page for every object, with the seven questions answered (identity, position, direction, composition, drivers, uncertainty, priced in). An object is a complex, not a single series. The US rate complex page is live; the next objects are growth and labour, inflation, policy and liquidity, external and the dollar, and the balance sheet.
+What v1.0 adds next: all 40 pages through one object template driven by config, then the six remaining US object pages, China, Nigeria, oil, cocoa, BTC and ETH. Every object page opens with eight plain sentences (the seven questions, then what would change the read), followed by the evidence. The US rate complex is the only object page live today; 40 of its 41 legs are present, and Credit spreads is a named gap.
 
 Data comes from official free sources (US Treasury, NY Fed, Treasury DTS, BLS, BEA, DOL, Treasury FiscalData). The daily build fetches everything itself. Missing data is shown as missing, and missing legs of an object are named with the reason.
 
-What the first benchmark check says (24 December 2026): the labels are persistent and lagging. Repeating last month's label is right in 53 to 93 percent of months, so a rule earns its keep only when it flips. After a flip, the feature the rule reads moved the same way three months later in 20 to 40 percent of cases, below a 50 percent coin flip. The rate complex rule repeats last month's label 88 percent of the time, its most common label is Low (39 percent of months), and after a label change the 10y moved the same way three months later 52 percent of the time (n = 25). Read plainly: a flip tends to mark the end of a move, not its start. No threshold was tuned to improve these numbers.
+What the benchmark check says (24 December 2026): the labels are persistent and lagging. Repeating last month's label is right in 53 to 91 percent of months, so a rule earns its keep only when it flips. After a flip, the feature moved the same way three months later in 17 to 44 percent of cases, against a chance rate of 32 to 39 percent with 90 percent ranges. The rate complex rule repeats last month's label 88 percent of the time, and after a label change the 10y moved the same way three months later 52.0 percent of the time, against a chance rate of 51.2 percent (n = 25). Read plainly: labels describe the present. They carry no reliable information about the next three months. No threshold was tuned to improve these numbers.
 
 ## Reuse and licence
 
@@ -48,7 +48,7 @@ The licence covers the code, not the data. The dashboard fetches public data on 
 # Python pipeline (from Macro_Desk/)
 .venv/Scripts/python.exe -m desk.cli build      # init, fetch, derive, rules, export, ledger
 .venv/Scripts/python.exe -m desk.cli rules      # re-evaluate the state rules only
-.venv/Scripts/python.exe -m pytest -q           # 33 tests
+.venv/Scripts/python.exe -m pytest -q           # 55 tests
 
 # Site (from Macro_Desk/site/)
 npm install
@@ -84,7 +84,9 @@ Repo: `github.com/Oluwatob1loba/Lapis` (public). `.github/workflows/pages.yml` b
 - `docs/` - the written record: state variable framework (`02`), visualization and provenance (`03`), graph engineering (`04`), book and source notes (`05`), adversarial review (`06`), R&D log (`07`), stack and build plan (`08`), method sources (`09`), domain sources (`10`), rates layer (`11`), US state rules (`12`), rate complex object (`13`).
 - `config/glossary.yaml` - one entry per technical term (43 terms): plain line, how-to-read line, technical line. Every tooltip reads from it.
 - `config/graph/edges.yaml` and `config/graph/claims/` - the twelve US edges and the six rung 0 claim cards, hashed and validated.
-- `config/series/US.toml` - US series registry: 19 core series, 13 fetched rate complex legs, and 14 derived feature series (46 in all), each with source, adapter, store policy, revision class and vintage source.
+- `config/series/US.toml` - US series registry: 64 series, including the rate complex legs, the parallel Fed H.4.1, Fed H.10, DOL claims and Treasury TIC routes, and derived feature series, each with source, adapter, store policy, revision class and vintage source.
+- `config/holidays.toml` - US release holidays used to move expected release dates past weekends and closures.
+- `STATE.md` and `BUILD_HANDOFF.md` - current build state and the next step.
 - `desk/` - Python package: schema, config, snapshot store, source adapters, derived series, state rules, release ledger, export, CLI.
 - `tests/` - pytest suite for the rules, curve classifier, store, freeze check and glossary.
 - `data/` - local system of record: `desk.sqlite` and content-addressed raw snapshots in `data/raw/` (not committed).
