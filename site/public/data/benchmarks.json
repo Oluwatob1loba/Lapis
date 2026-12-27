@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-27T14:28:30Z",
+ "generated_at": "2026-12-27T15:42:56Z",
  "vintage_policy": "Latest-vintage values with publication dates from agency release calendars or first-seen observation, safe assumed where no file exists; calendar-month lookup, no interpolation; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
  "rules": {
   "US.T1.GROWTH_SLACK": {
@@ -42,9 +42,16 @@
     "hits": 3,
     "flat": 5,
     "rate": 0.1667,
-    "coin_flip": 0.5,
     "reference_feature": "Sum of the four gauge scores (the composite the rule reads)"
-   }
+   },
+   "chance_rate": 0.3558,
+   "chance_p05": 0.1,
+   "chance_p95": 0.6667,
+   "n_flips": 18,
+   "n_flat": 5,
+   "chance_runs": 1000,
+   "chance_seed": 20261227,
+   "chance_caption": "Describes how labels behaved. It is not a forecast score."
   },
   "US.T2.INFLATION": {
    "rule_id": "US.T2.INFLATION",
@@ -86,9 +93,16 @@
     "hits": 10,
     "flat": 14,
     "rate": 0.2083,
-    "coin_flip": 0.5,
     "reference_feature": "Hot gauges minus cool gauges (the composite the rule reads)"
-   }
+   },
+   "chance_rate": 0.3944,
+   "chance_p05": 0.1765,
+   "chance_p95": 0.6667,
+   "n_flips": 48,
+   "n_flat": 14,
+   "chance_runs": 1000,
+   "chance_seed": 20261227,
+   "chance_caption": "Describes how labels behaved. It is not a forecast score."
   },
   "US.T3.POLICY_LIQUIDITY": {
    "rule_id": "US.T3.POLICY_LIQUIDITY",
@@ -130,9 +144,16 @@
     "hits": 10,
     "flat": 4,
     "rate": 0.4348,
-    "coin_flip": 0.5,
     "reference_feature": "3-month change in EFFR, basis points"
-   }
+   },
+   "chance_rate": 0.3222,
+   "chance_p05": 0.225,
+   "chance_p95": 0.4211,
+   "n_flips": 23,
+   "n_flat": 4,
+   "chance_runs": 1000,
+   "chance_seed": 20261227,
+   "chance_caption": "Describes how labels behaved. It is not a forecast score."
   },
   "US.T4.EXTERNAL": {
    "rule_id": "US.T4.EXTERNAL",
@@ -174,9 +195,16 @@
     "hits": 27,
     "flat": 0,
     "rate": 0.3375,
-    "coin_flip": 0.5,
     "reference_feature": "3-month change in the broad dollar, percent"
-   }
+   },
+   "chance_rate": 0.341,
+   "chance_p05": 0.2,
+   "chance_p95": 0.5,
+   "n_flips": 80,
+   "n_flat": 0,
+   "chance_runs": 1000,
+   "chance_seed": 20261227,
+   "chance_caption": "Describes how labels behaved. It is not a forecast score."
   },
   "US.T5.MARKET_PRICING": {
    "rule_id": "US.T5.MARKET_PRICING",
@@ -218,9 +246,16 @@
     "hits": 34,
     "flat": 2,
     "rate": 0.3579,
-    "coin_flip": 0.5,
     "reference_feature": "63-trading-day change in the 10y yield, basis points"
-   }
+   },
+   "chance_rate": 0.3405,
+   "chance_p05": 0.2674,
+   "chance_p95": 0.4158,
+   "n_flips": 95,
+   "n_flat": 2,
+   "chance_runs": 1000,
+   "chance_seed": 20261227,
+   "chance_caption": "Describes how labels behaved. It is not a forecast score."
   }
  }
 }

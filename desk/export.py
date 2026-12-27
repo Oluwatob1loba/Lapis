@@ -87,9 +87,34 @@ def _latest_state(conn, rule_id):
 
 def _latest_obs(conn, series_id):
     r = conn.execute(
-        """SELECT obs_date, value FROM observation WHERE series_id=?
+        """SELECT obs_date, value, value_status, footnote, published_at, published_basis, retrieved_at
+           FROM observation WHERE series_id=?
            ORDER BY obs_date DESC, published_at DESC LIMIT 1""", (series_id,)).fetchone()
-    return [r["obs_date"], r["value"]] if r else None
+    return dict(r) if r else None
+
+
+def _parent_provenance(reg: dict, sid: str, seen=None):
+    """For a derived leg: the derived leg, its parents, then each parent's source URL."""
+    seen = set(seen or ())
+    if sid in seen:
+        return []
+    seen.add(sid)
+    out = []
+    for pid in reg.get(sid, {}).get("parents", []):
+        pm = reg.get(pid, {})
+        url = SOURCE_URLS.get(pm.get("adapter"))
+        if not url and pm.get("parents"):
+            up = _parent_provenance(reg, pid, seen)
+            url = next((p["source_url"] for p in up if p["source_url"]), None)
+        out.append({
+            "series_id": pid,
+            "leg": pm.get("title") or pid.replace("US.S6.", ""),
+            "source": pm.get("source"),
+            "source_series_id": pm.get("source_series_id"),
+            "source_url": url,
+            "adapter": pm.get("adapter"),
+        })
+    return out
 
 
 def build_rates(conn, out_dir) -> dict:
@@ -109,17 +134,40 @@ def build_rates(conn, out_dir) -> dict:
         """SELECT auction_date, security_type, security_term, high_yield, bid_to_cover, offering_amt,
                   total_accepted, dealer_share, indirect_share, reopening, source_url
            FROM auction ORDER BY auction_date DESC, security_term LIMIT 30""")]
+    book = rules_mod.Book(conn)
     legs = []
     for part, label, sid in RATE_LEGS:
         meta = reg.get(sid, {})
         latest = _latest_obs(conn, sid)
         status = "missing" if latest is None else ("derived" if meta.get("policy") == "derived" else "present")
+        parents = _parent_provenance(reg, sid) if status == "derived" else []
+        url = SOURCE_URLS.get(meta.get("adapter"))
+        if url is None and parents:
+            url = next((p["source_url"] for p in parents if p["source_url"]), None)
+        st = None
+        if latest:
+            st = rules_mod.series_staleness(book, sid, latest["obs_date"], r["as_of"], reg)
+        fnote = (latest or {}).get("footnote") or ""
+        provisional = bool(latest and (
+            latest.get("value_status") in ("preliminary", "provisional")
+            or "preliminary" in fnote.lower() or "provisional" in fnote.lower()))
         legs.append({
             "part": part, "leg": label, "series_id": sid, "title": meta.get("title"),
-            "latest_date": latest[0] if latest else None, "latest_value": latest[1] if latest else None,
+            "latest_date": latest["obs_date"] if latest else None,
+            "latest_value": latest["value"] if latest else None,
             "units": meta.get("units"), "freq": meta.get("freq"), "source": meta.get("source"),
             "source_series_id": meta.get("source_series_id"), "adapter": meta.get("adapter"),
-            "source_url": SOURCE_URLS.get(meta.get("adapter")),
+            "source_url": url, "parents": parents,
+            "published_basis": latest["published_basis"] if latest else None,
+            "published_at": latest["published_at"] if latest else None,
+            "retrieved_at": latest["retrieved_at"] if latest else None,
+            "vintage_mode": meta.get("vintage_mode") or "latest-vintage",
+            "stale": bool(st and st["stale"]),
+            "stale_reason": (st or {}).get("stale_reason"),
+            "age_days": (st or {}).get("age_days"),
+            "stale_after_days": (st or {}).get("stale_after_days"),
+            "next_release_expected": (st or {}).get("next_release_expected"),
+            "provisional": provisional,
             "revision_class": meta.get("revision_class"), "status": status, "note": meta.get("note", ""),
         })
     legs.append({
@@ -128,7 +176,12 @@ def build_rates(conn, out_dir) -> dict:
         "latest_date": auctions[0]["auction_date"] if auctions else None, "latest_value": None,
         "units": "ratio / share", "freq": "event", "source": "US Treasury FiscalData",
         "source_series_id": "auctions_query", "adapter": "auctions",
-        "source_url": SOURCE_URLS["auctions"], "revision_class": "never",
+        "source_url": SOURCE_URLS["auctions"], "parents": [],
+        "published_basis": "calendar", "published_at": None, "retrieved_at": None,
+        "vintage_mode": "latest-vintage",
+        "stale": False, "stale_reason": None, "age_days": None, "stale_after_days": None,
+        "next_release_expected": None, "provisional": False,
+        "revision_class": "never",
         "status": "present" if auctions else "missing",
         "note": "Auction results as published. High yield is shown as published and is not used in any score.",
     })

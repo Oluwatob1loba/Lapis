@@ -277,7 +277,9 @@ def test_export_contract():
         assert rep["modal_label"] in rep["labels"], rid
         assert 0.0 <= rep["modal_share"] <= 1.0
         assert 0.0 <= rep["persistence_share"] <= 1.0
-        assert rep["hit_rate"]["coin_flip"] == 0.5
+        assert rep["chance_runs"] == 1000 and rep["chance_seed"] == 20261227
+        assert rep["chance_rate"] is None or 0.0 <= rep["chance_rate"] <= 1.0
+        assert rep["n_flips"] == rep["hit_rate"]["n"] and rep["n_flat"] == rep["hit_rate"]["flat"]
         assert rep["hit_rate"]["rate"] is None or 0.0 <= rep["hit_rate"]["rate"] <= 1.0
 
 

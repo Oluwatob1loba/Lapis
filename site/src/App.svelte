@@ -94,12 +94,14 @@
           <span class="small">(missing: {missingCore.map((s) => shortName(s.id, seriesMap)).join(", ")})</span>
         {/if}
       </span>
-      <span class="small" title="State labels describe the current state and do not depend on the horizon. The horizon applies to forecasts in the asset module.">
-        Horizon
-        {#each ["3m", "6m", "12m"] as h}
-          <button class="btn" style={horizon === h ? "background:var(--ink); color:var(--card); border-color:var(--ink)" : ""} onclick={() => (horizon = h)}>{h}</button>
-        {/each}
-      </span>
+      {#if route !== "rates"}
+        <span class="small" title="State labels describe the current state and do not depend on the horizon. The horizon applies to forecasts in the asset module.">
+          Horizon
+          {#each ["3m", "6m", "12m"] as h}
+            <button class="btn" style={horizon === h ? "background:var(--ink); color:var(--card); border-color:var(--ink)" : ""} onclick={() => (horizon = h)}>{h}</button>
+          {/each}
+        </span>
+      {/if}
     </div>
 
     {#if route === "board"}
@@ -116,7 +118,7 @@
       <InflationCockpit {board} {seriesMap} />
     {:else if route === "rates"}
       {#if data.rates}
-        <RatesComplex rates={data.rates} {seriesMap} {board} {annotate} />
+        <RatesComplex rates={data.rates} {seriesMap} {board} {annotate} terms={data.glossary.terms} />
       {:else}
         <RatesPanel {board} {seriesMap} />
       {/if}

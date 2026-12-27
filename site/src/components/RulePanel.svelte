@@ -113,10 +113,13 @@
       <div class="kvline"><span class="k">Repeat last label</span><span class="v">{pct(bench.persistence_share)} of months (flip rate {pct(bench.flip_rate)})</span></div>
       <div class="kvline"><span class="k">Always {bench.modal_label}</span><span class="v">{pct(bench.modal_share)} of months</span></div>
       <div class="kvline"><span class="k">Runs</span><span class="v">{bench.runs.count} runs, median {bench.runs.median_months} months, longest {bench.runs.max_months}</span></div>
-      <div class="kvline"><span class="k">Hit rate after a change</span><span class="v">{bench.hit_rate.rate === null ? "n/a" : pct(bench.hit_rate.rate)} ({bench.hit_rate.hits} of {bench.hit_rate.n}; coin flip 50%)</span></div>
+      <div class="kvline"><span class="k">Hit rate after a change</span><span class="v">{bench.hit_rate.rate === null ? "n/a" : pct(bench.hit_rate.rate)} ({bench.hit_rate.hits} of {bench.hit_rate.n}; {bench.n_flips ?? 0} flips, {bench.n_flat ?? 0} flat)</span></div>
+      <div class="kvline"><span class="k">Chance rate</span><span class="v">{bench.chance_rate === null || bench.chance_rate === undefined ? "n/a" : pct(bench.chance_rate) + " (5th to 95th percentile " + pct(bench.chance_p05) + " to " + pct(bench.chance_p95) + "%)"}</span></div>
       <p class="small">
         After a label change, the hit rate is the share of times the reference feature ({bench.hit_rate.reference_feature})
         moved in the same direction over the next {bench.hit_rate.horizon_months} months. A flat reading counts as a miss.
+        The chance rate shuffles the feature's own monthly changes {bench.chance_runs || 1000} times with a fixed seed.
+        {bench.chance_caption || "Describes how labels behaved. It is not a forecast score."}
         Reported as it is; no threshold was tuned to improve these numbers.
       </p>
     {/if}
