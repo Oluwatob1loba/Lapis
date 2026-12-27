@@ -1,4 +1,4 @@
--- Macro Desk schema, Stage 1. Thirteen tables and three views (docs/08 section 4.2).
+-- Macro Desk schema, Stage 1 plus step 2 publication-date fields (P-1).
 
 CREATE TABLE IF NOT EXISTS source (
   source_id TEXT PRIMARY KEY, name TEXT, base_url TEXT, policy TEXT,
@@ -29,10 +29,17 @@ CREATE TABLE IF NOT EXISTS snapshot (
 CREATE TABLE IF NOT EXISTS observation (
   series_id TEXT, obs_date TEXT, published_at TEXT, value REAL, value_status TEXT,
   footnote TEXT, origin TEXT, snapshot_id TEXT, run_id TEXT, retrieved_at TEXT,
-  transform_id TEXT,
+  transform_id TEXT, published_basis TEXT NOT NULL DEFAULT 'assumed', period_end TEXT,
   PRIMARY KEY (series_id, obs_date, published_at, origin, transform_id)
 );
 CREATE INDEX IF NOT EXISTS ix_obs_series ON observation(series_id, obs_date);
+
+-- Agency release dates. Key: source, release_name, period_end (P-1, step 2).
+CREATE TABLE IF NOT EXISTS release_calendar (
+  source TEXT, release_name TEXT, period_end TEXT, released_at TEXT, basis TEXT,
+  source_url TEXT,
+  PRIMARY KEY (source, release_name, period_end)
+);
 
 CREATE TABLE IF NOT EXISTS run (
   run_id TEXT PRIMARY KEY, node_key TEXT, started_at TEXT, status TEXT,
@@ -54,11 +61,22 @@ CREATE TABLE IF NOT EXISTS state_rule (
   PRIMARY KEY (rule_id, version)
 );
 
+-- Append-only: a re-run writes new rows for its trial_id, never edits old rows (D-072).
 CREATE TABLE IF NOT EXISTS state_record (
   rule_id TEXT, rule_version TEXT, entity TEXT, as_of TEXT, data_cutoff TEXT,
   computed_at TEXT, record_kind TEXT, label TEXT, inputs_hash TEXT,
-  evidence TEXT, rule_sha256 TEXT,
-  PRIMARY KEY (rule_id, rule_version, entity, as_of)
+  evidence TEXT, rule_sha256 TEXT, trial_id TEXT NOT NULL DEFAULT '',
+  PRIMARY KEY (rule_id, rule_version, entity, as_of, trial_id)
+);
+
+-- The newest trial's official monthly record for each rule and as_of.
+CREATE VIEW IF NOT EXISTS v_state_current AS
+SELECT s.* FROM state_record s
+WHERE s.record_kind='rule' AND s.trial_id = (
+  SELECT s2.trial_id FROM state_record s2
+  WHERE s2.rule_id=s.rule_id AND s2.rule_version=s.rule_version AND s2.entity=s.entity
+    AND s2.as_of=s.as_of AND s2.record_kind='rule'
+  ORDER BY (s2.trial_id=''), s2.trial_id DESC, s2.computed_at DESC LIMIT 1
 );
 
 CREATE TABLE IF NOT EXISTS rule_trial (

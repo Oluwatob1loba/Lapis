@@ -56,8 +56,9 @@ OBJECT_REFERENCE = {
     "US.R1.RATES": ("ust10y_level", "10-year nominal yield level, percent"),
 }
 
-VINTAGE_NOTE = ("Latest-vintage values with publication lags; the RTDSM archive is not wired yet, "
-                "so this is not a vintage-first replay.")
+VINTAGE_NOTE = ("Latest-vintage values with publication dates from agency release calendars or first-seen "
+                "observation, safe assumed where no file exists; calendar-month lookup, no interpolation; "
+                "the RTDSM archive is not wired yet, so this is not a vintage-first replay.")
 
 
 def _input_feature(ev: dict, series_id, key: str):
@@ -164,7 +165,8 @@ def summarize(rule_id: str, rows: list[dict]) -> dict:
 def _rows_for(conn: sqlite3.Connection, rule_id: str) -> list[dict]:
     rows = []
     for r in conn.execute(
-        "SELECT as_of, label, evidence FROM state_record WHERE rule_id=? ORDER BY as_of", (rule_id,)
+        "SELECT as_of, label, evidence FROM v_state_current WHERE rule_id=? ORDER BY as_of",
+        (rule_id,),
     ):
         try:
             ev = json.loads(r["evidence"])

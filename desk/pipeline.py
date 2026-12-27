@@ -1,11 +1,12 @@
 """Stage 1 pipeline: init, fetch, derive, rules, export, ledger."""
 from __future__ import annotations
 
+import json
 import sqlite3
 from datetime import date
 
-from . import adapters, benchmarks, derive, export, graph, ledger, rules, store
-from .config import TODAY, connect, core_series, init_db, load_series, register_series, utcnow
+from . import adapters, benchmarks, derive, export, graph, ledger, migrate, rules, store
+from .config import TODAY, connect, core_series, init_db, load_series, period_end, register_series, series_by_id, utcnow
 
 TREASURY_START = 2005
 BLS_START = 2005
@@ -20,6 +21,13 @@ TRIALS = [
     ("RT-US-006", "curve_regime", "US.D1.CURVE_REGIME"),
     ("RT-US-007", "rates_complex", "US.R1.RATES"),
 ]
+
+
+def run_migrate() -> dict:
+    """Back up the database, add P-1 columns and replace formula publication dates."""
+    conn = connect()
+    init_db(conn)
+    return migrate.migrate(conn)
 
 
 def init() -> sqlite3.Connection:
@@ -55,12 +63,44 @@ def fetch_series() -> list[dict]:
     return [s for s in load_series() if s.get("policy") != "derived"]
 
 
-def _store_chunks(conn, sid, chunks, run_id) -> int:
+def _resolve_row(conn, sid: str, obs_date: str, value: float, meta: dict, cal: dict) -> tuple[str, str]:
+    """Publication date for a new or revised observation (P-1). Calendar date when the agency
+    release is known, else the first-seen date. Never a formula."""
+    pe = period_end(obs_date, meta.get("freq") or "D")
+    source = meta.get("source")
+    for (c_source, _release, c_pe), (released_at, basis) in cal.items():
+        if c_source == source and c_pe == pe:
+            return released_at, basis
+    return TODAY, "observed"
+
+
+def _store_chunks(conn, sid, chunks, run_id, cal=None, meta=None) -> int:
+    """Write snapshots and only new or revised observation rows. Existing publication dates
+    and bases are preserved, so a daily fetch never invents a date for history."""
+    cal = cal if cal is not None else {}
+    meta = meta if meta is not None else {}
+    existing = {
+        r["obs_date"]: (r["published_at"], r["published_basis"], r["value"])
+        for r in conn.execute(
+            "SELECT obs_date, published_at, published_basis, value FROM observation "
+            "WHERE series_id=? AND origin='raw' AND transform_id='raw' ORDER BY published_at", (sid,)
+        )
+    }
     n = 0
     for ch in chunks:
         snap = store.save_snapshot(conn, sid, ch["endpoint"], ch["url"], ch["content"], ch["ctype"],
                                    ch["status"], run_id)
-        n += store.put_observations(conn, sid, ch["rows"], "raw", snap, run_id, "raw")
+        rows = []
+        for obs_date, _pub, value, status, footnote in ch["rows"]:
+            if value is None:
+                continue
+            prev = existing.get(obs_date)
+            if prev and prev[2] == float(value) and prev[1]:
+                continue  # unchanged: keep the stored publication date and basis
+            pub, basis = _resolve_row(conn, sid, obs_date, float(value), meta, cal)
+            rows.append((obs_date, pub, float(value), status, footnote, basis))
+            existing[obs_date] = (pub, basis, float(value))
+        n += store.put_observations(conn, sid, rows, "raw", snap, run_id, "raw")
     return n
 
 
@@ -76,6 +116,11 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
     errors: dict[str, str] = {}
     total = 0
     this_year = date.today().year
+    reg = series_by_id()
+    cal = migrate.calendar_lookup(conn)
+
+    def store_chunks(sid, chunks):
+        return _store_chunks(conn, sid, chunks, run_id, cal, reg.get(sid, {}))
 
     # Treasury CSVs are shared per year across columns
     for kind, adapter in (("nominal", "treasury_nominal"), ("real", "treasury_real")):
@@ -91,7 +136,7 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
             continue
         for s in group:
             chunks = got.get(s["id"], [])
-            n = _store_chunks(conn, s["id"], chunks, run_id)
+            n = store_chunks(s["id"], chunks)
             summary[s["id"]] = n
             total += n
 
@@ -108,7 +153,7 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
         for s in acm_group:
             if s["id"] in errors:
                 continue
-            n = _store_chunks(conn, s["id"], got.get(s["id"], []), run_id)
+            n = store_chunks(s["id"], got.get(s["id"], []))
             summary[s["id"]] = n
             total += n
         if got:
@@ -167,7 +212,7 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
                 ephemeral[sid] = sorted(rows)
             summary[sid] = len(rows)
             continue
-        n = _store_chunks(conn, sid, chunks, run_id)
+        n = store_chunks(sid, chunks)
         summary[sid] = n
         total += n
 
@@ -220,16 +265,75 @@ def run_derive(conn: sqlite3.Connection, ephemeral: dict | None = None) -> dict:
     return counts
 
 
+STEP2_VINTAGE_POLICY = (
+    "calendar dates from agency release files or first-seen observation; safe assumed at or after "
+    "the true release where no file exists; calendar-month lookup, no interpolation; "
+    "state records append-only (P-1, D-072)"
+)
+BASE_TRIAL = {
+    "US.T1.GROWTH_SLACK": "RT-US-001",
+    "US.T2.INFLATION": "RT-US-002",
+    "US.T3.POLICY_LIQUIDITY": "RT-US-003",
+    "US.T4.EXTERNAL": "RT-US-004",
+    "US.T5.MARKET_PRICING": "RT-US-005",
+    "US.D1.CURVE_REGIME": "RT-US-006",
+    "US.R1.RATES": "RT-US-007",
+}
+
+
+def record_trials(conn: sqlite3.Connection) -> dict[str, str]:
+    """Write a new rule_trial row per rule on every re-run, with vintage_policy stated."""
+    by_id = {r["id"]: r for r in rules.RULES + rules.OBJECT_RULES}
+    now = utcnow()
+    out: dict[str, str] = {}
+    for rule_id, base in BASE_TRIAL.items():
+        prefix = f"{base}-P1-"
+        n = conn.execute("SELECT COUNT(*) FROM rule_trial WHERE trial_id LIKE ?", (prefix + "%",)).fetchone()[0] + 1
+        tid = f"{prefix}{n}"
+        r = by_id.get(rule_id)
+        conn.execute(
+            """INSERT OR IGNORE INTO rule_trial (trial_id, family, target, rule_id, rule_version,
+                 config_sha256, hypothesis, sample_start, sample_end, vintage_policy, break_policy,
+                 embargo_months, metrics_json, outcome, notes, created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (tid, "publication_dates", "label", rule_id, rules.RULE_VERSION,
+             rules.rule_hash(r) if r else None, r["text"] if r else "", "2010-01-01", "2026-12-24",
+             STEP2_VINTAGE_POLICY, "none", 3, "{}", "evaluated",
+             "Step 2 publication-date migration; state records append-only, no old record edited.", now),
+        )
+        out[rule_id] = tid
+    conn.commit()
+    return out
+
+
+def midmonth_replay(conn: sqlite3.Connection, trial_id: str, start: str = "2010-01-01",
+                    end: str = "2026-12-15") -> list[str]:
+    """Record mid-month inflation labels under the new trial row. Returns the as_of dates."""
+    as_ofs = [f"{y:04d}-{m:02d}-15" for y in range(int(start[:4]), int(end[:4]) + 1)
+              for m in range(1, 13) if start <= f"{y:04d}-{m:02d}-15" <= end]
+    rules.evaluate(conn, as_ofs=as_ofs, trial_ids={"US.T2.INFLATION": trial_id},
+                   record_kind="trial_replay", rule_ids={"US.T2.INFLATION"})
+    return as_ofs
+
+
 def run_rules(conn: sqlite3.Connection, history_start: str = "2010-01-01") -> dict:
     seed_trials(conn)
-    records = rules.evaluate(conn, history_start)
+    trial_ids = record_trials(conn)
+    midmonth_replay(conn, trial_ids["US.T2.INFLATION"])
+    records = rules.evaluate(conn, history_start, trial_ids=trial_ids)
     latest: dict[str, str] = {}
     for r in records:
         if r["as_of"] == max(x["as_of"] for x in records if x["rule_id"] == r["rule_id"]):
             latest[r["rule_id"]] = r["label"] + (f" / {r['sublabel']}" if r.get("sublabel") else "")
     bench = benchmarks.record(conn)
     obj = benchmarks.record_object(conn)
-    return {"records": len(records), "latest": latest,
+    for rule_id, tid in trial_ids.items():
+        rep = obj if rule_id == "US.R1.RATES" else bench.get(rule_id)
+        if rep:
+            conn.execute("UPDATE rule_trial SET metrics_json=? WHERE trial_id=?",
+                         (json.dumps(rep, ensure_ascii=False), tid))
+    conn.commit()
+    return {"records": len(records), "latest": latest, "trials": trial_ids,
             "benchmarks": {k: {"months": v.get("sample", {}).get("months"),
                                "persistence": v.get("persistence_share"),
                                "modal": v.get("modal_share")} for k, v in bench.items()},

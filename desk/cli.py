@@ -17,6 +17,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="desk", description="Macro Desk local pipeline")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init", help="create the database and register series")
+    sub.add_parser("migrate", help="back up and migrate publication dates (P-1)")
     pf = sub.add_parser("fetch", help="fetch raw sources into the store")
     pf.add_argument("--only", default="", help="comma-separated series ids")
     sub.add_parser("derive", help="recompute derived series from stored data")
@@ -32,6 +33,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "init":
         pipeline.init()
         _print({"ok": True, "db": str(pipeline.connect.__module__)})
+    elif args.cmd == "migrate":
+        _print(pipeline.run_migrate())
     elif args.cmd == "fetch":
         conn = pipeline.init()
         only = set(x for x in args.only.split(",") if x) or None

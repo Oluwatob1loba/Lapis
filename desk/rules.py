@@ -8,7 +8,7 @@ import math
 import sqlite3
 from datetime import date, timedelta
 
-from .config import canonical, series_by_id, utcnow
+from .config import canonical, period_end, series_by_id, utcnow
 from .derive import pct_rank
 
 RULE_VERSION = "1.0"
@@ -23,30 +23,21 @@ LAG_BASIS_ALLOWED = ("observed", "calendar")  # assumed dates never estimate a l
 FREQ_STALE_DEFAULTS = {"D": (0, 1, 4), "W": (5, 7, 2), "M": (14, 31, 7), "Q": (30, 92, 10)}
 
 
-def period_end(obs_date: str, freq: str) -> str:
-    """End of the period an observation refers to: the date for D and W, month end for M, quarter end for Q."""
-    d = date.fromisoformat(obs_date)
-    if freq == "M":
-        return f"{d.year}-{d.month:02d}-{calendar.monthrange(d.year, d.month)[1]:02d}"
-    if freq == "Q":
-        qm = ((d.month - 1) // 3 + 1) * 3
-        return f"{d.year}-{qm:02d}-{calendar.monthrange(d.year, qm)[1]:02d}"
-    return d.isoformat()
-
-
 def release_history(rows, freq: str, basis: str = "assumed") -> list[dict]:
-    """First release per period from stored observations [(obs_date, published_at, value)], kept only
-    when the basis is observed or calendar. Assumed dates never estimate a lag.
-    Step 1: stored publication dates are formula dates, so the basis is assumed for every row and the
-    list is empty; every series runs on its documented lag. Step 2 passes the stored published_basis."""
-    if basis not in LAG_BASIS_ALLOWED:
-        return []
-    first: dict[str, str] = {}
-    for d, p, _v in rows:
+    """First release per period from stored observations [(obs_date, published_at, value[, basis])].
+    Only rows with basis observed or calendar estimate a lag; assumed dates never count.
+    A row's own basis overrides the default basis argument when present."""
+    first: dict[str, tuple[str, str]] = {}
+    for r in rows:
+        d, p = r[0], r[1]
+        b = r[3] if len(r) > 3 and r[3] is not None else basis
+        if b not in LAG_BASIS_ALLOWED:
+            continue
         pe = period_end(d, freq)
-        if pe not in first or p < first[pe]:
-            first[pe] = p
-    return [{"period_end": pe, "published_at": p, "basis": basis} for pe, p in sorted(first.items())]
+        if pe not in first or p < first[pe][0]:
+            first[pe] = (p, b)
+    return [{"period_end": pe, "published_at": p, "basis": b}
+            for pe, (p, b) in sorted(first.items())]
 
 
 def observed_lag(releases, freq: str, as_of: str | None = None):
@@ -106,6 +97,9 @@ def series_staleness(book: "Book", series_id: str, last_obs_date: str, as_of: st
         cache[series_id] = release_history(book.rows.get(series_id, []), freq)
     own = staleness_row(series_id, last_obs_date, as_of, freq, cfg, cache[series_id])
     own["freq"] = freq
+    bases = [r[3] for r in book.rows.get(series_id, []) if r[0] == last_obs_date and len(r) > 3 and r[3]]
+    if bases:
+        own["published_basis"] = bases[-1]
     parents = cfg.get("parents") or []
     seen = set(_seen or ())
     if not parents or series_id in seen:
@@ -123,31 +117,40 @@ def series_staleness(book: "Book", series_id: str, last_obs_date: str, as_of: st
     out.update({"series_id": series_id, "last_obs_date": last_obs_date, "freq": freq,
                 "oldest_parent": oldest["series_id"], "stale": bool(late),
                 "stale_reason": f"parent stale: {late[0]['series_id']}" if late else None})
+    if "published_basis" in own:
+        out["published_basis"] = own["published_basis"]
     return out
 
 # ---------------------------------------------------------------- data access
 
 
 class Book:
-    """All observations by series: list of (obs_date, published_at, value)."""
+    """All observations by series: list of (obs_date, published_at, value[, published_basis])."""
 
     def __init__(self, conn: sqlite3.Connection):
-        self.rows: dict[str, list[tuple[str, str, float]]] = {}
-        for r in conn.execute(
-            "SELECT series_id, obs_date, published_at, value FROM observation ORDER BY series_id, obs_date, published_at"
-        ):
-            self.rows.setdefault(r["series_id"], []).append((r["obs_date"], r["published_at"], r["value"]))
+        self.rows: dict[str, list[tuple]] = {}
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(observation)")}
+        sel = "SELECT series_id, obs_date, published_at, value"
+        if "published_basis" in cols:
+            sel += ", published_basis"
+        for r in conn.execute(sel + " FROM observation ORDER BY series_id, obs_date, published_at"):
+            row = (r["obs_date"], r["published_at"], r["value"])
+            if "published_basis" in cols:
+                row += (r["published_basis"],)
+            self.rows.setdefault(r["series_id"], []).append(row)
 
     def upto(self, series_id: str, as_of: str) -> list[tuple[str, float]]:
         out: dict[str, float] = {}
-        for d, p, v in self.rows.get(series_id, []):
+        for r in self.rows.get(series_id, []):
+            d, p, v = r[0], r[1], r[2]
             if d <= as_of and p <= as_of:
                 out[d] = v  # later published_at wins (sorted)
         return sorted(out.items())
 
     def latest_pub(self, series_id: str, as_of: str) -> str | None:
         best = None
-        for d, p, v in self.rows.get(series_id, []):
+        for r in self.rows.get(series_id, []):
+            d, p = r[0], r[1]
             if d <= as_of and p <= as_of and (best is None or p > best):
                 best = p
         return best
@@ -247,19 +250,43 @@ def t1_growth(book: Book, as_of: str) -> dict:
             "breadth": breadth, "veto": bool(sahm is not None and sahm >= 0.5)}
 
 
+def _month_before(ym: str, n: int) -> str:
+    """Calendar month n months before ym (YYYY-MM)."""
+    total = int(ym[:4]) * 12 + int(ym[5:7]) - 1 - n
+    return f"{total // 12:04d}-{total % 12 + 1:02d}"
+
+
 def t2_inflation(book: Book, as_of: str) -> dict:
+    """Calendar-month lookup, not list position (return 01 section 1.2). A missing comparison
+    month is a missing feature with a written reason; never interpolated (U5)."""
     inputs, missing, hot, cool = [], [], 0, 0
+    missing_reasons: dict[str, str] = {}
+    gap_months: dict[str, str] = {}
     for sid, name in (("US.S3.CPI_CORE", "core CPI"), ("US.S3.PCE_CORE", "core PCE")):
         obs = book.upto(sid, as_of)
         if len(obs) >= 13:
-            ann3 = ((obs[-1][1] / obs[-4][1]) ** 4 - 1.0) * 100.0
-            yoy = (obs[-1][1] / obs[-13][1] - 1.0) * 100.0
+            by_month = {d[:7]: v for d, v in obs}
+            base = obs[-1][0][:7]
+            m3, m12 = _month_before(base, 3), _month_before(base, 12)
+            v0, v3, v12 = by_month.get(base), by_month.get(m3), by_month.get(m12)
+            if v0 is None or v3 is None:
+                missing.append(sid)
+                missing_reasons[sid] = "base month not published (lapse in appropriations)"
+                gap_months[sid] = m3 if v3 is None else base
+                continue
+            ann3 = ((v0 / v3) ** 4 - 1.0) * 100.0
+            yoy = None if v12 is None else (v0 / v12 - 1.0) * 100.0
+            if v12 is None:
+                missing_reasons[sid] = "base month not published (lapse in appropriations)"
+                gap_months[sid] = m12
             h = ann3 >= 2.5
             c = ann3 <= 2.0
             hot += int(h)
             cool += int(c)
-            inputs.append(_input(sid, obs, round(obs[-1][1], 3),
-                                 {"ann3m": round(ann3, 2), "yoy": round(yoy, 2), "hot": h, "cool": c}, None))
+            inputs.append(_input(sid, obs, round(v0, 3),
+                                 {"ann3m": round(ann3, 2), "yoy": None if yoy is None else round(yoy, 2),
+                                  "base_month": base, "m3_month": m3, "m12_month": m12,
+                                  "hot": h, "cool": c}, None))
         else:
             missing.append(sid)
     be = book.upto("US.S6.BREAKEVEN_10Y", as_of)
@@ -287,6 +314,7 @@ def t2_inflation(book: Book, as_of: str) -> dict:
             label = "Sticky"
         breadth = f"{max(hot, cool)} of 3 " + ("hot" if hot >= cool else "cool")
     return {"label": label, "sublabel": None, "inputs": inputs, "missing": missing,
+            "missing_reasons": missing_reasons, "gap_months": gap_months,
             "features": {"hot": hot, "cool": cool}, "breadth": breadth, "veto": False}
 
 
@@ -645,17 +673,24 @@ def month_ends(start: str, end: str) -> list[str]:
     return out
 
 
-def evaluate(conn: sqlite3.Connection, history_start: str = "2022-01-01") -> list[dict]:
+def evaluate(conn: sqlite3.Connection, history_start: str = "2022-01-01", as_ofs=None,
+             trial_ids: dict[str, str] | None = None, record_kind: str = "rule",
+             rule_ids: set[str] | None = None) -> list[dict]:
+    """Evaluate rules and append only new state records. Existing records are never edited."""
     book = Book(conn)
     latest = max((r[0] for rows in book.rows.values() for r in rows), default=None)
     if not latest:
         return []
-    as_ofs = month_ends(history_start, latest[:7] + "-01")
-    as_ofs = sorted(set(d for d in as_ofs if d <= latest) | {latest})
+    if as_ofs is None:
+        as_ofs = month_ends(history_start, latest[:7] + "-01")
+        as_ofs = sorted(set(d for d in as_ofs if d <= latest) | {latest})
+    trial_ids = trial_ids or {}
     computed_at = utcnow()
     reg = series_by_id()
     records = []
     for rule in RULES + OBJECT_RULES:
+        if rule_ids is not None and rule["id"] not in rule_ids:
+            continue
         rh = rule_hash(rule)
         prev = conn.execute(
             "SELECT definition_sha256 FROM state_rule WHERE rule_id=? AND version=?",
@@ -685,6 +720,10 @@ def evaluate(conn: sqlite3.Connection, history_start: str = "2022-01-01") -> lis
             data_cutoff = max(used) if used else as_of
             ev = {"features": res["features"], "sublabel": res["sublabel"], "inputs": res["inputs"],
                   "breadth": res["breadth"], "missing": res["missing"], "veto": res["veto"]}
+            if res.get("missing_reasons"):
+                ev["missing_reasons"] = res["missing_reasons"]
+            if res.get("gap_months"):
+                ev["gap_months"] = res["gap_months"]
             # ragged edge and staleness per series (D-048, return 01 section 2)
             ragged = []
             for i in res["inputs"]:
@@ -705,18 +744,19 @@ def evaluate(conn: sqlite3.Connection, history_start: str = "2022-01-01") -> lis
             label = "stale" if hard_stale else res["label"]
             sublabel = None if hard_stale else res["sublabel"]
             rec = {"rule_id": rule["id"], "rule_version": RULE_VERSION, "entity": "US", "as_of": as_of,
-                   "data_cutoff": data_cutoff, "computed_at": computed_at, "record_kind": "rule",
+                   "data_cutoff": data_cutoff, "computed_at": computed_at, "record_kind": record_kind,
                    "label": label, "sublabel": sublabel,
                    "inputs_hash": hashlib.sha256(canonical(ev["inputs"]).encode()).hexdigest()[:16],
-                   "evidence": ev, "rule_sha256": rh, "tile": rule["tile"], "title": rule["title"]}
+                   "evidence": ev, "rule_sha256": rh, "tile": rule["tile"], "title": rule["title"],
+                   "trial_id": trial_ids.get(rule["id"]) or ""}
             records.append(rec)
             conn.execute(
-                """INSERT OR REPLACE INTO state_record (rule_id, rule_version, entity, as_of, data_cutoff,
-                     computed_at, record_kind, label, inputs_hash, evidence, rule_sha256)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                """INSERT OR IGNORE INTO state_record (rule_id, rule_version, entity, as_of, data_cutoff,
+                     computed_at, record_kind, label, inputs_hash, evidence, rule_sha256, trial_id)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (rec["rule_id"], rec["rule_version"], rec["entity"], rec["as_of"], rec["data_cutoff"],
                  rec["computed_at"], rec["record_kind"], rec["label"], rec["inputs_hash"],
-                 json.dumps(ev, ensure_ascii=False), rec["rule_sha256"]),
+                 json.dumps(ev, ensure_ascii=False), rec["rule_sha256"], rec["trial_id"]),
             )
         conn.commit()
     return records

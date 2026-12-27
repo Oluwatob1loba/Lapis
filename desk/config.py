@@ -1,6 +1,7 @@
 """Config, paths, and database access for the Macro Desk."""
 from __future__ import annotations
 
+import calendar
 import hashlib
 import json
 import os
@@ -52,6 +53,17 @@ def series_by_id() -> dict[str, dict]:
     return {s["id"]: s for s in load_series()}
 
 
+def period_end(obs_date: str, freq: str) -> str:
+    """End of the period an observation refers to: the date for D and W, month end for M, quarter end for Q."""
+    d = date.fromisoformat(obs_date)
+    if freq == "M":
+        return f"{d.year}-{d.month:02d}-{calendar.monthrange(d.year, d.month)[1]:02d}"
+    if freq == "Q":
+        qm = ((d.month - 1) // 3 + 1) * 3
+        return f"{d.year}-{qm:02d}-{calendar.monthrange(d.year, qm)[1]:02d}"
+    return d.isoformat()
+
+
 def core_series() -> list[dict]:
     return [s for s in load_series() if s.get("role") == "core"]
 
@@ -76,6 +88,9 @@ def init_db(conn: sqlite3.Connection) -> None:
     sql = (Path(__file__).parent / "schema.sql").read_text(encoding="utf-8")
     conn.executescript(sql)
     conn.commit()
+    from . import migrate
+    migrate.ensure_schema(conn)
+    migrate.seed_release_calendar(conn)
 
 
 def register_series(conn: sqlite3.Connection, series: list[dict]) -> None:

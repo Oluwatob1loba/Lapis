@@ -7,7 +7,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-from .config import RAW, utcnow
+from .config import RAW, period_end as period_end_of, series_by_id, utcnow
 
 PARSER_VERSION = "stage1-skeleton-0.1"
 
@@ -30,18 +30,26 @@ def save_snapshot(conn, source, endpoint, url, content: bytes, content_type, htt
     return sid
 
 
-def put_observations(conn, series_id, rows, origin, snapshot_id, run_id, transform_id="raw"):
+def put_observations(conn, series_id, rows, origin, snapshot_id, run_id, transform_id="raw",
+                     basis="assumed"):
+    """Write observation rows. Each row is (obs_date, published_at, value, status, footnote[, basis]).
+    published_basis says how published_at is known: observed, calendar or assumed (P-1)."""
     now = utcnow()
+    freq = series_by_id().get(series_id, {}).get("freq") or "D"
     n = 0
-    for obs_date, published_at, value, status, footnote in rows:
+    for row in rows:
+        obs_date, published_at, value, status, footnote = row[:5]
         if value is None:
             continue
+        row_basis = row[5] if len(row) > 5 and row[5] else basis
+        pe = period_end_of(obs_date, freq)
         conn.execute(
             """INSERT OR REPLACE INTO observation (series_id, obs_date, published_at, value,
-                 value_status, footnote, origin, snapshot_id, run_id, retrieved_at, transform_id)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                 value_status, footnote, origin, snapshot_id, run_id, retrieved_at, transform_id,
+                 published_basis, period_end)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (series_id, obs_date, published_at, float(value), status or "ok", footnote, origin,
-             snapshot_id, run_id, now, transform_id),
+             snapshot_id, run_id, now, transform_id, row_basis, pe),
         )
         n += 1
     return n

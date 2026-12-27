@@ -79,7 +79,8 @@ def _series_obs(conn, series_id, since="2016-01-01"):
 
 def _latest_state(conn, rule_id):
     r = conn.execute(
-        "SELECT * FROM state_record WHERE rule_id=? ORDER BY as_of DESC LIMIT 1", (rule_id,)
+        "SELECT * FROM v_state_current WHERE rule_id=? ORDER BY as_of DESC LIMIT 1",
+        (rule_id,)
     ).fetchone()
     return r
 
@@ -96,13 +97,13 @@ def build_rates(conn, out_dir) -> dict:
     rule = rules_mod.OBJECT_RULES[0]
     rid = rule["id"]
     reg = {s["id"]: s for s in load_series()}
-    r = conn.execute("SELECT * FROM state_record WHERE rule_id=? ORDER BY as_of DESC LIMIT 1", (rid,)).fetchone()
+    r = conn.execute("SELECT * FROM v_state_current WHERE rule_id=? ORDER BY as_of DESC LIMIT 1", (rid,)).fetchone()
     if not r:
         return {}
     ev = json.loads(r["evidence"])
     hist = [{"as_of": x["as_of"], "label": x["label"]}
             for x in conn.execute(
-                "SELECT as_of, label FROM state_record WHERE rule_id=? AND rule_version=? ORDER BY as_of",
+                "SELECT as_of, label FROM v_state_current WHERE rule_id=? AND rule_version=? ORDER BY as_of",
                 (rid, r["rule_version"]))]
     auctions = [dict(x) for x in conn.execute(
         """SELECT auction_date, security_type, security_term, high_yield, bid_to_cover, offering_amt,
@@ -161,7 +162,7 @@ def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
         ev = json.loads(r["evidence"])
         hist = [{"as_of": x["as_of"], "label": x["label"]}
                 for x in conn.execute(
-                    "SELECT as_of, label FROM state_record WHERE rule_id=? AND rule_version=? ORDER BY as_of",
+                    "SELECT as_of, label FROM v_state_current WHERE rule_id=? AND rule_version=? ORDER BY as_of",
                     (rule["id"], r["rule_version"]))]
         tiles.append({
             "id": rule["tile"], "rule_id": rule["id"], "rule_version": r["rule_version"],

@@ -24,7 +24,7 @@ def _write(conn, series_id, rows, run_id):
     store.put_observations(
         conn, series_id,
         [(d, d, v, "ok", None) for d, v in rows],
-        "derived", None, run_id, transform_id="derive_v1",
+        "derived", None, run_id, transform_id="derive_v1", basis="observed",
     )
     conn.commit()
     return len(rows)

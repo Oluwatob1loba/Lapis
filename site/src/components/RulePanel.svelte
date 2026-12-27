@@ -58,6 +58,11 @@
 
     {#if ev.missing && ev.missing.length}
       <p class="small">Missing inputs: {ev.missing.map((m) => `${shortName(m, seriesMeta)} (${m})`).join(", ")}.</p>
+      {#if ev.missing_reasons}
+        {#each Object.entries(ev.missing_reasons) as [sid, reason]}
+          <p class="small">{shortName(sid, seriesMeta)}: {reason}{ev.gap_months && ev.gap_months[sid] ? ` (${ev.gap_months[sid]})` : ""}.</p>
+        {/each}
+      {/if}
     {/if}
     {#if ev.veto}
       <p class="small">Veto active: the Sahm rule is at or above 0.50 pp.</p>
@@ -67,13 +72,14 @@
       <h3 class="sub">Ragged edge</h3>
       <table>
         <thead>
-          <tr><th>Input</th><th>Period end</th><th class="r">Age, days</th><th>Lag, days</th><th>Interval</th><th>Grace</th><th class="r">Stale after</th><th>Stale</th></tr>
+          <tr><th>Input</th><th>Period end</th><th>Date basis</th><th class="r">Age, days</th><th>Lag, days</th><th>Interval</th><th>Grace</th><th class="r">Stale after</th><th>Stale</th></tr>
         </thead>
         <tbody>
           {#each ragged.inputs as r}
             <tr>
               <td>{shortName(r.series_id, seriesMeta)}</td>
               <td>{r.period_end || "n/a"}</td>
+              <td>{r.published_basis || "n/a"}</td>
               <td class="r">{r.age_days}</td>
               <td>{r.lag_days === null || r.lag_days === undefined ? "n/a" : `${r.lag_days} (${r.lag_basis})`}</td>
               <td>{r.release_interval_days ?? "n/a"}</td>

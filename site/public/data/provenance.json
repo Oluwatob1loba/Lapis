@@ -7,7 +7,7 @@
    "rule_sha256": "f11864dc583dbf595731d41389e4770e49e987e44f10940919d11f24b094f4bc",
    "as_of": "2026-12-24",
    "data_cutoff": "2026-12-19",
-   "computed_at": "2026-12-27T06:59:32Z",
+   "computed_at": "2026-12-27T14:27:01Z",
    "inputs": [
     {
      "series_id": "US.S1.GDP_REAL",
@@ -61,7 +61,8 @@
       "next_release_expected": "2027-01-30",
       "stale": false,
       "stale_reason": null,
-      "freq": "Q"
+      "freq": "Q",
+      "published_basis": "assumed"
      },
      {
       "series_id": "US.S1.PAYROLLS",
@@ -69,15 +70,16 @@
       "period_end": "2026-11-30",
       "age_days": 24,
       "lag_days": 8,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 24,
       "release_interval_days": 31,
       "grace_days": 7,
       "stale_after_days": 46,
       "next_release_expected": "2027-01-08",
       "stale": false,
       "stale_reason": null,
-      "freq": "M"
+      "freq": "M",
+      "published_basis": "assumed"
      },
      {
       "series_id": "US.S1.UNRATE",
@@ -85,31 +87,33 @@
       "period_end": "2026-11-30",
       "age_days": 24,
       "lag_days": 8,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 24,
       "release_interval_days": 31,
       "grace_days": 7,
       "stale_after_days": 46,
       "next_release_expected": "2027-01-08",
       "stale": false,
       "stale_reason": null,
-      "freq": "M"
+      "freq": "M",
+      "published_basis": "assumed"
      },
      {
       "series_id": "US.S2.CLAIMS",
       "last_obs_date": "2026-12-19",
       "period_end": "2026-12-19",
       "age_days": 5,
-      "lag_days": 5,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_days": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 7,
       "grace_days": 2,
-      "stale_after_days": 14,
-      "next_release_expected": "2026-12-31",
+      "stale_after_days": 9,
+      "next_release_expected": "2026-12-26",
       "stale": false,
       "stale_reason": null,
-      "freq": "W"
+      "freq": "W",
+      "published_basis": "observed"
      }
     ],
     "oldest_input_age_days": 85,
@@ -123,7 +127,7 @@
    "rule_sha256": "89bc49908553825aec8c3cd2ec1547c8622d71a7600fdef94d6bd48a6be12332",
    "as_of": "2026-12-24",
    "data_cutoff": "2026-12-24",
-   "computed_at": "2026-12-27T06:59:32Z",
+   "computed_at": "2026-12-27T14:27:01Z",
    "inputs": [
     {
      "series_id": "US.S3.CPI_CORE",
@@ -169,7 +173,8 @@
       "next_release_expected": "2027-01-14",
       "stale": false,
       "stale_reason": null,
-      "freq": "M"
+      "freq": "M",
+      "published_basis": "assumed"
      },
      {
       "series_id": "US.S3.PCE_CORE",
@@ -178,14 +183,15 @@
       "age_days": 24,
       "lag_days": 30,
       "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_n": 1,
       "release_interval_days": 31,
       "grace_days": 7,
       "stale_after_days": 68,
       "next_release_expected": "2027-01-30",
       "stale": false,
       "stale_reason": null,
-      "freq": "M"
+      "freq": "M",
+      "published_basis": "calendar"
      },
      {
       "series_id": "US.S6.BREAKEVEN_10Y",
@@ -193,8 +199,8 @@
       "period_end": "2026-12-24",
       "age_days": 0,
       "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 5,
@@ -202,6 +208,7 @@
       "stale": false,
       "stale_reason": null,
       "freq": "D",
+      "published_basis": "observed",
       "oldest_parent": "US.S6.UST_10Y"
      }
     ],
@@ -215,8 +222,8 @@
    "rule_version": "1.0",
    "rule_sha256": "0990aacd388a12a241e39f9be720f606d90151e87c73cca9f6fe284e0adaa739",
    "as_of": "2026-12-24",
-   "data_cutoff": "2026-12-23",
-   "computed_at": "2026-12-27T06:59:32Z",
+   "data_cutoff": "2026-12-24",
+   "computed_at": "2026-12-27T14:27:01Z",
    "inputs": [
     {
      "series_id": "US.S4.EFFR",
@@ -238,7 +245,7 @@
    "missing": [],
    "ragged_edge": {
     "as_of": "2026-12-24",
-    "data_cutoff": "2026-12-23",
+    "data_cutoff": "2026-12-24",
     "inputs": [
      {
       "series_id": "US.S4.EFFR",
@@ -254,23 +261,25 @@
       "next_release_expected": "2026-12-25",
       "stale": false,
       "stale_reason": null,
-      "freq": "D"
+      "freq": "D",
+      "published_basis": "assumed"
      },
      {
       "series_id": "US.S4.NET_LIQ",
       "last_obs_date": "2026-12-16",
       "period_end": "2026-12-16",
       "age_days": 8,
-      "lag_days": 1,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_days": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 7,
       "grace_days": 2,
-      "stale_after_days": 10,
-      "next_release_expected": "2026-12-24",
+      "stale_after_days": 9,
+      "next_release_expected": "2026-12-23",
       "stale": false,
       "stale_reason": null,
-      "freq": "W"
+      "freq": "W",
+      "published_basis": "observed"
      }
     ],
     "oldest_input_age_days": 8,
@@ -284,7 +293,7 @@
    "rule_sha256": "bf85984877ae80cc498063ac031cf00ca104b1475ff4bb74ef639c4110538f9f",
    "as_of": "2026-12-24",
    "data_cutoff": "2026-12-18",
-   "computed_at": "2026-12-27T06:59:32Z",
+   "computed_at": "2026-12-27T14:27:01Z",
    "inputs": [
     {
      "series_id": "US.S5.DOLLAR_BROAD_CHG3M",
@@ -313,32 +322,34 @@
       "last_obs_date": "2026-12-18",
       "period_end": "2026-12-18",
       "age_days": 6,
-      "lag_days": 3,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_days": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 7,
       "grace_days": 2,
-      "stale_after_days": 12,
-      "next_release_expected": "2026-12-28",
+      "stale_after_days": 9,
+      "next_release_expected": "2026-12-25",
       "stale": false,
       "stale_reason": null,
-      "freq": "D"
+      "freq": "D",
+      "published_basis": "observed"
      },
      {
       "series_id": "US.S5.DOLLAR_BROAD_PCT",
       "last_obs_date": "2026-12-18",
       "period_end": "2026-12-18",
       "age_days": 6,
-      "lag_days": 3,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_days": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 7,
       "grace_days": 2,
-      "stale_after_days": 12,
-      "next_release_expected": "2026-12-28",
+      "stale_after_days": 9,
+      "next_release_expected": "2026-12-25",
       "stale": false,
       "stale_reason": null,
-      "freq": "D"
+      "freq": "D",
+      "published_basis": "observed"
      }
     ],
     "oldest_input_age_days": 6,
@@ -352,7 +363,7 @@
    "rule_sha256": "04db2a69734967943574c9f0b9e5dad266698873572acb8b8ba17e7fe504dc31",
    "as_of": "2026-12-24",
    "data_cutoff": "2026-12-24",
-   "computed_at": "2026-12-27T06:59:32Z",
+   "computed_at": "2026-12-27T14:27:01Z",
    "inputs": [
     {
      "series_id": "US.S6.UST_10Y",
@@ -364,7 +375,7 @@
     },
     {
      "series_id": "US.S6.TERM_PREM_10Y",
-     "obs_date": "2026-12-24",
+     "obs_date": "2026-12-22",
      "source": "NY Fed ACM",
      "units": "percent",
      "revision_class": "routine",
@@ -382,34 +393,36 @@
       "period_end": "2026-12-24",
       "age_days": 0,
       "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 5,
       "next_release_expected": "2026-12-25",
       "stale": false,
       "stale_reason": null,
-      "freq": "D"
+      "freq": "D",
+      "published_basis": "observed"
      },
      {
       "series_id": "US.S6.TERM_PREM_10Y",
-      "last_obs_date": "2026-12-24",
-      "period_end": "2026-12-24",
-      "age_days": 0,
+      "last_obs_date": "2026-12-22",
+      "period_end": "2026-12-22",
+      "age_days": 2,
       "lag_days": 2,
       "lag_basis": "documented",
       "lag_n": 0,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 7,
-      "next_release_expected": "2026-12-27",
+      "next_release_expected": "2026-12-25",
       "stale": false,
       "stale_reason": null,
-      "freq": "D"
+      "freq": "D",
+      "published_basis": "assumed"
      }
     ],
-    "oldest_input_age_days": 0,
+    "oldest_input_age_days": 2,
     "stale_count": 0
    }
   }

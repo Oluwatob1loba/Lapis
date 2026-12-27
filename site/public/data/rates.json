@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-27T06:59:46Z",
+ "generated_at": "2026-12-27T14:28:31Z",
  "as_of": "2026-12-24",
  "rule": {
   "id": "US.R1.RATES",
@@ -33,7 +33,7 @@
   "sublabel": null,
   "as_of": "2026-12-24",
   "data_cutoff": "2026-12-24",
-  "computed_at": "2026-12-27T06:59:32Z",
+  "computed_at": "2026-12-27T14:27:01Z",
   "evidence": {
    "features": {
     "dimensions": {
@@ -53,8 +53,8 @@
       "label": "Mid"
      },
      "term_premium": {
-      "value": 0.664,
-      "percentile": 91.0,
+      "value": 0.661,
+      "percentile": 90.7,
       "label": "High"
      },
      "curve": {
@@ -75,7 +75,7 @@
       "chg63_bp": -7.0,
       "real_chg63_bp": 11.0,
       "breakeven_chg63_bp": -18.0,
-      "term_premium_chg63_bp": 2.1,
+      "term_premium_chg63_bp": 8.5,
       "label": "Range-bound",
       "driver": null
      },
@@ -103,7 +103,7 @@
       "id": "F3",
       "text": "term premium moves at least 20 bp in 63 days while the real yield moves less than 10 bp",
       "active": false,
-      "value": 2.1,
+      "value": 8.5,
       "unit": "bp"
      },
      {
@@ -130,14 +130,14 @@
     ],
     "identities": {
      "nominal_minus_real_minus_breakeven_pp": 0.0,
-     "nominal_minus_rn_minus_tp_pp": -0.0147
+     "nominal_minus_rn_minus_tp_pp": -0.0097
     },
     "ust10y_level": 5.04,
     "ust10y_percentile": 98.8,
     "ust10y_chg63_bp": -7.0,
     "real_10y_percentile": 99.2,
     "breakeven_10y_percentile": 45.0,
-    "term_premium_10y_percentile": 91.0,
+    "term_premium_10y_percentile": 90.7,
     "spread_2s10s_bp": 19.0,
     "spread_2s10s_chg63_bp": -7.0,
     "two_minus_effr_bp": 71.0,
@@ -177,18 +177,18 @@
     },
     {
      "series_id": "US.S6.TERM_PREM_10Y",
-     "obs_date": "2026-12-24",
-     "value": 0.664,
+     "obs_date": "2026-12-22",
+     "value": 0.661,
      "feature": {
-      "chg63_bp": 2.1,
-      "percentile": 91.0
+      "chg63_bp": 8.5,
+      "percentile": 90.7
      },
      "score": null
     },
     {
      "series_id": "US.S6.RN_10Y",
-     "obs_date": "2026-12-24",
-     "value": 4.391,
+     "obs_date": "2026-12-22",
+     "value": 4.389,
      "feature": {},
      "score": null
     },
@@ -308,15 +308,16 @@
       "period_end": "2026-12-24",
       "age_days": 0,
       "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 5,
       "next_release_expected": "2026-12-25",
       "stale": false,
       "stale_reason": null,
-      "freq": "D"
+      "freq": "D",
+      "published_basis": "observed"
      },
      {
       "series_id": "US.S6.UST_10Y_REAL",
@@ -324,15 +325,16 @@
       "period_end": "2026-12-24",
       "age_days": 0,
       "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 5,
       "next_release_expected": "2026-12-25",
       "stale": false,
       "stale_reason": null,
-      "freq": "D"
+      "freq": "D",
+      "published_basis": "observed"
      },
      {
       "series_id": "US.S6.BREAKEVEN_10Y",
@@ -340,8 +342,8 @@
       "period_end": "2026-12-24",
       "age_days": 0,
       "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 5,
@@ -349,39 +351,42 @@
       "stale": false,
       "stale_reason": null,
       "freq": "D",
+      "published_basis": "observed",
       "oldest_parent": "US.S6.UST_10Y"
      },
      {
       "series_id": "US.S6.TERM_PREM_10Y",
-      "last_obs_date": "2026-12-24",
-      "period_end": "2026-12-24",
-      "age_days": 0,
+      "last_obs_date": "2026-12-22",
+      "period_end": "2026-12-22",
+      "age_days": 2,
       "lag_days": 2,
       "lag_basis": "documented",
       "lag_n": 0,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 7,
-      "next_release_expected": "2026-12-27",
+      "next_release_expected": "2026-12-25",
       "stale": false,
       "stale_reason": null,
-      "freq": "D"
+      "freq": "D",
+      "published_basis": "assumed"
      },
      {
       "series_id": "US.S6.RN_10Y",
-      "last_obs_date": "2026-12-24",
-      "period_end": "2026-12-24",
-      "age_days": 0,
+      "last_obs_date": "2026-12-22",
+      "period_end": "2026-12-22",
+      "age_days": 2,
       "lag_days": 2,
       "lag_basis": "documented",
       "lag_n": 0,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 7,
-      "next_release_expected": "2026-12-27",
+      "next_release_expected": "2026-12-25",
       "stale": false,
       "stale_reason": null,
-      "freq": "D"
+      "freq": "D",
+      "published_basis": "assumed"
      },
      {
       "series_id": "US.S6.SPREAD_2S10S",
@@ -389,8 +394,8 @@
       "period_end": "2026-12-24",
       "age_days": 0,
       "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 5,
@@ -398,6 +403,7 @@
       "stale": false,
       "stale_reason": null,
       "freq": "D",
+      "published_basis": "observed",
       "oldest_parent": "US.S6.UST_10Y"
      },
      {
@@ -406,8 +412,8 @@
       "period_end": "2026-12-24",
       "age_days": 0,
       "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 5,
@@ -415,6 +421,7 @@
       "stale": false,
       "stale_reason": null,
       "freq": "D",
+      "published_basis": "observed",
       "oldest_parent": "US.S6.UST_10Y"
      },
      {
@@ -423,8 +430,8 @@
       "period_end": "2026-12-24",
       "age_days": 0,
       "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 5,
@@ -432,6 +439,7 @@
       "stale": false,
       "stale_reason": null,
       "freq": "D",
+      "published_basis": "observed",
       "oldest_parent": "US.S6.UST_30Y"
      },
      {
@@ -440,8 +448,8 @@
       "period_end": "2026-12-24",
       "age_days": 0,
       "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 5,
@@ -449,6 +457,7 @@
       "stale": false,
       "stale_reason": null,
       "freq": "D",
+      "published_basis": "observed",
       "oldest_parent": "US.S6.UST_5Y"
      },
      {
@@ -457,15 +466,16 @@
       "period_end": "2026-12-24",
       "age_days": 0,
       "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 5,
       "next_release_expected": "2026-12-25",
       "stale": false,
       "stale_reason": null,
-      "freq": "D"
+      "freq": "D",
+      "published_basis": "observed"
      },
      {
       "series_id": "US.S4.EFFR",
@@ -481,7 +491,8 @@
       "next_release_expected": "2026-12-25",
       "stale": false,
       "stale_reason": null,
-      "freq": "D"
+      "freq": "D",
+      "published_basis": "assumed"
      },
      {
       "series_id": "US.S6.UST_3M",
@@ -489,56 +500,8 @@
       "period_end": "2026-12-24",
       "age_days": 0,
       "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
-      "release_interval_days": 1,
-      "grace_days": 4,
-      "stale_after_days": 5,
-      "next_release_expected": "2026-12-25",
-      "stale": false,
-      "stale_reason": null,
-      "freq": "D"
-     },
-     {
-      "series_id": "US.S6.UST_5Y",
-      "last_obs_date": "2026-12-24",
-      "period_end": "2026-12-24",
-      "age_days": 0,
-      "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
-      "release_interval_days": 1,
-      "grace_days": 4,
-      "stale_after_days": 5,
-      "next_release_expected": "2026-12-25",
-      "stale": false,
-      "stale_reason": null,
-      "freq": "D"
-     },
-     {
-      "series_id": "US.S6.UST_30Y",
-      "last_obs_date": "2026-12-24",
-      "period_end": "2026-12-24",
-      "age_days": 0,
-      "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
-      "release_interval_days": 1,
-      "grace_days": 4,
-      "stale_after_days": 5,
-      "next_release_expected": "2026-12-25",
-      "stale": false,
-      "stale_reason": null,
-      "freq": "D"
-     },
-     {
-      "series_id": "US.S6.FWD_1Y1Y",
-      "last_obs_date": "2026-12-24",
-      "period_end": "2026-12-24",
-      "age_days": 0,
-      "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 5,
@@ -546,6 +509,58 @@
       "stale": false,
       "stale_reason": null,
       "freq": "D",
+      "published_basis": "observed"
+     },
+     {
+      "series_id": "US.S6.UST_5Y",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
+      "age_days": 0,
+      "lag_days": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
+      "freq": "D",
+      "published_basis": "observed"
+     },
+     {
+      "series_id": "US.S6.UST_30Y",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
+      "age_days": 0,
+      "lag_days": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
+      "freq": "D",
+      "published_basis": "observed"
+     },
+     {
+      "series_id": "US.S6.FWD_1Y1Y",
+      "last_obs_date": "2026-12-24",
+      "period_end": "2026-12-24",
+      "age_days": 0,
+      "lag_days": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
+      "release_interval_days": 1,
+      "grace_days": 4,
+      "stale_after_days": 5,
+      "next_release_expected": "2026-12-25",
+      "stale": false,
+      "stale_reason": null,
+      "freq": "D",
+      "published_basis": "observed",
       "oldest_parent": "US.S6.UST_1Y"
      },
      {
@@ -554,8 +569,8 @@
       "period_end": "2026-12-24",
       "age_days": 0,
       "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 5,
@@ -563,6 +578,7 @@
       "stale": false,
       "stale_reason": null,
       "freq": "D",
+      "published_basis": "observed",
       "oldest_parent": "US.S6.UST_2Y"
      },
      {
@@ -571,8 +587,8 @@
       "period_end": "2026-12-24",
       "age_days": 0,
       "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 5,
@@ -580,6 +596,7 @@
       "stale": false,
       "stale_reason": null,
       "freq": "D",
+      "published_basis": "observed",
       "oldest_parent": "US.S6.UST_5Y"
      },
      {
@@ -588,8 +605,8 @@
       "period_end": "2026-12-24",
       "age_days": 0,
       "lag_days": 0,
-      "lag_basis": "documented",
-      "lag_n": 0,
+      "lag_basis": "observed",
+      "lag_n": 26,
       "release_interval_days": 1,
       "grace_days": 4,
       "stale_after_days": 5,
@@ -597,10 +614,11 @@
       "stale": false,
       "stale_reason": null,
       "freq": "D",
+      "published_basis": "observed",
       "oldest_parent": "US.S6.BREAKEVEN_10Y"
      }
     ],
-    "oldest_input_age_days": 1,
+    "oldest_input_age_days": 2,
     "stale_count": 0
    },
    "stale": false
@@ -1438,7 +1456,7 @@
    "stale_months": 0,
    "months_missing_an_input": 3
   },
-  "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
+  "vintage_policy": "Latest-vintage values with publication dates from agency release calendars or first-seen observation, safe assumed where no file exists; calendar-month lookup, no interpolation; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
   "labels": {
    "Low": {
     "count": 80,

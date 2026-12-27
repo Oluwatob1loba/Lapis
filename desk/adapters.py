@@ -1,5 +1,7 @@
 """Source adapters. Each returns a list of chunks:
 {endpoint, url, content(bytes), ctype, status, rows:[(obs_date, published_at, value, status, footnote)]}.
+published_at is None unless the release states the date; the pipeline resolves it from
+release_calendar (calendar) or the first-seen date (observed), never from a formula (P-1).
 Ephemeral sources (FRED convenience) are fetched into memory only and never snapshotted.
 """
 from __future__ import annotations
@@ -11,7 +13,7 @@ import os
 import re
 import subprocess
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 
 import httpx
 
@@ -47,10 +49,6 @@ def parse_date(s: str) -> str:
     return s[:10]
 
 
-def _month_end_plus(obs_date: str, days: int) -> str:
-    return (date.fromisoformat(obs_date) + timedelta(days=days)).isoformat()
-
-
 # ---------------- Treasury ----------------
 
 def fetch_treasury(column: str, kind: str, years: list[int]) -> list[dict]:
@@ -70,7 +68,7 @@ def fetch_treasury(column: str, kind: str, years: list[int]) -> list[dict]:
                 if not raw_date or val in (None, "", "N/A"):
                     continue
                 d = parse_date(raw_date)
-                rows.append((d, d, float(val), "ok", None))
+                rows.append((d, None, float(val), "ok", None))
             rows.sort(key=lambda x: x[0])
             chunks.append({"endpoint": f"treasury_{kind}_{y}", "url": url, "content": r.content,
                            "ctype": "text/csv", "status": 200, "rows": rows})
@@ -108,7 +106,7 @@ def fetch_treasury_columns(columns: dict[str, str], kind: str, years: list[int])
                         v = float(val)
                     except ValueError:
                         continue
-                    rows.append((d, d, v, "ok", None))
+                    rows.append((d, None, v, "ok", None))
                 rows.sort(key=lambda x: x[0])
                 out[sid].append({"endpoint": f"treasury_{kind}_{y}", "url": url, "content": r.content,
                                  "ctype": "text/csv", "status": 200, "rows": rows})
@@ -128,7 +126,7 @@ def fetch_effr(start: str, end: str) -> list[dict]:
         d = x.get("effectiveDate")
         v = x.get("percentRate")
         if d and v is not None:
-            rows.append((d, d, float(v), "ok", None))
+            rows.append((d, None, float(v), "ok", None))
     rows.sort()
     return [{"endpoint": "nyfed_effr", "url": url, "content": r.content, "ctype": "application/json",
              "status": 200, "rows": rows}]
@@ -225,7 +223,7 @@ def fetch_bls_many(series_ids: list[str], startyear: int, endyear: int) -> dict[
                         continue
                     fn = ";".join(f.get("text", "") for f in x.get("footnotes", []) if f.get("text")) or None
                     status = "preliminary" if x.get("footnotes") and any(f.get("code") == "P" for f in x["footnotes"]) else "ok"
-                    rows.append((obs, _month_end_plus(obs, 40), float(val), status, fn))
+                    rows.append((obs, None, float(val), status, fn))
                 rows.sort()
                 out[sid].append({"endpoint": f"bls_{sid}_{y}_{y2}", "url": url, "content": r.content,
                                  "ctype": "application/json", "status": 200, "rows": rows})
@@ -310,10 +308,10 @@ def fetch_bea(table: str, line: str, freq: str, match: str | None = None,
             y, q = int(tp[:4]), int(tp[5])
             m = q * 3
             obs = f"{y}-{m:02d}-01"
-            pub = _month_end_plus(obs, 100)
+            pub = None
         else:
             obs = f"{tp[:4]}-{tp[5:7]}-01"
-            pub = _month_end_plus(obs, 40)
+            pub = None
         rows.append((obs, pub, v, "ok", None))
     rows.sort()
     return [{"endpoint": f"bea_{table}_{line}", "url": url, "content": r.content, "ctype": "application/json",
@@ -351,7 +349,7 @@ def fetch_acm_many(columns: dict[str, str]) -> dict[str, list[dict]]:
                 d = xlrd.xldate_as_datetime(raw, wb.datemode).date().isoformat()
             else:
                 d = datetime.strptime(str(raw).strip(), "%d-%b-%Y").date().isoformat()
-            rows.append((d, d, v, "ok", None))
+            rows.append((d, None, v, "ok", None))
         rows.sort()
         out[sid] = [{"endpoint": "nyfed_acm", "url": url, "content": r.content,
                      "ctype": "application/vnd.ms-excel", "status": 200, "rows": rows}]

@@ -70,7 +70,7 @@ def test_evid_id():
             got = conn.execute("SELECT definition_sha256 FROM state_rule WHERE rule_id=?", (rid,)).fetchone()
             assert got and got["definition_sha256"] == sha, rid
         # stored latest External record carries the two derived ids
-        row = conn.execute("SELECT evidence FROM state_record WHERE rule_id='US.T4.EXTERNAL' "
+        row = conn.execute("SELECT evidence FROM v_state_current WHERE rule_id='US.T4.EXTERNAL' "
                            "ORDER BY as_of DESC LIMIT 1").fetchone()
         if row:
             stored = json.loads(row["evidence"])

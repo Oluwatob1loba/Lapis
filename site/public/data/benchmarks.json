@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-27T06:59:46Z",
- "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
+ "generated_at": "2026-12-27T14:28:30Z",
+ "vintage_policy": "Latest-vintage values with publication dates from agency release calendars or first-seen observation, safe assumed where no file exists; calendar-month lookup, no interpolation; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
  "rules": {
   "US.T1.GROWTH_SLACK": {
    "rule_id": "US.T1.GROWTH_SLACK",
@@ -10,17 +10,17 @@
     "end": "2026-12-24",
     "months": 206,
     "stale_months": 0,
-    "months_missing_an_input": 8
+    "months_missing_an_input": 6
    },
-   "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
+   "vintage_policy": "Latest-vintage values with publication dates from agency release calendars or first-seen observation, safe assumed where no file exists; calendar-month lookup, no interpolation; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
    "labels": {
     "Expanding": {
-     "count": 159,
-     "share": 0.7718
+     "count": 161,
+     "share": 0.7816
     },
     "Neutral": {
-     "count": 25,
-     "share": 0.1214
+     "count": 23,
+     "share": 0.1117
     },
     "Contracting": {
      "count": 22,
@@ -28,20 +28,20 @@
     }
    },
    "modal_label": "Expanding",
-   "modal_share": 0.7718,
+   "modal_share": 0.7816,
    "runs": {
-    "count": 20,
-    "median_months": 5.5,
+    "count": 19,
+    "median_months": 3.0,
     "max_months": 84
    },
-   "persistence_share": 0.9073,
-   "flip_rate": 0.0927,
+   "persistence_share": 0.9122,
+   "flip_rate": 0.0878,
    "hit_rate": {
     "horizon_months": 3,
-    "n": 19,
-    "hits": 5,
+    "n": 18,
+    "hits": 3,
     "flat": 5,
-    "rate": 0.2632,
+    "rate": 0.1667,
     "coin_flip": 0.5,
     "reference_feature": "Sum of the four gauge scores (the composite the rule reads)"
    }
@@ -54,38 +54,38 @@
     "end": "2026-12-24",
     "months": 206,
     "stale_months": 0,
-    "months_missing_an_input": 13
+    "months_missing_an_input": 14
    },
-   "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
+   "vintage_policy": "Latest-vintage values with publication dates from agency release calendars or first-seen observation, safe assumed where no file exists; calendar-month lookup, no interpolation; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
    "labels": {
     "Easing": {
      "count": 96,
      "share": 0.466
     },
     "Rising": {
-     "count": 71,
-     "share": 0.3447
+     "count": 70,
+     "share": 0.3398
     },
     "Sticky": {
-     "count": 39,
-     "share": 0.1893
+     "count": 40,
+     "share": 0.1942
     }
    },
    "modal_label": "Easing",
    "modal_share": 0.466,
    "runs": {
-    "count": 47,
+    "count": 49,
     "median_months": 2.0,
     "max_months": 35
    },
-   "persistence_share": 0.7756,
-   "flip_rate": 0.2244,
+   "persistence_share": 0.7659,
+   "flip_rate": 0.2341,
    "hit_rate": {
     "horizon_months": 3,
-    "n": 46,
-    "hits": 9,
+    "n": 48,
+    "hits": 10,
     "flat": 14,
-    "rate": 0.1957,
+    "rate": 0.2083,
     "coin_flip": 0.5,
     "reference_feature": "Hot gauges minus cool gauges (the composite the rule reads)"
    }
@@ -100,15 +100,15 @@
     "stale_months": 0,
     "months_missing_an_input": 162
    },
-   "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
+   "vintage_policy": "Latest-vintage values with publication dates from agency release calendars or first-seen observation, safe assumed where no file exists; calendar-month lookup, no interpolation; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
    "labels": {
     "On hold": {
-     "count": 154,
-     "share": 0.7586
+     "count": 145,
+     "share": 0.7143
     },
     "Tightening": {
-     "count": 31,
-     "share": 0.1527
+     "count": 40,
+     "share": 0.197
     },
     "Easing": {
      "count": 18,
@@ -116,20 +116,20 @@
     }
    },
    "modal_label": "On hold",
-   "modal_share": 0.7586,
+   "modal_share": 0.7143,
    "runs": {
-    "count": 16,
-    "median_months": 6.0,
-    "max_months": 95
+    "count": 24,
+    "median_months": 5.0,
+    "max_months": 70
    },
-   "persistence_share": 0.9257,
-   "flip_rate": 0.0743,
+   "persistence_share": 0.8861,
+   "flip_rate": 0.1139,
    "hit_rate": {
     "horizon_months": 3,
-    "n": 15,
-    "hits": 6,
-    "flat": 3,
-    "rate": 0.4,
+    "n": 23,
+    "hits": 10,
+    "flat": 4,
+    "rate": 0.4348,
     "coin_flip": 0.5,
     "reference_feature": "3-month change in EFFR, basis points"
    }
@@ -144,7 +144,7 @@
     "stale_months": 1,
     "months_missing_an_input": 0
    },
-   "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
+   "vintage_policy": "Latest-vintage values with publication dates from agency release calendars or first-seen observation, safe assumed where no file exists; calendar-month lookup, no interpolation; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
    "labels": {
     "Steady": {
      "count": 82,
@@ -188,7 +188,7 @@
     "stale_months": 0,
     "months_missing_an_input": 0
    },
-   "vintage_policy": "Latest-vintage values with publication lags; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
+   "vintage_policy": "Latest-vintage values with publication dates from agency release calendars or first-seen observation, safe assumed where no file exists; calendar-month lookup, no interpolation; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
    "labels": {
     "Rising": {
      "count": 72,
