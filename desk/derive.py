@@ -61,8 +61,12 @@ def _asof(series: list[tuple[str, float]], dates: list[str], max_gap_days: int =
     return out
 
 
-def compute_net_liq(conn, walcl_millions: list[tuple[str, float]], run_id) -> int:
-    """walcl_millions: FRED WALCL in millions of dollars (ephemeral, in memory)."""
+def compute_net_liq(conn, walcl_millions: list[tuple[str, float]], run_id,
+                    h41: dict | None = None) -> int:
+    """walcl_millions: FRED WALCL in millions of dollars (ephemeral, in memory).
+    h41: parsed H.4.1 Wednesday level series (USD million). When present, extend the
+    net liquidity history backward from table 5 (total assets, reverse repo: others,
+    TGA) before the first daily-computed Wednesday. No rule or hash changes (step 4)."""
     onrrp = latest_series(conn, "US.S4.ON_RRP")
     tga = latest_series(conn, "US.S4.TGA")
     dates = [d for d, _ in walcl_millions]
@@ -72,7 +76,17 @@ def compute_net_liq(conn, walcl_millions: list[tuple[str, float]], run_id) -> in
     for d, w in walcl_millions:
         if d in rrp and d in tg:
             rows.append((d, round(w / 1000.0 - rrp[d] - tg[d], 1)))
-    return _write(conn, "US.S4.NET_LIQ", rows, run_id)
+    backfill = []
+    if h41 and all(k in h41 for k in ("total_assets", "on_rrp", "tga")) and rows:
+        assets = dict(h41["total_assets"])
+        other_rrp = dict(h41["on_rrp"])
+        h41_tga = dict(h41["tga"])
+        cutoff = min(d for d, _ in rows)
+        for d in sorted(set(assets) & set(other_rrp) & set(h41_tga)):
+            if d < cutoff:
+                backfill.append((d, round(assets[d] / 1000.0 - other_rrp[d] / 1000.0
+                                          - h41_tga[d] / 1000.0, 1)))
+    return _write(conn, "US.S4.NET_LIQ", sorted(backfill + rows), run_id)
 
 
 def compute_claims(conn, icsa: list[tuple[str, float]], run_id) -> int:

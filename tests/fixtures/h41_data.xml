@@ -1,0 +1,148 @@
+<?xml version='1.0' encoding='utf-8'?>
+<message:MessageGroup xmlns:H41_H41="http://www.federalreserve.gov/structure/compact/H41_H41" xmlns:message="http://www.SDMX.org/resources/SDMXML/schemas/v1_0/message" xmlns:ns2="http://www.federalreserve.gov/structure/compact/common" xmlns:ns4="http://www.SDMX.org/resources/SDMXML/schemas/v1_0/common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.SDMX.org/resources/SDMXML/schemas/v1_0/message SDMXMessage.xsd http://www.federalreserve.gov/structure/compact/common frb_common.xsd">
+  <message:Header>
+    <message:ID>H41</message:ID>
+    <message:Test>false</message:Test>
+    <message:Name>Factors Affecting Reserve Balances (H.4.1)</message:Name>
+    <message:Prepared>2026-12-17T12:05:29Z</message:Prepared>
+    <message:Sender id="FRB">
+      <message:Name>Federal Reserve Board</message:Name>
+      <message:Contact>
+        <message:Name>Elizabeth Klee</message:Name>
+        <message:Telephone>202-721-4501</message:Telephone>
+        <message:Email>MA-MRA-H41@frb.gov</message:Email>
+      </message:Contact>
+    </message:Sender>
+    <message:Source>The Data Download Program (DDP) application is being retired. The “Build Your Package” function in the Data Download Program has been retired. On March 31, 2027, the preformatted data package feature in the Data Download Program (DDP) will be retired in preparation for the July 1, 2027, DDP page removal. For complete release data, please refer to data release pages. For customized data retrieval, please use the tools available through Federal Reserve Economic Data (FRED).</message:Source>
+  </message:Header>
+  <ns2:DataSet id="H41" xsi:schemaLocation="http://www.federalreserve.gov/structure/compact/H41_H41 H41_H41.xsd">
+    <H41_H41:Series SERIES_NAME="RESH4R_N.WW" FREQ="19" CATEGORY="LIABCAP" SUBCATEGORY="OFDRB" COMPONENT="RBFRB" DISTRIBUTION="TOT" SERIESTYPE="L" UNIT="Currency" UNIT_MULT="1000000" CURRENCY="USD">
+      <ns2:Annotations>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Short Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Liabilities and Capital: Other Factors Draining Reserve Balances: Reserve balances with Federal Reserve Banks: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Long Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Liabilities and Capital: Other Factors Draining Reserve Balances: Reserve balances with Federal Reserve Banks: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+      </ns2:Annotations>
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="2928659" TIME_PERIOD="2026-11-25" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="2911233" TIME_PERIOD="2026-12-02" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="3042910" TIME_PERIOD="2026-12-09" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="2919473" TIME_PERIOD="2026-12-16" />
+    </H41_H41:Series>
+    <H41_H41:Series SERIES_NAME="RESPPA_N.WW" FREQ="19" CATEGORY="ASSET" SUBCATEGORY="TA" COMPONENT="TA" DISTRIBUTION="TOT" SERIESTYPE="L" UNIT="Currency" UNIT_MULT="1000000" CURRENCY="USD">
+      <ns2:Annotations>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Short Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Assets: Total Assets: Total assets: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Long Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Assets: Total Assets: Total assets: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+      </ns2:Annotations>
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="6732044" TIME_PERIOD="2026-11-25" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="6737773" TIME_PERIOD="2026-12-02" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="6743107" TIME_PERIOD="2026-12-09" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="6749679" TIME_PERIOD="2026-12-16" />
+    </H41_H41:Series>
+    <H41_H41:Series SERIES_NAME="RESPPALGASMO_N.WW" FREQ="19" CATEGORY="ASSET" SUBCATEGORY="ORH" COMPONENT="MBSSHOR" DISTRIBUTION="TOT" SERIESTYPE="L" UNIT="Currency" UNIT_MULT="1000000" CURRENCY="USD">
+      <ns2:Annotations>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Short Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Assets: Securities Held Outright: Mortgage-backed securities: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Long Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Assets: Securities Held Outright: Mortgage-backed securities: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+      </ns2:Annotations>
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="1869590" TIME_PERIOD="2026-11-25" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="1869590" TIME_PERIOD="2026-12-02" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="1869590" TIME_PERIOD="2026-12-09" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="1869402" TIME_PERIOD="2026-12-16" />
+    </H41_H41:Series>
+    <H41_H41:Series SERIES_NAME="RESPPALGUM_N.WW" FREQ="19" CATEGORY="ASSET" SUBCATEGORY="ORH" COMPONENT="USTS" DISTRIBUTION="TOT" SERIESTYPE="L" UNIT="Currency" UNIT_MULT="1000000" CURRENCY="USD">
+      <ns2:Annotations>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Short Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Assets: Securities Held Outright: U.S. Treasury securities: All: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Long Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Assets: Securities Held Outright: U.S. Treasury securities: All: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+      </ns2:Annotations>
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="4592998" TIME_PERIOD="2026-11-25" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="4596870" TIME_PERIOD="2026-12-02" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="4602286" TIME_PERIOD="2026-12-09" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="4606635" TIME_PERIOD="2026-12-16" />
+    </H41_H41:Series>
+    <H41_H41:Series SERIES_NAME="RESPPLLDT_N.WW" FREQ="19" CATEGORY="LIABCAP" SUBCATEGORY="LIAB" COMPONENT="DEPUSTG" DISTRIBUTION="TOT" SERIESTYPE="L" UNIT="Currency" UNIT_MULT="1000000" CURRENCY="USD">
+      <ns2:Annotations>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Short Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Liabilities and Capital: Liabilities: Deposits with F.R. Banks, other than reserve balances: U.S. Treasury, General Account: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Long Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Liabilities and Capital: Liabilities: Deposits with F.R. Banks, other than reserve balances: U.S. Treasury, General Account: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+      </ns2:Annotations>
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="923563" TIME_PERIOD="2026-11-25" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="944665" TIME_PERIOD="2026-12-02" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="823025" TIME_PERIOD="2026-12-09" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="924399" TIME_PERIOD="2026-12-16" />
+    </H41_H41:Series>
+    <H41_H41:Series SERIES_NAME="RESPPLLR_N.WW" FREQ="19" CATEGORY="LIABCAP" SUBCATEGORY="LIAB" COMPONENT="RRP" DISTRIBUTION="TOT" SERIESTYPE="L" UNIT="Currency" UNIT_MULT="1000000" CURRENCY="USD">
+      <ns2:Annotations>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Short Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Liabilities and Capital: Liabilities: Reverse repurchase agreements: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Long Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Liabilities and Capital: Liabilities: Reverse repurchase agreements: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+      </ns2:Annotations>
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="327128" TIME_PERIOD="2026-11-25" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="334139" TIME_PERIOD="2026-12-02" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="329877" TIME_PERIOD="2026-12-09" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="339458" TIME_PERIOD="2026-12-16" />
+    </H41_H41:Series>
+    <H41_H41:Series SERIES_NAME="RESPPLLRD_N.WW" FREQ="19" CATEGORY="LIABCAP" SUBCATEGORY="LIAB" COMPONENT="RRPO" DISTRIBUTION="TOT" SERIESTYPE="L" UNIT="Currency" UNIT_MULT="1000000" CURRENCY="USD">
+      <ns2:Annotations>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Short Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Liabilities and Capital: Liabilities: Reverse repurchase agreements: Others: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Long Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Liabilities and Capital: Liabilities: Reverse repurchase agreements: Others: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+      </ns2:Annotations>
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="300" TIME_PERIOD="2026-11-25" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="876" TIME_PERIOD="2026-12-02" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="281" TIME_PERIOD="2026-12-09" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="9871" TIME_PERIOD="2026-12-16" />
+    </H41_H41:Series>
+    <H41_H41:Series SERIES_NAME="RESTBC_N.WW" FREQ="19" CATEGORY="LIABCAP" SUBCATEGORY="OFDRB" COMPONENT="CIC" DISTRIBUTION="TOT" SERIESTYPE="L" UNIT="Currency" UNIT_MULT="1000000" CURRENCY="USD">
+      <ns2:Annotations>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Short Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Liabilities and Capital: Other Factors Draining Reserve Balances: Currency in circulation: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Long Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Liabilities and Capital: Other Factors Draining Reserve Balances: Currency in circulation: Wednesday level</ns4:AnnotationText>
+        </ns4:Annotation>
+      </ns2:Annotations>
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="2512364" TIME_PERIOD="2026-11-25" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="2518890" TIME_PERIOD="2026-12-02" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="2520916" TIME_PERIOD="2026-12-09" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="2526909" TIME_PERIOD="2026-12-16" />
+    </H41_H41:Series>
+    </ns2:DataSet>
+</message:MessageGroup>

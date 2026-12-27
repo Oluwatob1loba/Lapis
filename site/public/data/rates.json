@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-27T15:42:58Z",
+ "generated_at": "2026-12-27T16:15:43Z",
  "as_of": "2026-12-24",
  "rule": {
   "id": "US.R1.RATES",
@@ -33,7 +33,7 @@
   "sublabel": null,
   "as_of": "2026-12-24",
   "data_cutoff": "2026-12-24",
-  "computed_at": "2026-12-27T15:42:11Z",
+  "computed_at": "2026-12-27T16:14:53Z",
   "evidence": {
    "features": {
     "dimensions": {
@@ -1524,7 +1524,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": ""
+   "note": "",
+   "break_marker": null
   },
   {
    "part": "Policy rate and path",
@@ -1559,7 +1560,7 @@
    ],
    "published_basis": "observed",
    "published_at": "2026-12-24",
-   "retrieved_at": "2026-12-27T15:42:04Z",
+   "retrieved_at": "2026-12-27T16:14:47Z",
    "vintage_mode": "derived",
    "stale": false,
    "stale_reason": null,
@@ -1569,7 +1570,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "derived",
-   "note": "Approximate one-year forward one year ahead from the 1y and 2y par yields, treated as zero-coupon."
+   "note": "Approximate one-year forward one year ahead from the 1y and 2y par yields, treated as zero-coupon.",
+   "break_marker": null
   },
   {
    "part": "Policy rate and path",
@@ -1604,7 +1606,7 @@
    ],
    "published_basis": "observed",
    "published_at": "2026-12-24",
-   "retrieved_at": "2026-12-27T15:42:04Z",
+   "retrieved_at": "2026-12-27T16:14:47Z",
    "vintage_mode": "derived",
    "stale": false,
    "stale_reason": null,
@@ -1614,7 +1616,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "derived",
-   "note": "Approximate one-year forward two years ahead from the 2y and 3y par yields, treated as zero-coupon."
+   "note": "Approximate one-year forward two years ahead from the 2y and 3y par yields, treated as zero-coupon.",
+   "break_marker": null
   },
   {
    "part": "Policy rate and path",
@@ -1649,7 +1652,7 @@
    ],
    "published_basis": "observed",
    "published_at": "2026-12-24",
-   "retrieved_at": "2026-12-27T15:42:04Z",
+   "retrieved_at": "2026-12-27T16:14:48Z",
    "vintage_mode": "derived",
    "stale": false,
    "stale_reason": null,
@@ -1659,7 +1662,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "derived",
-   "note": "Approximate five-year forward five years ahead from the 5y and 10y par yields, treated as zero-coupon."
+   "note": "Approximate five-year forward five years ahead from the 5y and 10y par yields, treated as zero-coupon.",
+   "break_marker": null
   },
   {
    "part": "Bill and front end",
@@ -1687,7 +1691,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": "New in D41."
+   "note": "New in D41.",
+   "break_marker": null
   },
   {
    "part": "Bill and front end",
@@ -1715,7 +1720,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": "Rate complex leg, front end."
+   "note": "Rate complex leg, front end.",
+   "break_marker": null
   },
   {
    "part": "Bill and front end",
@@ -1743,7 +1749,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": "Rate complex leg."
+   "note": "Rate complex leg.",
+   "break_marker": null
   },
   {
    "part": "Curve",
@@ -1771,7 +1778,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": "New in D41."
+   "note": "New in D41.",
+   "break_marker": null
   },
   {
    "part": "Curve",
@@ -1799,7 +1807,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": "Rate complex leg."
+   "note": "Rate complex leg.",
+   "break_marker": null
   },
   {
    "part": "Curve",
@@ -1827,7 +1836,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": "New in D41."
+   "note": "New in D41.",
+   "break_marker": null
   },
   {
    "part": "Curve",
@@ -1855,7 +1865,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": "Rate complex leg."
+   "note": "Rate complex leg.",
+   "break_marker": null
   },
   {
    "part": "Curve",
@@ -1883,7 +1894,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": ""
+   "note": "",
+   "break_marker": null
   },
   {
    "part": "Curve",
@@ -1911,7 +1923,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": "Rate complex leg."
+   "note": "Rate complex leg.",
+   "break_marker": null
   },
   {
    "part": "Curve",
@@ -1939,7 +1952,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": "New in D41."
+   "note": "New in D41.",
+   "break_marker": null
   },
   {
    "part": "Real yields",
@@ -1967,7 +1981,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": "TIPS par yield, Treasury real yield curve."
+   "note": "TIPS par yield, Treasury real yield curve.",
+   "break_marker": null
   },
   {
    "part": "Real yields",
@@ -1995,7 +2010,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": ""
+   "note": "",
+   "break_marker": null
   },
   {
    "part": "Real yields",
@@ -2023,7 +2039,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": "TIPS par yield, Treasury real yield curve."
+   "note": "TIPS par yield, Treasury real yield curve.",
+   "break_marker": null
   },
   {
    "part": "Real yields",
@@ -2051,7 +2068,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": "TIPS par yield, Treasury real yield curve."
+   "note": "TIPS par yield, Treasury real yield curve.",
+   "break_marker": null
   },
   {
    "part": "Breakevens",
@@ -2086,7 +2104,7 @@
    ],
    "published_basis": "observed",
    "published_at": "2026-12-24",
-   "retrieved_at": "2026-12-27T15:42:03Z",
+   "retrieved_at": "2026-12-27T16:14:47Z",
    "vintage_mode": "derived",
    "stale": false,
    "stale_reason": null,
@@ -2096,7 +2114,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "derived",
-   "note": "5y nominal minus 5y real par yield."
+   "note": "5y nominal minus 5y real par yield.",
+   "break_marker": null
   },
   {
    "part": "Breakevens",
@@ -2131,7 +2150,7 @@
    ],
    "published_basis": "observed",
    "published_at": "2026-12-24",
-   "retrieved_at": "2026-12-27T15:42:03Z",
+   "retrieved_at": "2026-12-27T16:14:47Z",
    "vintage_mode": "derived",
    "stale": false,
    "stale_reason": null,
@@ -2141,7 +2160,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "derived",
-   "note": "Series 12 minus series 13."
+   "note": "Series 12 minus series 13.",
+   "break_marker": null
   },
   {
    "part": "Breakevens",
@@ -2176,7 +2196,7 @@
    ],
    "published_basis": "observed",
    "published_at": "2026-12-24",
-   "retrieved_at": "2026-12-27T15:42:03Z",
+   "retrieved_at": "2026-12-27T16:14:47Z",
    "vintage_mode": "derived",
    "stale": false,
    "stale_reason": null,
@@ -2186,7 +2206,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "derived",
-   "note": "20y nominal minus 20y real par yield."
+   "note": "20y nominal minus 20y real par yield.",
+   "break_marker": null
   },
   {
    "part": "Breakevens",
@@ -2221,7 +2242,7 @@
    ],
    "published_basis": "observed",
    "published_at": "2026-12-24",
-   "retrieved_at": "2026-12-27T15:42:04Z",
+   "retrieved_at": "2026-12-27T16:14:47Z",
    "vintage_mode": "derived",
    "stale": false,
    "stale_reason": null,
@@ -2231,7 +2252,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "derived",
-   "note": "30y nominal minus 30y real par yield."
+   "note": "30y nominal minus 30y real par yield.",
+   "break_marker": null
   },
   {
    "part": "Breakevens",
@@ -2266,7 +2288,7 @@
    ],
    "published_basis": "observed",
    "published_at": "2026-12-24",
-   "retrieved_at": "2026-12-27T15:42:04Z",
+   "retrieved_at": "2026-12-27T16:14:47Z",
    "vintage_mode": "derived",
    "stale": false,
    "stale_reason": null,
@@ -2276,7 +2298,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "derived",
-   "note": "Five-year forward inflation compensation five years ahead, compounded, from the 5y and 10y breakevens."
+   "note": "Five-year forward inflation compensation five years ahead, compounded, from the 5y and 10y breakevens.",
+   "break_marker": null
   },
   {
    "part": "Term premium and risk-neutral",
@@ -2304,7 +2327,8 @@
    "provisional": false,
    "revision_class": "routine",
    "status": "present",
-   "note": "Model-based. NY Fed ACM term premium file, ACM Daily sheet, column ACMTP02."
+   "note": "Model-based. NY Fed ACM term premium file, ACM Daily sheet, column ACMTP02.",
+   "break_marker": null
   },
   {
    "part": "Term premium and risk-neutral",
@@ -2332,7 +2356,8 @@
    "provisional": false,
    "revision_class": "routine",
    "status": "present",
-   "note": "Model-based. NY Fed ACM term premium file, ACM Daily sheet, column ACMTP05."
+   "note": "Model-based. NY Fed ACM term premium file, ACM Daily sheet, column ACMTP05.",
+   "break_marker": null
   },
   {
    "part": "Term premium and risk-neutral",
@@ -2360,7 +2385,8 @@
    "provisional": false,
    "revision_class": "routine",
    "status": "present",
-   "note": "Model-based. NY Fed ACM term premium file, sheet ACM Daily, column ACMTP10 (10y). Updated daily, free download, no API key."
+   "note": "Model-based. NY Fed ACM term premium file, sheet ACM Daily, column ACMTP10 (10y). Updated daily, free download, no API key.",
+   "break_marker": null
   },
   {
    "part": "Term premium and risk-neutral",
@@ -2388,7 +2414,8 @@
    "provisional": false,
    "revision_class": "routine",
    "status": "present",
-   "note": "Model-based expected short rate path from the ACM model, column ACMRNY02. Risk-neutral yield equals term premium plus risk-neutral yield."
+   "note": "Model-based expected short rate path from the ACM model, column ACMRNY02. Risk-neutral yield equals term premium plus risk-neutral yield.",
+   "break_marker": null
   },
   {
    "part": "Term premium and risk-neutral",
@@ -2416,7 +2443,8 @@
    "provisional": false,
    "revision_class": "routine",
    "status": "present",
-   "note": "Model-based expected short rate path from the ACM model, column ACMRNY05."
+   "note": "Model-based expected short rate path from the ACM model, column ACMRNY05.",
+   "break_marker": null
   },
   {
    "part": "Term premium and risk-neutral",
@@ -2444,7 +2472,8 @@
    "provisional": false,
    "revision_class": "routine",
    "status": "present",
-   "note": "Model-based expected short rate path from the ACM model, column ACMRNY10. Nominal 10y minus 10y term premium equals this yield."
+   "note": "Model-based expected short rate path from the ACM model, column ACMRNY10. Nominal 10y minus 10y term premium equals this yield.",
+   "break_marker": null
   },
   {
    "part": "Spreads and curvature",
@@ -2479,7 +2508,7 @@
    ],
    "published_basis": "observed",
    "published_at": "2026-12-24",
-   "retrieved_at": "2026-12-27T15:42:05Z",
+   "retrieved_at": "2026-12-27T16:14:48Z",
    "vintage_mode": "derived",
    "stale": false,
    "stale_reason": null,
@@ -2489,7 +2518,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "derived",
-   "note": "10y minus 2y, percentage points. Multiply by 100 for basis points."
+   "note": "10y minus 2y, percentage points. Multiply by 100 for basis points.",
+   "break_marker": null
   },
   {
    "part": "Spreads and curvature",
@@ -2524,7 +2554,7 @@
    ],
    "published_basis": "observed",
    "published_at": "2026-12-24",
-   "retrieved_at": "2026-12-27T15:42:05Z",
+   "retrieved_at": "2026-12-27T16:14:48Z",
    "vintage_mode": "derived",
    "stale": false,
    "stale_reason": null,
@@ -2534,7 +2564,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "derived",
-   "note": "10y minus 3m, percentage points."
+   "note": "10y minus 3m, percentage points.",
+   "break_marker": null
   },
   {
    "part": "Spreads and curvature",
@@ -2569,7 +2600,7 @@
    ],
    "published_basis": "observed",
    "published_at": "2026-12-24",
-   "retrieved_at": "2026-12-27T15:42:05Z",
+   "retrieved_at": "2026-12-27T16:14:48Z",
    "vintage_mode": "derived",
    "stale": false,
    "stale_reason": null,
@@ -2579,7 +2610,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "derived",
-   "note": "30y minus 5y, percentage points."
+   "note": "30y minus 5y, percentage points.",
+   "break_marker": null
   },
   {
    "part": "Spreads and curvature",
@@ -2622,7 +2654,7 @@
    ],
    "published_basis": "observed",
    "published_at": "2026-12-24",
-   "retrieved_at": "2026-12-27T15:42:05Z",
+   "retrieved_at": "2026-12-27T16:14:48Z",
    "vintage_mode": "derived",
    "stale": false,
    "stale_reason": null,
@@ -2632,7 +2664,8 @@
    "provisional": false,
    "revision_class": "never",
    "status": "derived",
-   "note": "2 times 5y minus 2y minus 10y, percentage points. Positive means the belly is rich to the wings."
+   "note": "2 times 5y minus 2y minus 10y, percentage points. Positive means the belly is rich to the wings.",
+   "break_marker": null
   },
   {
    "part": "Cross-checks",
@@ -2659,7 +2692,7 @@
    ],
    "published_basis": "observed",
    "published_at": "2026-12-18",
-   "retrieved_at": "2026-12-27T15:42:06Z",
+   "retrieved_at": "2026-12-27T16:14:49Z",
    "vintage_mode": "derived",
    "stale": false,
    "stale_reason": null,
@@ -2669,7 +2702,8 @@
    "provisional": false,
    "revision_class": "routine",
    "status": "derived",
-   "note": "Percent change over 63 trading days."
+   "note": "Percent change over 63 trading days.",
+   "break_marker": null
   },
   {
    "part": "Cross-checks",
@@ -2696,7 +2730,7 @@
    ],
    "published_basis": "observed",
    "published_at": "2026-12-18",
-   "retrieved_at": "2026-12-27T15:42:06Z",
+   "retrieved_at": "2026-12-27T16:14:49Z",
    "vintage_mode": "derived",
    "stale": false,
    "stale_reason": null,
@@ -2706,7 +2740,124 @@
    "provisional": false,
    "revision_class": "routine",
    "status": "derived",
-   "note": "Percentile of the level against its trailing 10-year history."
+   "note": "Percentile of the level against its trailing 10-year history.",
+   "break_marker": null
+  },
+  {
+   "part": "Supply and demand",
+   "leg": "Foreign holdings of Treasuries (TIC)",
+   "series_id": "US.S6.TIC_TOTAL",
+   "title": "Foreign holdings of U.S. Treasuries, total (TIC)",
+   "latest_date": "2026-10-01",
+   "latest_value": 9326.013,
+   "units": "USD billion",
+   "freq": "M",
+   "source": "US Treasury TIC",
+   "source_series_id": "slt_table3 Grand Total, for_treas_pos / 1000",
+   "adapter": "tic_slt3",
+   "source_url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table3.html",
+   "parents": [],
+   "published_basis": "observed",
+   "published_at": "2026-12-27",
+   "retrieved_at": "2026-12-27T16:14:45Z",
+   "vintage_mode": "snapshot_only",
+   "stale": false,
+   "stale_reason": null,
+   "age_days": 54,
+   "stale_after_days": 86,
+   "next_release_expected": "2027-01-15",
+   "provisional": false,
+   "revision_class": "routine",
+   "status": "present",
+   "note": "Live TIC SLT/BL-2 basis, 2020-01 onward. October 2026 total USD 9,326.013bn, cross-checked against slt_table5 Grand Total USD 9,326.0bn.",
+   "break_marker": null
+  },
+  {
+   "part": "Supply and demand",
+   "leg": "Foreign official holdings (TIC)",
+   "series_id": "US.S6.TIC_OFFICIAL",
+   "title": "Foreign official holdings of U.S. Treasuries (TIC)",
+   "latest_date": "2026-10-01",
+   "latest_value": 3700.7,
+   "units": "USD billion",
+   "freq": "M",
+   "source": "US Treasury TIC",
+   "source_series_id": "slt_table5 Of Which: Foreign Official",
+   "adapter": "tic_slt5",
+   "source_url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.html",
+   "parents": [],
+   "published_basis": "observed",
+   "published_at": "2026-12-27",
+   "retrieved_at": "2026-12-27T16:14:45Z",
+   "vintage_mode": "snapshot_only",
+   "stale": false,
+   "stale_reason": null,
+   "age_days": 54,
+   "stale_after_days": 86,
+   "next_release_expected": "2027-01-15",
+   "provisional": false,
+   "revision_class": "routine",
+   "status": "present",
+   "note": "Major Foreign Holders table, trailing 13 months. October 2026 USD 3,700.7bn.",
+   "break_marker": null
+  },
+  {
+   "part": "Supply and demand",
+   "leg": "Foreign holdings, older basis (pre-2020)",
+   "series_id": "US.S6.TIC_OLD_BASIS",
+   "title": "Major foreign holders of Treasuries, older basis (pre-2020)",
+   "latest_date": "2019-12-01",
+   "latest_value": 6844.2,
+   "units": "USD billion",
+   "freq": "M",
+   "source": "US Treasury TIC",
+   "source_series_id": "mfhhis01 Grand Total",
+   "adapter": "tic_mfhhis01",
+   "source_url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/mfhhis01.txt",
+   "parents": [],
+   "published_basis": "observed",
+   "published_at": "2026-12-27",
+   "retrieved_at": "2026-12-27T16:14:45Z",
+   "vintage_mode": "snapshot_only",
+   "stale": true,
+   "stale_reason": null,
+   "age_days": 2550,
+   "stale_after_days": 86,
+   "next_release_expected": "2020-03-16",
+   "provisional": false,
+   "revision_class": "routine",
+   "status": "present",
+   "note": "Separate older basis from mfhhis01, 2000-02 to 2019-12. Kept separate from the live TIC series with a break marker; never joined.",
+   "break_marker": "2020-01: older MFH basis ends 2019-12; live SLT/BL-2 basis begins 2020-01; never joined"
+  },
+  {
+   "part": "Supply and demand",
+   "leg": "Fed holdings of Treasuries outright",
+   "series_id": "US.S6.H41_TREASURIES",
+   "title": "Fed holdings of U.S. Treasury securities outright",
+   "latest_date": "2026-12-16",
+   "latest_value": 4606635.0,
+   "units": "USD million",
+   "freq": "W",
+   "source": "Fed H.4.1",
+   "source_series_id": "RESPPALGUM_N.WW (resolved by description at fetch)",
+   "adapter": "fed_h41",
+   "source_url": "https://www.federalreserve.gov/releases/h41/current/h41.htm",
+   "parents": [],
+   "published_basis": "observed",
+   "published_at": "2026-12-27",
+   "retrieved_at": "2026-12-27T16:14:43Z",
+   "vintage_mode": "snapshot_only",
+   "stale": false,
+   "stale_reason": null,
+   "age_days": 8,
+   "stale_after_days": 10,
+   "next_release_expected": "2026-12-24",
+   "provisional": false,
+   "revision_class": "routine",
+   "status": "present",
+   "note": "Securities Held Outright, U.S. Treasury securities, Wednesday level, table 5 only.",
+   "break_marker": null
   },
   {
    "part": "Supply and demand",
@@ -2734,20 +2885,11 @@
    "provisional": false,
    "revision_class": "never",
    "status": "present",
-   "note": "Auction results as published. High yield is shown as published and is not used in any score."
+   "note": "Auction results as published. High yield is shown as published and is not used in any score.",
+   "break_marker": null
   }
  ],
  "missing_legs": [
-  {
-   "part": "Supply and demand",
-   "leg": "Foreign holdings of Treasuries",
-   "reason": "Treasury TIC major foreign holders. The MFH files served on 24 December 2026 are stale (mfh.txt shows January 2023, mfhhis01.txt shows December 2025), so they cannot carry a current series. Not wired."
-  },
-  {
-   "part": "Supply and demand",
-   "leg": "Fed holdings of Treasuries",
-   "reason": "No primary H.4.1 adapter is wired. Fed total assets enter through net liquidity on the policy tile."
-  },
   {
    "part": "Cross-checks",
    "leg": "Credit spreads",

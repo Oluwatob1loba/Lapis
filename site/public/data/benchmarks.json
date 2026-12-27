@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-27T15:42:56Z",
+ "generated_at": "2026-12-27T16:15:42Z",
  "vintage_policy": "Latest-vintage values with publication dates from agency release calendars or first-seen observation, safe assumed where no file exists; calendar-month lookup, no interpolation; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
  "rules": {
   "US.T1.GROWTH_SLACK": {
@@ -112,7 +112,7 @@
     "end": "2026-12-24",
     "months": 203,
     "stale_months": 0,
-    "months_missing_an_input": 162
+    "months_missing_an_input": 0
    },
    "vintage_policy": "Latest-vintage values with publication dates from agency release calendars or first-seen observation, safe assumed where no file exists; calendar-month lookup, no interpolation; the RTDSM archive is not wired yet, so this is not a vintage-first replay.",
    "labels": {

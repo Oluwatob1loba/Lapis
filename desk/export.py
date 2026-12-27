@@ -46,14 +46,15 @@ RATE_LEGS = [
     ("Spreads and curvature", "2s5s10s curvature", "US.S6.CURV_2S5S10S"),
     ("Cross-checks", "Broad dollar, 3m change", "US.S5.DOLLAR_BROAD_CHG3M"),
     ("Cross-checks", "Broad dollar, 10y percentile", "US.S5.DOLLAR_BROAD_PCT"),
+    ("Supply and demand", "Foreign holdings of Treasuries (TIC)", "US.S6.TIC_TOTAL"),
+    ("Supply and demand", "Foreign official holdings (TIC)", "US.S6.TIC_OFFICIAL"),
+    ("Supply and demand", "Foreign holdings, older basis (pre-2020)", "US.S6.TIC_OLD_BASIS"),
+    ("Supply and demand", "Fed holdings of Treasuries outright", "US.S6.H41_TREASURIES"),
 ]
 
 # Legs that exist in the object but have no stored series yet (docs/13 section 2).
+# Step 4 closes the foreign holdings and Fed holdings gaps with TIC and H.4.1 legs.
 MISSING_LEGS = [
-    ("Supply and demand", "Foreign holdings of Treasuries",
-     "Treasury TIC major foreign holders. The MFH files served on 24 December 2026 are stale (mfh.txt shows January 2023, mfhhis01.txt shows December 2025), so they cannot carry a current series. Not wired."),
-    ("Supply and demand", "Fed holdings of Treasuries",
-     "No primary H.4.1 adapter is wired. Fed total assets enter through net liquidity on the policy tile."),
     ("Cross-checks", "Credit spreads",
      "ICE BofA option-adjusted spreads are licensed and hosted on FRED as a convenience read only. Not stored under the licence policy. Shown as a gap, not proxied."),
 ]
@@ -65,10 +66,18 @@ SOURCE_URLS = {
     "nyfed_effr": "https://www.newyorkfed.org/markets/reference-rates/effr",
     "fred_csv": "https://fred.stlouisfed.org/series/DTWEXBGS",
     "auctions": "https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/",
+    "fed_h41": "https://www.federalreserve.gov/releases/h41/current/h41.htm",
+    "fed_h10": "https://www.federalreserve.gov/releases/h10/current/",
+    "dol_claims": "https://www.dol.gov/ui/data.pdf",
+    "tic_slt5": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.html",
+    "tic_slt3": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table3.html",
+    "tic_mfhhis01": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/mfhhis01.txt",
 }
 
 
-def _series_obs(conn, series_id, since="2016-01-01"):
+def _series_obs(conn, series_id, since=None):
+    if since is None:
+        since = "2000-01-01" if series_id in ("US.S6.TIC_OLD_BASIS", "US.S4.NET_LIQ") else "2016-01-01"
     q = """SELECT obs_date, value, origin, value_status FROM observation o
            WHERE series_id=? AND obs_date >= ? AND published_at = (
              SELECT MAX(published_at) FROM observation o2
@@ -169,6 +178,7 @@ def build_rates(conn, out_dir) -> dict:
             "next_release_expected": (st or {}).get("next_release_expected"),
             "provisional": provisional,
             "revision_class": meta.get("revision_class"), "status": status, "note": meta.get("note", ""),
+            "break_marker": meta.get("breaks"),
         })
     legs.append({
         "part": "Supply and demand", "leg": "Treasury auctions (2y, 10y, 30y)", "series_id": "US.RC.AUCTIONS",
@@ -184,6 +194,7 @@ def build_rates(conn, out_dir) -> dict:
         "revision_class": "never",
         "status": "present" if auctions else "missing",
         "note": "Auction results as published. High yield is shown as published and is not used in any score.",
+        "break_marker": None,
     })
     doc = {
         "generated_at": utcnow(), "as_of": r["as_of"],

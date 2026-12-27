@@ -85,6 +85,8 @@ adapter = "fred_csv"
 revision_class = "routine"
 vintage_mode = "snapshot_only"
 vintage_source = "own"
+system_of_record = true
+redistributable = false
 note = "Raw level is ephemeral and never stored. Stored observation is the derived percentile (0-100) of the 4-week average against its 10-year history."
 
 [[series]]
@@ -169,6 +171,8 @@ adapter = "fred_csv"
 revision_class = "routine"
 vintage_mode = "snapshot_only"
 vintage_source = "own"
+system_of_record = true
+redistributable = false
 note = "Raw level is ephemeral and never stored. Enters only through derived net liquidity."
 
 [[series]]
@@ -232,6 +236,8 @@ adapter = "fred_csv"
 revision_class = "routine"
 vintage_mode = "snapshot_only"
 vintage_source = "own"
+system_of_record = true
+redistributable = false
 note = "Raw level is ephemeral and never stored. Features stored as US.S5.DOLLAR_BROAD_CHG3M and US.S5.DOLLAR_BROAD_PCT."
 
 [[series]]
@@ -414,7 +420,8 @@ freq = "W"
 release_interval_days = 7
 documented_lag_days = 1
 grace_days = 2
-parents = ["US.S4.FED_ASSETS", "US.S4.ON_RRP", "US.S4.TGA"]
+parents = ["US.S4.FED_ASSETS", "US.S4.ON_RRP", "US.S4.TGA", "US.S6.H41_TOTAL_ASSETS", "US.S6.H41_ON_RRP", "US.S6.H41_TGA"]
+backfill = "US.S6.H41_TOTAL_ASSETS minus US.S6.H41_ON_RRP minus US.S6.H41_TGA, weekly Wednesday, before 2022-04-20 (step 4)"
 channel = "risk_appetite"
 board_tile = "policy_liquidity"
 policy = "derived"
@@ -988,3 +995,401 @@ revision_class = "never"
 vintage_mode = "derived"
 vintage_source = "derived"
 note = "2 times 5y minus 2y minus 10y, percentage points. Positive means the belly is rich to the wings."
+
+# ---- Step 4 primary routes (parallel running, OPEN-R03, Q6 default deny) ----
+# Primary and FRED convenience routes run together. FRED stays system_of_record until
+# one clean week of agreement; redistributable flips to true only once the primary route is live.
+
+[[series]]
+id = "US.S4.FED_ASSETS_H41"
+title = "Fed total assets, H.4.1 table 5"
+role = "leg"
+units = "USD million"
+freq = "W"
+release_interval_days = 7
+documented_lag_days = 1
+grace_days = 2
+channel = "risk_appetite"
+board_tile = "policy_liquidity"
+policy = "persist"
+store = "level"
+source = "Fed H.4.1"
+source_series_id = "RESPPA_N.WW (resolved by description at fetch)"
+adapter = "fed_h41"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+system_of_record = false
+redistributable = false
+parallel_since = "2026-12-27"
+note = "Wednesday levels, table 5 only. Primary route in parallel with FRED WALCL; lag 1 day."
+
+[[series]]
+id = "US.S5.DOLLAR_BROAD_H10"
+title = "Broad nominal dollar index, H.10"
+role = "leg"
+units = "index"
+freq = "D"
+release_interval_days = 7
+documented_lag_days = 3
+grace_days = 2
+channel = "context"
+board_tile = "external"
+policy = "persist"
+store = "level"
+source = "Fed H.10"
+source_series_id = "JRXWTFB_N.B (resolved by description at fetch)"
+adapter = "fed_h10"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+system_of_record = false
+redistributable = false
+parallel_since = "2026-12-27"
+note = "Nominal Broad Dollar Index, business-day series. Primary route in parallel with FRED DTWEXBGS; lag 3 days."
+
+[[series]]
+id = "US.S2.CLAIMS_DOL"
+title = "Initial claims, seasonally adjusted (DOL)"
+role = "leg"
+units = "thousands"
+freq = "W"
+release_interval_days = 7
+documented_lag_days = 5
+grace_days = 2
+channel = "earnings"
+board_tile = "growth_slack"
+policy = "persist"
+store = "level"
+source = "US DOL"
+source_series_id = "Seasonally Adjusted US Weekly UI Claims, Initial Claims"
+adapter = "dol_claims"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+system_of_record = false
+redistributable = false
+parallel_since = "2026-12-27"
+note = "54 weekly rows from the seasonally adjusted table in data.pdf, in thousands. Not seasonally adjusted by the desk. Primary route in parallel with FRED ICSA; lag 5 days."
+
+# ---- Other H.4.1 table 5 Wednesday levels (USD million) ----
+
+[[series]]
+id = "US.S6.H41_TREASURIES"
+title = "Fed holdings of U.S. Treasury securities outright"
+role = "leg"
+units = "USD million"
+freq = "W"
+release_interval_days = 7
+documented_lag_days = 1
+grace_days = 2
+channel = "risk_appetite"
+board_tile = "market_pricing"
+policy = "persist"
+store = "level"
+source = "Fed H.4.1"
+source_series_id = "RESPPALGUM_N.WW (resolved by description at fetch)"
+adapter = "fed_h41"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "Securities Held Outright, U.S. Treasury securities, Wednesday level, table 5 only."
+
+[[series]]
+id = "US.S6.H41_MBS"
+title = "Fed holdings of mortgage-backed securities"
+role = "leg"
+units = "USD million"
+freq = "W"
+release_interval_days = 7
+documented_lag_days = 1
+grace_days = 2
+channel = "risk_appetite"
+board_tile = "policy_liquidity"
+policy = "persist"
+store = "level"
+source = "Fed H.4.1"
+source_series_id = "RESPPALGASMO_N.WW (resolved by description at fetch)"
+adapter = "fed_h41"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "Securities Held Outright, MBS, Wednesday level, table 5 only."
+
+[[series]]
+id = "US.S6.H41_RESERVES"
+title = "Reserve balances with Federal Reserve Banks"
+role = "leg"
+units = "USD million"
+freq = "W"
+release_interval_days = 7
+documented_lag_days = 1
+grace_days = 2
+channel = "risk_appetite"
+board_tile = "policy_liquidity"
+policy = "persist"
+store = "level"
+source = "Fed H.4.1"
+source_series_id = "RESH4R_N.WW (resolved by description at fetch)"
+adapter = "fed_h41"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "Wednesday level, table 5 only."
+
+[[series]]
+id = "US.S6.H41_RRP_TOTAL"
+title = "Reverse repurchase agreements, total (H.4.1)"
+role = "leg"
+units = "USD million"
+freq = "W"
+release_interval_days = 7
+documented_lag_days = 1
+grace_days = 2
+channel = "risk_appetite"
+board_tile = "policy_liquidity"
+policy = "persist"
+store = "level"
+source = "Fed H.4.1"
+source_series_id = "RESPPLLR_N.WW (resolved by description at fetch)"
+adapter = "fed_h41"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "Liabilities, total reverse repo, Wednesday level, table 5 only. Includes foreign official and others."
+
+[[series]]
+id = "US.S6.H41_ON_RRP"
+title = "Reverse repurchase agreements: Others (ON RRP, H.4.1)"
+role = "feature"
+units = "USD million"
+freq = "W"
+release_interval_days = 7
+documented_lag_days = 1
+grace_days = 2
+channel = "risk_appetite"
+board_tile = "policy_liquidity"
+policy = "persist"
+store = "level"
+source = "Fed H.4.1"
+source_series_id = "RESPPLLRD_N.WW (resolved by description at fetch)"
+adapter = "fed_h41"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "Matches the NY Fed ON RRP accepted amount published on the same Wednesday. Used for the net liquidity backfill."
+
+[[series]]
+id = "US.S6.H41_TGA"
+title = "Treasury General Account (H.4.1)"
+role = "leg"
+units = "USD million"
+freq = "W"
+release_interval_days = 7
+documented_lag_days = 1
+grace_days = 2
+channel = "risk_appetite"
+board_tile = "policy_liquidity"
+policy = "persist"
+store = "level"
+source = "Fed H.4.1"
+source_series_id = "RESPPLLDT_N.WW (resolved by description at fetch)"
+adapter = "fed_h41"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "Deposits with FR Banks, other than reserve balances: U.S. Treasury, General Account. Wednesday level, table 5 only."
+
+[[series]]
+id = "US.S6.H41_CIC"
+title = "Currency in circulation (H.4.1)"
+role = "leg"
+units = "USD million"
+freq = "W"
+release_interval_days = 7
+documented_lag_days = 1
+grace_days = 2
+channel = "risk_appetite"
+board_tile = "policy_liquidity"
+policy = "persist"
+store = "level"
+source = "Fed H.4.1"
+source_series_id = "RESTBC_N.WW (resolved by description at fetch)"
+adapter = "fed_h41"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "Wednesday level, table 5 only."
+
+# ---- Other H.10 daily series ----
+
+[[series]]
+id = "US.S5.DOLLAR_AFE"
+title = "AFE nominal dollar index (H.10)"
+role = "leg"
+units = "index"
+freq = "D"
+release_interval_days = 7
+documented_lag_days = 3
+grace_days = 2
+channel = "context"
+board_tile = "external"
+policy = "persist"
+store = "level"
+source = "Fed H.10"
+source_series_id = "JRXWTFN_N.B (resolved by description at fetch)"
+adapter = "fed_h10"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "Nominal Advanced Foreign Economies Dollar Index, business day."
+
+[[series]]
+id = "US.S5.DOLLAR_EME"
+title = "EME nominal dollar index (H.10)"
+role = "leg"
+units = "index"
+freq = "D"
+release_interval_days = 7
+documented_lag_days = 3
+grace_days = 2
+channel = "context"
+board_tile = "external"
+policy = "persist"
+store = "level"
+source = "Fed H.10"
+source_series_id = "JRXWTFO_N.B (resolved by description at fetch)"
+adapter = "fed_h10"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "Nominal Emerging Market Economies Dollar Index, business day."
+
+[[series]]
+id = "US.S5.CNY_PER_USD"
+title = "CNY per USD (H.10)"
+role = "leg"
+units = "CNY per USD"
+freq = "D"
+release_interval_days = 7
+documented_lag_days = 3
+grace_days = 2
+channel = "context"
+board_tile = "external"
+policy = "persist"
+store = "level"
+source = "Fed H.10"
+source_series_id = "RXI_N.B.CH (resolved by description at fetch)"
+adapter = "fed_h10"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "China / Yuan Renminbi, quoted as CNY per USD in the H.10 file (6.7030 on 2026-12-18); no conversion applied."
+
+# ---- Treasury TIC foreign holdings of Treasuries ----
+
+[[series]]
+id = "US.S6.TIC_TOTAL"
+title = "Foreign holdings of U.S. Treasuries, total (TIC)"
+role = "leg"
+units = "USD billion"
+freq = "M"
+release_interval_days = 31
+documented_lag_days = 45
+grace_days = 10
+channel = "risk_appetite"
+board_tile = "market_pricing"
+policy = "persist"
+store = "level"
+source = "US Treasury TIC"
+source_series_id = "slt_table3 Grand Total, for_treas_pos / 1000"
+adapter = "tic_slt3"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "Live TIC SLT/BL-2 basis, 2020-01 onward. October 2026 total USD 9,326.013bn, cross-checked against slt_table5 Grand Total USD 9,326.0bn."
+
+[[series]]
+id = "US.S6.TIC_OFFICIAL"
+title = "Foreign official holdings of U.S. Treasuries (TIC)"
+role = "leg"
+units = "USD billion"
+freq = "M"
+release_interval_days = 31
+documented_lag_days = 45
+grace_days = 10
+channel = "risk_appetite"
+board_tile = "market_pricing"
+policy = "persist"
+store = "level"
+source = "US Treasury TIC"
+source_series_id = "slt_table5 Of Which: Foreign Official"
+adapter = "tic_slt5"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "Major Foreign Holders table, trailing 13 months. October 2026 USD 3,700.7bn."
+
+[[series]]
+id = "US.S6.TIC_NET_SALES"
+title = "Net U.S. sales of Treasuries to foreigners (TIC)"
+role = "leg"
+units = "USD billion"
+freq = "M"
+release_interval_days = 31
+documented_lag_days = 45
+grace_days = 10
+channel = "risk_appetite"
+board_tile = "market_pricing"
+policy = "persist"
+store = "level"
+source = "US Treasury TIC"
+source_series_id = "slt_table3 Grand Total, for_treas_net / 1000"
+adapter = "tic_slt3"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "A positive number denotes an increase in foreign positions. Live basis, 2020-01 onward."
+
+[[series]]
+id = "US.S6.TIC_VALCHG"
+title = "Valuation change, long-term Treasuries held abroad (TIC)"
+role = "leg"
+units = "USD billion"
+freq = "M"
+release_interval_days = 31
+documented_lag_days = 45
+grace_days = 10
+channel = "risk_appetite"
+board_tile = "market_pricing"
+policy = "persist"
+store = "level"
+source = "US Treasury TIC"
+source_series_id = "slt_table3 Grand Total, for_lt_treas_valchg / 1000"
+adapter = "tic_slt3"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+note = "Long-term valuation change, live basis, 2020-01 onward."
+
+[[series]]
+id = "US.S6.TIC_OLD_BASIS"
+title = "Major foreign holders of Treasuries, older basis (pre-2020)"
+role = "leg"
+units = "USD billion"
+freq = "M"
+release_interval_days = 31
+documented_lag_days = 45
+grace_days = 10
+channel = "risk_appetite"
+board_tile = "market_pricing"
+policy = "persist"
+store = "level"
+source = "US Treasury TIC"
+source_series_id = "mfhhis01 Grand Total"
+adapter = "tic_mfhhis01"
+revision_class = "routine"
+vintage_mode = "snapshot_only"
+vintage_source = "own"
+breaks = "2020-01: older MFH basis ends 2019-12; live SLT/BL-2 basis begins 2020-01; never joined"
+note = "Separate older basis from mfhhis01, 2000-02 to 2019-12. Kept separate from the live TIC series with a break marker; never joined."

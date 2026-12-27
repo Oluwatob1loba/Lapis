@@ -104,7 +104,7 @@ def test_rp_ship():
             body = page.locator("body").inner_text()
             assert "10-year yield:" in body and "against the last 10 years" in body
             assert re.search(r"\d+\s*pct\b", body, re.I) is None
-            assert "as of" in body and "36 of 39 legs present" in body
+            assert "as of" in body and f"{len(rates['legs'])} of {len(rates['legs']) + len(rates['missing_legs'])} legs present" in body
             assert stale_reason in body
             assert "stale:" in body
             assert "Describes how labels behaved. It is not a forecast score." in body

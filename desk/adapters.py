@@ -13,6 +13,8 @@ import os
 import re
 import subprocess
 import time
+import xml.etree.ElementTree as ET
+import zipfile
 from datetime import date, datetime
 
 import httpx
@@ -415,3 +417,315 @@ def fetch_auctions(terms: list[tuple[str, str]], start: str = "2016-01-01") -> d
                 })
     out.sort(key=lambda x: (x["auction_date"] or "", x["security_term"] or ""))
     return {"chunks": chunks, "rows": out}
+
+
+# ---------------- Primary routes: Fed XML zips, DOL claims PDF, Treasury TIC ----------------
+# OPEN-R03: series codes are resolved by description at every run, the description text is
+# asserted, and the resolved code is recorded in source_code_log at first fetch.
+
+H41_ZIP_URL = "https://www.federalreserve.gov/releases/h41/data/FRB_h41_xml.zip"
+H10_ZIP_URL = "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip"
+DOL_PDF_URL = "https://www.dol.gov/ui/data.pdf"
+TIC_SLT5_URL = "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.html"
+TIC_SLT3_URL = "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table3.html"
+TIC_MFHHIS01_URL = "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/mfhhis01.txt"
+
+SDMX_STRUCT = "{http://www.SDMX.org/resources/SDMXML/schemas/v1_0/structure}"
+SDMX_MSG = "{http://www.SDMX.org/resources/SDMXML/schemas/v1_0/message}"
+FRB_COMMON = "{http://www.federalreserve.gov/structure/compact/common}"
+H41_SER = "{http://www.federalreserve.gov/structure/compact/H41_H41}"
+H10_SER = "{http://www.federalreserve.gov/structure/compact/H10_H10}"
+MISSING_SENTINEL = "-999999"
+
+# (key, category, subcategory, distribution, component, series type, frequency)
+H41_SPECS = {
+    "total_assets": ("Assets", "Total Assets", "Total", "Total assets",
+                     "Wednesday level", "Weekly (Wednesday)"),
+    "treasuries": ("Assets", "Securities Held Outright", "Total", "U.S. Treasury securities",
+                   "Wednesday level", "Weekly (Wednesday)"),
+    "mbs": ("Assets", "Securities Held Outright", "Total", "Mortgage-backed securities",
+            "Wednesday level", "Weekly (Wednesday)"),
+    "reserves": ("Liabilities and Capital", "Other Factors Draining Reserve Balances", "Total",
+                 "Reserve balances with Federal Reserve Banks", "Wednesday level", "Weekly (Wednesday)"),
+    "rrp_total": ("Liabilities and Capital", "Liabilities", "Total",
+                  "Reverse repurchase agreements", "Wednesday level", "Weekly (Wednesday)"),
+    "on_rrp": ("Liabilities and Capital", "Liabilities", "Total",
+               "Reverse repurchase agreements: Others", "Wednesday level", "Weekly (Wednesday)"),
+    "tga": ("Liabilities and Capital", "Liabilities", "Total",
+            "Deposits with FR Banks, other than reserve balances: U.S. Treasury, General Account",
+            "Wednesday level", "Weekly (Wednesday)"),
+    "cic": ("Liabilities and Capital", "Other Factors Draining Reserve Balances", "Total",
+            "Currency in circulation", "Wednesday level", "Weekly (Wednesday)"),
+}
+H41_UNIT_ASSERT = "Currency"
+
+# key -> exact CL_FX description; daily business-day series only
+H10_SPECS = {
+    "broad": "Nominal Broad Dollar Index",
+    "afe": "Nominal Advanced Foreign Economies Dollar Index",
+    "eme": "Nominal Emerging Market Economies Dollar Index",
+    "cny": "China / Yuan Renminbi",
+}
+H10_FREQ_DESC = "Business day"
+
+
+def _norm_desc(el) -> str:
+    return " ".join("".join(el.itertext()).split())
+
+
+def _codelists(struct_bytes: bytes) -> dict[str, dict[str, str]]:
+    root = ET.fromstring(struct_bytes)
+    out: dict[str, dict[str, str]] = {}
+    for cl in root.iter(SDMX_STRUCT + "CodeList"):
+        cid = cl.get("id")
+        codes = {}
+        for c in cl.iter(SDMX_STRUCT + "Code"):
+            desc = c.find(SDMX_STRUCT + "Description")
+            codes[c.get("value")] = _norm_desc(desc) if desc is not None else ""
+        out[cid] = codes
+    return out
+
+
+def _assert_desc(codes: dict[str, str], desc: str, what: str) -> str:
+    """Assert expected description text on every run and return its code."""
+    for code, got in codes.items():
+        if got == desc:
+            return code
+    raise RuntimeError(f"OPEN-R03: unresolved {what}: description {desc!r} not present")
+
+
+def _sdmx_series(data_bytes: bytes, series_ns: str):
+    """Stream (attrib, [(date, value)]) from an FRB compact SDMX data file."""
+    obs_tag = FRB_COMMON + "Obs"
+    ser_tag = series_ns + "Series"
+    root = ET.fromstring(data_bytes)
+    for el in root.iter(ser_tag):
+        obs = []
+        for o in el.iter(obs_tag):
+            if o.get("OBS_STATUS") != "A":
+                continue
+            v = o.get("OBS_VALUE")
+            if v in (None, "", MISSING_SENTINEL):
+                continue
+            try:
+                obs.append((o.get("TIME_PERIOD"), float(v)))
+            except (TypeError, ValueError):
+                continue
+        yield el.attrib, obs
+
+
+def parse_h41_xml(struct_bytes: bytes, data_bytes: bytes) -> tuple[dict[str, list[tuple[str, float]]], dict[str, dict]]:
+    """Resolve H.4.1 table 5 Wednesday levels by description; assert every text on every run."""
+    cl = _codelists(struct_bytes)
+    for name in ("CL_CATEGORY", "CL_SUBCATEGORY", "CL_DISTRIBUTION", "CL_COMPONENT",
+                 "CL_SERIESTYPE", "CL_FREQ", "CL_UNIT"):
+        if name not in cl:
+            raise RuntimeError(f"OPEN-R03: missing SDMX codelist {name}")
+    want = {}
+    for key, (cat, sub, dist, comp, stype, freq) in H41_SPECS.items():
+        want[key] = (
+            _assert_desc(cl["CL_CATEGORY"], cat, "category"),
+            _assert_desc(cl["CL_SUBCATEGORY"], sub, "subcategory"),
+            _assert_desc(cl["CL_DISTRIBUTION"], dist, "distribution"),
+            _assert_desc(cl["CL_COMPONENT"], comp, "component"),
+            _assert_desc(cl["CL_SERIESTYPE"], stype, "series type"),
+            _assert_desc(cl["CL_FREQ"], freq, "frequency"),
+        )
+    unit_code = _assert_desc(cl["CL_UNIT"], H41_UNIT_ASSERT, "unit")
+    picked: dict[str, list[tuple[str, float]]] = {}
+    codes: dict[str, dict] = {}
+    for attr, obs in _sdmx_series(data_bytes, H41_SER):
+        sig = (attr.get("CATEGORY"), attr.get("SUBCATEGORY"), attr.get("DISTRIBUTION"),
+               attr.get("COMPONENT"), attr.get("SERIESTYPE"), attr.get("FREQ"))
+        for key, expected in want.items():
+            if sig == expected:
+                if attr.get("UNIT") != unit_code:
+                    raise RuntimeError(f"OPEN-R03: H.4.1 unit mismatch for {key}: {attr.get('UNIT')}")
+                if key in picked:
+                    # Some H.4.1 series have two aliases with identical descriptions; allow
+                    # a one million dollar rounding difference on legacy rows.
+                    prev = dict(picked[key])
+                    cur = dict(obs)
+                    if set(prev) != set(cur) or any(abs(prev[d] - cur[d]) > 1.0 for d in prev):
+                        raise RuntimeError(f"OPEN-R03: conflicting H.4.1 description match for {key}")
+                    codes[key].setdefault("aliases", []).append(attr["SERIES_NAME"])
+                    continue
+                picked[key] = sorted(set(obs))
+                codes[key] = {"code": attr["SERIES_NAME"], "description": H41_SPECS[key][3],
+                              "unit": H41_UNIT_ASSERT, "unit_mult": attr.get("UNIT_MULT")}
+    missing = sorted(set(want) - set(picked))
+    if missing:
+        raise RuntimeError(f"OPEN-R03: unresolved H.4.1 legs: {', '.join(missing)}")
+    return picked, codes
+
+
+def parse_h10_xml(struct_bytes: bytes, data_bytes: bytes) -> tuple[dict[str, list[tuple[str, float]]], dict[str, dict]]:
+    """Resolve H.10 daily dollar indexes and CNY per USD by description."""
+    cl = _codelists(struct_bytes)
+    fx_codes = {key: _assert_desc(cl["CL_FX"], desc, "FX")
+                for key, desc in H10_SPECS.items()}
+    freq_code = _assert_desc(cl["CL_FREQ"], H10_FREQ_DESC, "frequency")
+    picked: dict[str, list[tuple[str, float]]] = {}
+    codes: dict[str, dict] = {}
+    for attr, obs in _sdmx_series(data_bytes, H10_SER):
+        if attr.get("FREQ") != freq_code:
+            continue
+        for key, fx in fx_codes.items():
+            if attr.get("FX") == fx:
+                if key in picked:
+                    raise RuntimeError(f"OPEN-R03: ambiguous H.10 description match for {key}")
+                picked[key] = sorted(set(obs))
+                codes[key] = {"code": attr["SERIES_NAME"], "description": H10_SPECS[key],
+                              "unit": cl["CL_UNIT"].get(attr.get("UNIT"), attr.get("UNIT"))}
+    missing = sorted(set(fx_codes) - set(picked))
+    if missing:
+        raise RuntimeError(f"OPEN-R03: unresolved H.10 legs: {', '.join(missing)}")
+    return picked, codes
+
+
+def fetch_fed_h41() -> tuple[dict[str, list[tuple[str, float]]], dict[str, dict], bytes]:
+    with _client() as c:
+        r = c.get(H41_ZIP_URL)
+        r.raise_for_status()
+    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+        rows, codes = parse_h41_xml(z.read("H41_struct.xml"), z.read("H41_data.xml"))
+    return rows, codes, r.content
+
+
+def fetch_fed_h10() -> tuple[dict[str, list[tuple[str, float]]], dict[str, dict], bytes]:
+    with _client() as c:
+        r = c.get(H10_ZIP_URL)
+        r.raise_for_status()
+    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+        rows, codes = parse_h10_xml(z.read("H10_struct.xml"), z.read("H10_data.xml"))
+    return rows, codes, r.content
+
+
+DOL_SA_TITLE = "Seasonally Adjusted US Weekly UI Claims (in thousands)"
+DOL_ROW_RE = re.compile(r"([A-Z][a-z]+ \d{1,2}, \d{4})\s+(\d[\d,]*)\s+([+-]?\d+)\s+(\d+\.\d+)")
+
+
+def parse_dol_claims_pdf(pdf_bytes: bytes) -> list[tuple[str, None, float, str, None]]:
+    """Read the 54 weekly rows of the seasonally adjusted table, in thousands."""
+    from pypdf import PdfReader
+
+    reader = PdfReader(io.BytesIO(pdf_bytes))
+    text = "\n".join((p.extract_text() or "") for p in reader.pages)
+    if DOL_SA_TITLE not in text:
+        raise RuntimeError("OPEN-R03: DOL seasonally adjusted table title not found")
+    rows = []
+    for raw_date, initial, _chg, _avg in DOL_ROW_RE.findall(text):
+        d = datetime.strptime(raw_date, "%B %d, %Y").date().isoformat()
+        rows.append((d, None, float(initial.replace(",", "")), "ok", None))
+    if len(rows) != 54:
+        raise RuntimeError(f"OPEN-R03: expected 54 DOL SA weekly rows, got {len(rows)}")
+    rows.sort(key=lambda x: x[0])
+    return rows
+
+
+def fetch_dol_claims() -> tuple[list[tuple[str, None, float, str, None]], bytes]:
+    with _client() as c:
+        r = c.get(DOL_PDF_URL)
+        r.raise_for_status()
+    return parse_dol_claims_pdf(r.content), r.content
+
+
+def _plain_html(html: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+
+
+def parse_tic_slt5(html: str) -> dict[str, list[tuple[str, None, float, str, None]]]:
+    """Major foreign holders: Grand Total and Of Which: Foreign Official, USD billions."""
+    text = _plain_html(html)
+    if "Table 5: Major Foreign Holders of Treasury Securities" not in text:
+        raise RuntimeError("OPEN-R03: slt_table5 title not found")
+    months = re.findall(r"\b(20\d{2}-\d{2})\b", text)
+    if not months or months[0] != "2026-10":
+        raise RuntimeError(f"OPEN-R03: slt_table5 latest month is {months[:1]}, expected 2026-10")
+    out: dict[str, list[tuple[str, None, float, str, None]]] = {}
+    for key, label in (("tic_total_slt5", "Grand Total"), ("tic_official", "Of Which: Foreign Official")):
+        m = re.search(re.escape(label) + r"((?:\s+[\d,.]+){13})", text)
+        if not m:
+            raise RuntimeError(f"OPEN-R03: slt_table5 row {label!r} not found")
+        vals = m.group(1).split()
+        out[key] = sorted((f"{ym}-01", None, float(v), "ok", None)
+                          for ym, v in zip(months[:len(vals)], vals))
+    # cross-check: Grand Total is in billions of dollars
+    assert abs(dict((d, v) for d, _, v, _, _ in out["tic_total_slt5"])["2026-10-01"] - 9326.0) < 0.05
+    return out
+
+
+def parse_tic_slt3(html: str) -> dict[str, list[tuple[str, None, float, str, None]]]:
+    """Table 3 Grand Total monthly history, 2020-01 onward. Values converted to USD billions."""
+    text = _plain_html(html)
+    if "Table 3: U.S. Treasury Securities Held by Foreign Residents" not in text:
+        raise RuntimeError("OPEN-R03: slt_table3 title not found")
+    # Capture all seven numeric columns explicitly.
+    row_re = re.compile(
+        r"Grand Total 99996 (\d{4}-\d{2})\s+([\d.]+|n\.a\.)\s+([\d.]+|-?[\d.]+|n\.a\.)\s+"
+        r"([\d.]+|n\.a\.)\s+([\d.]+|-?[\d.]+|n\.a\.)\s+([\d.]+|-?[\d.]+|n\.a\.)\s+"
+        r"([\d.]+|n\.a\.)\s+([\d.]+|-?[\d.]+|n\.a\.)"
+    )
+    found = row_re.findall(text)
+    if len(found) < 80:
+        raise RuntimeError(f"OPEN-R03: expected 82 slt_table3 Grand Total rows, got {len(found)}")
+    num = lambda s: None if s == "n.a." else float(s) / 1000.0  # noqa: E731
+    keys = ("tic_total", "tic_net_sales", "tic_valchg")
+    acc = {k: [] for k in keys}
+    for ym, pos, net, _lt_pos, _lt_net, valchg, _st_pos, _st_net in found:
+        d = f"{ym}-01"
+        for k, v in zip(keys, (num(pos), num(net), num(valchg))):
+            if v is not None:
+                acc[k].append((d, None, v, "ok", None))
+    out = {k: sorted(v) for k, v in acc.items()}
+    if abs(dict((d, v) for d, _, v, _, _ in out["tic_total"])["2026-10-01"] - 9326.013) > 0.01:
+        raise RuntimeError("OPEN-R03: slt_table3 October 2026 total disagrees with published 9,326,013 USD million")
+    return out
+
+
+def parse_tic_mfhhis01(text: str) -> dict[str, list[tuple[str, None, float, str, None]]]:
+    """Older MFH basis (2000 to 2019 only), kept separate from the live TIC series."""
+    if "MAJOR FOREIGN HOLDERS OF TREASURY SECURITIES" not in text or "(in billions of dollars)" not in text:
+        raise RuntimeError("OPEN-R03: mfhhis01 title or units not found")
+    lines = text.splitlines()
+    rows = []
+    year = None
+    for line in lines:
+        ym = re.match(r"Country\t(20\d{2})\t", line)
+        if ym:
+            year = int(ym.group(1))
+            continue
+        if line.startswith("Grand Total\t") and year:
+            vals = [v.strip() for v in line.split("\t")[1:] if v.strip()]
+            for i, v in enumerate(vals[:12]):  # Dec, Nov, ..., Jan
+                month = 12 - i
+                d = f"{year:04d}-{month:02d}-01"
+                if d >= "2020-01-01":
+                    continue  # never join the older basis into the live period
+                rows.append((d, None, float(v), "ok", None))
+    if len(rows) < 200:
+        raise RuntimeError(f"OPEN-R03: expected the pre-2020 mfhhis01 Grand Total history, got {len(rows)}")
+    return {"tic_old_basis": sorted(set(rows))}
+
+
+def fetch_tic() -> tuple[dict[str, list[tuple[str, None, float, str, None]]], list[dict]]:
+    with _client() as c:
+        r5 = c.get(TIC_SLT5_URL)
+        r3 = c.get(TIC_SLT3_URL)
+        rh = c.get(TIC_MFHHIS01_URL)
+        for r in (r5, r3, rh):
+            r.raise_for_status()
+    out = {}
+    out.update(parse_tic_slt5(r5.text))
+    out.update(parse_tic_slt3(r3.text))
+    out.update(parse_tic_mfhhis01(rh.text))
+    chunks = [
+        {"endpoint": "tic_slt5", "url": TIC_SLT5_URL, "content": r5.content,
+         "ctype": "text/html", "status": 200, "rows": []},
+        {"endpoint": "tic_slt3", "url": TIC_SLT3_URL, "content": r3.content,
+         "ctype": "text/html", "status": 200, "rows": []},
+        {"endpoint": "tic_mfhhis01", "url": TIC_MFHHIS01_URL, "content": rh.content,
+         "ctype": "text/plain", "status": 200, "rows": []},
+    ]
+    return out, chunks
+

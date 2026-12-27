@@ -80,10 +80,17 @@
   };
   let isBp = (sid) => sid.startsWith("US.S6.SPREAD_") || sid.startsWith("US.S6.CURV_");
   let isPctile = (sid) => meta(sid).units === "percentile";
+  let unitOfMeta = (sid) => meta(sid).units || "";
+  let isLevel = (sid) => ["USD million", "USD billion", "thousands", "index", "CNY per USD"].includes(unitOfMeta(sid));
   let conv = (sid, v) => (isBp(sid) ? v * 100 : v);
-  let unitOf = (sid) => (isBp(sid) ? " bp" : isPctile(sid) ? "" : "%");
-  let digitsOf = (sid) => (isBp(sid) ? 0 : isPctile(sid) ? 1 : 2);
+  let unitOf = (sid) => (isBp(sid) ? " bp" : isPctile(sid) ? "" : isLevel(sid) ? " " + unitOfMeta(sid) : "%");
+  let digitsOf = (sid) => (isBp(sid) ? 0 : isPctile(sid) ? 1 : unitOfMeta(sid) === "index" ? 2 : unitOfMeta(sid) === "CNY per USD" ? 3 : 2);
   let fmtVal = (sid, v) => (v === null || v === undefined ? "n/a" : fmt(conv(sid, v), digitsOf(sid)) + unitOf(sid));
+  let signedLevel = (v, d = 0) => {
+    if (v === null || v === undefined) return "n/a";
+    const n = Number(v);
+    return (n > 0 ? "+" : "") + n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  };
   let nameOf = (sid) => (legBySid[sid] ? legBySid[sid].leg : shortName(sid, seriesMap));
   let tenorOfSeries = (sid) => {
     const t = TENORS.find((x) => x[2] === sid);
@@ -115,10 +122,14 @@
     for (const [n, lab] of [[21, "1m"], [63, "3m"], [126, "6m"], [252, "12m"]]) {
       if (o.length > n) {
         const d = o[o.length - 1][1] - o[o.length - 1 - n][1];
-        const v = isPctile(sid) ? Math.round(d * 10) / 10 : Math.round(d * 1000) / 10;
-        out.push({ lab, v, unit: isPctile(sid) ? " pts" : " bp" });
+        if (isLevel(sid)) {
+          out.push({ lab, v: Math.round(d * 100) / 100, unit: " " + unitOfMeta(sid), level: true });
+        } else {
+          const v = isPctile(sid) ? Math.round(d * 10) / 10 : Math.round(d * 1000) / 10;
+          out.push({ lab, v, unit: isPctile(sid) ? " pts" : " bp" });
+        }
       } else {
-        out.push({ lab, v: null, unit: isPctile(sid) ? " pts" : " bp" });
+        out.push({ lab, v: null, unit: isLevel(sid) ? " " + unitOfMeta(sid) : isPctile(sid) ? " pts" : " bp", level: isLevel(sid) });
       }
     }
     return out;
@@ -390,7 +401,8 @@
         (lv ? `Latest ${fmtVal(l.series_id, lv[1])} on ${fmtDate(lv[0])}. ` : "No stored observations. ") +
         (l.status === "derived" && chain ? `Parents: ${chain}. ` : "") +
         (l.stale ? `Stale: ${l.stale_reason || "outside its expected release window"}. ` : "") +
-        (l.provisional ? "Provisional print. " : ""),
+        (l.provisional ? "Provisional print. " : "") +
+        (l.break_marker ? `Break marker: ${l.break_marker}. ` : ""),
       technical: l.source_series_id ? `Series ${l.series_id}; ${l.adapter === "derived" ? "formula" : "source key"} ${l.source_series_id}.` : `Series ${l.series_id}.`,
     };
   };
@@ -444,7 +456,7 @@
       <span class="vchg">
         {#each changesFor(v.sid) as c (c.lab)}
           <span title={`Change over ${c.lab === "1m" ? "1 month" : c.lab === "3m" ? "3 months" : c.lab === "6m" ? "6 months" : "12 months"}`}>
-            {c.lab} {c.v === null ? "n/a" : signed(c.v, 1) + c.unit}
+            {c.lab} {c.v === null ? "n/a" : (c.level ? signedLevel(c.v, 0) : signed(c.v, 1)) + c.unit}
           </span>
         {/each}
       </span>
@@ -493,11 +505,12 @@
         <span class="chip {selLeg.status}">{selLeg.status}</span>
         {#if selLeg.stale}<span class="vbadge stale">stale: {selLeg.stale_reason || "outside its expected release window"}</span>{/if}
         {#if selLeg.provisional}<span class="vbadge prov">provisional</span>{/if}
+        {#if selLeg.break_marker}<span class="vbadge prov">break: pre-2020 basis</span>{/if}
       </div>
       <div class="sl-val">
         <span class="big">{selValue}</span>
         {#each changes as c}
-          <span class="chg" title={`Change over ${c.lab === "1m" ? "1 month" : c.lab === "3m" ? "3 months" : c.lab === "6m" ? "6 months" : "12 months"}`}>{c.lab} {c.v === null ? "n/a" : signed(c.v, 1) + c.unit}</span>
+          <span class="chg" title={`Change over ${c.lab === "1m" ? "1 month" : c.lab === "3m" ? "3 months" : c.lab === "6m" ? "6 months" : "12 months"}`}>{c.lab} {c.v === null ? "n/a" : (c.level ? signedLevel(c.v, 0) : signed(c.v, 1)) + c.unit}</span>
         {/each}
       </div>
       {#if selRows.length}
@@ -526,6 +539,9 @@
         <span>{selLeg.latest_date ? fmtDate(selLeg.latest_date) : "n/a"}</span>
         {#if selLeg.published_basis}<span>basis: {selLeg.published_basis}</span>{/if}
       </div>
+      {#if selLeg.break_marker}
+        <div class="sl-meta"><span class="small">Break marker: {selLeg.break_marker}</span></div>
+      {/if}
       {#if selLeg.parents && selLeg.parents.length}
         <div class="sl-parents">
           <span class="pk">Derived from</span>
@@ -599,6 +615,7 @@
       <span class="dot {l.status}"></span>{l.leg}
       {#if l.stale}<span class="vbadge stale">stale</span>{/if}
       {#if l.provisional}<span class="vbadge prov">provisional</span>{/if}
+      {#if l.break_marker}<span class="vbadge prov">break</span>{/if}
     </button>
   {/each}
   {#each shownMissing as m (m.leg)}
@@ -638,7 +655,8 @@
       ? `Stale legs: ${staleLegs.map((l) => `${l.leg} (${l.stale_reason || "outside its expected release window"})`).join("; ")}.`
       : "No leg is stale under its publication lag, release interval and grace (D-048)."}
     {provisionalLegs.length ? `Provisional prints: ${provisionalLegs.map((l) => l.leg).join(", ")}.` : "No leg carries a provisional print."}
-    Missing legs: {missingLegs.map((m) => m.leg).join(", ")}.
+    Missing legs: {missingLegs.map((m) => m.leg).join(", ") || "none"}.
+    TIC holdings use the live SLT/BL-2 basis from 2020-01 onward; the older MFH basis before 2020 is a separate leg with a break marker and is never joined. Fed H.4.1, H.10 and DOL primary routes run in parallel with the FRED convenience reads until one clean week of agreement; default redistribution is denied while parallel.
   </p>
   <p>
     Yields are market prices and are not revised. Term premium and risk-neutral yields are ACM model estimates and move with the model. Breakevens are market prices, not forecasts. The forwards here are computed from par yields treated as zero-coupon: an approximation. TIPS real yields carry a liquidity premium. Auction results are shown as published; a few high-yield entries look inconsistent with the curve and are not used in any score.
@@ -685,6 +703,7 @@
                 <span class="chip {l.status}">{l.status}</span>
                 {#if l.stale}<span class="vbadge stale" title={l.stale_reason || ""}>stale</span>{/if}
                 {#if l.provisional}<span class="vbadge prov">provisional</span>{/if}
+                {#if l.break_marker}<span class="vbadge prov" title={l.break_marker}>break</span>{/if}
               </td>
               <td>
                 {#if l.source_url}

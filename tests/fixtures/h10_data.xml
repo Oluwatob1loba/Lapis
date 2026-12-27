@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='utf-8'?>
+<message:MessageGroup xmlns:H10_H10="http://www.federalreserve.gov/structure/compact/H10_H10" xmlns:message="http://www.SDMX.org/resources/SDMXML/schemas/v1_0/message" xmlns:ns2="http://www.federalreserve.gov/structure/compact/common" xmlns:ns4="http://www.SDMX.org/resources/SDMXML/schemas/v1_0/common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.SDMX.org/resources/SDMXML/schemas/v1_0/message SDMXMessage.xsd http://www.federalreserve.gov/structure/compact/common frb_common.xsd">
+  <message:Header>
+    <message:ID>H10</message:ID>
+    <message:Test>false</message:Test>
+    <message:Name>G.5/H.10 - Foreign Exchange Rates</message:Name>
+    <message:Prepared>2026-12-21T18:33:29</message:Prepared>
+    <message:Sender id="FRB">
+      <message:Name>Federal Reserve Board</message:Name>
+      <message:Contact>
+        <message:Email>https://www.federalreserve.gov/apps/ContactUs/feedback.aspx?refurl=/releases/h10/%25</message:Email>
+      </message:Contact>
+    </message:Sender>
+    <message:Source>The Data Download Program (DDP) application is being retired. The “Build Your Package” function in the Data Download Program has been retired. On March 31, 2027, the preformatted data package feature in the Data Download Program (DDP) will be retired in preparation for the July 1, 2027, DDP page removal. For complete release data, please refer to data release pages. For customized data retrieval, please use the tools available through Federal Reserve Economic Data (FRED).</message:Source>
+  </message:Header>
+  <ns2:DataSet id="H10" xsi:schemaLocation="http://www.federalreserve.gov/structure/compact/H10_H10 H10_H10.xsd">
+    <H10_H10:Series CURRENCY="NA" FREQ="9" FX="BRD" SERIES_NAME="JRXWTFB_N.B" UNIT="Index:_1997_Jan_100" UNIT_MULT="1">
+      <ns2:Annotations>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Short Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Nominal Broad Dollar Index</ns4:AnnotationText>
+        </ns4:Annotation>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Long Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Broad Dollar Index -- Nominal, Daily</ns4:AnnotationText>
+        </ns4:Annotation>
+      </ns2:Annotations>
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="125.5730" TIME_PERIOD="2026-12-15" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="126.1337" TIME_PERIOD="2026-12-16" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="125.7824" TIME_PERIOD="2026-12-17" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="125.8799" TIME_PERIOD="2026-12-18" />
+    </H10_H10:Series>
+    <H10_H10:Series CURRENCY="NA" FREQ="9" FX="AFE" SERIES_NAME="JRXWTFN_N.B" UNIT="Index:_1997_Jan_100" UNIT_MULT="1">
+      <ns2:Annotations>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Short Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Nominal Advanced Foreign Economies Dollar Index</ns4:AnnotationText>
+        </ns4:Annotation>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Long Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Major Dollar Index -- Nominal, Daily</ns4:AnnotationText>
+        </ns4:Annotation>
+      </ns2:Annotations>
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="118.8103" TIME_PERIOD="2026-12-15" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="119.5792" TIME_PERIOD="2026-12-16" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="119.1817" TIME_PERIOD="2026-12-17" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="119.1666" TIME_PERIOD="2026-12-18" />
+    </H10_H10:Series>
+    <H10_H10:Series CURRENCY="NA" FREQ="9" FX="EME" SERIES_NAME="JRXWTFO_N.B" UNIT="Index:_1997_Jan_100" UNIT_MULT="1">
+      <ns2:Annotations>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Short Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Nominal Emerging Market Economies Dollar Index</ns4:AnnotationText>
+        </ns4:Annotation>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Long Description</ns4:AnnotationType>
+          <ns4:AnnotationText>OITP Dollar Index -- Nominal, Daily</ns4:AnnotationText>
+        </ns4:Annotation>
+      </ns2:Annotations>
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="134.2207" TIME_PERIOD="2026-12-15" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="134.5593" TIME_PERIOD="2026-12-16" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="134.2549" TIME_PERIOD="2026-12-17" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="134.4765" TIME_PERIOD="2026-12-18" />
+    </H10_H10:Series>
+    <H10_H10:Series CURRENCY="CNY" FREQ="9" FX="CNY" SERIES_NAME="RXI_N.B.CH" UNIT="Currency" UNIT_MULT="1">
+      <ns2:Annotations>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Short Description</ns4:AnnotationType>
+          <ns4:AnnotationText>China, P.R. Yuan</ns4:AnnotationText>
+        </ns4:Annotation>
+        <ns4:Annotation>
+          <ns4:AnnotationType>Long Description</ns4:AnnotationType>
+          <ns4:AnnotationText>Chinese Yuan</ns4:AnnotationText>
+        </ns4:Annotation>
+      </ns2:Annotations>
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="6.7004" TIME_PERIOD="2026-12-15" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="6.7110" TIME_PERIOD="2026-12-16" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="6.7052" TIME_PERIOD="2026-12-17" />
+      <ns2:Obs OBS_STATUS="A" OBS_VALUE="6.7030" TIME_PERIOD="2026-12-18" />
+    </H10_H10:Series>
+    </ns2:DataSet>
+</message:MessageGroup>

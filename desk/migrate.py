@@ -77,6 +77,15 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
              source TEXT, release_name TEXT, period_end TEXT, released_at TEXT, basis TEXT,
              source_url TEXT, PRIMARY KEY (source, release_name, period_end))"""
     )
+    series_cols = {r["name"] for r in conn.execute("PRAGMA table_info(series)")}
+    if "system_of_record" not in series_cols:
+        conn.execute("ALTER TABLE series ADD COLUMN system_of_record INTEGER DEFAULT 0")
+    # OPEN-R03: record the series codes resolved by description at first fetch.
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS source_code_log (
+             source TEXT, series_id TEXT, code TEXT, description TEXT, unit TEXT,
+             aliases TEXT, first_seen_at TEXT, PRIMARY KEY (source, series_id, code))"""
+    )
     conn.commit()
 
 

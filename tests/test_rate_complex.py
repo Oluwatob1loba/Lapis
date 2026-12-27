@@ -131,7 +131,7 @@ def test_export_rates_contract():
     assert "dimensions" in ev["features"] and "flags" in ev["features"]
     assert len(doc["legs"]) >= 36
     assert {l["status"] for l in doc["legs"]} <= {"present", "derived", "missing"}
-    assert len(doc["missing_legs"]) == 3
+    assert len(doc["missing_legs"]) == 1  # step 4 closed foreign holdings and Fed holdings gaps
     assert doc["benchmark"]["trial_id"] == "RT-US-007"
     assert doc["benchmark"]["sample"]["months"] > 0
     assert doc["auctions"] and "bid_to_cover" in doc["auctions"][0]

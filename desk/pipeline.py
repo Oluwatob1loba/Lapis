@@ -11,6 +11,31 @@ from .config import TODAY, connect, core_series, init_db, load_series, period_en
 TREASURY_START = 2005
 BLS_START = 2005
 
+# Step 4 primary routes: registry series id -> parsed source key.
+H41_SERIES = {
+    "US.S4.FED_ASSETS_H41": "total_assets",
+    "US.S6.H41_TREASURIES": "treasuries",
+    "US.S6.H41_MBS": "mbs",
+    "US.S6.H41_RESERVES": "reserves",
+    "US.S6.H41_RRP_TOTAL": "rrp_total",
+    "US.S6.H41_ON_RRP": "on_rrp",
+    "US.S6.H41_TGA": "tga",
+    "US.S6.H41_CIC": "cic",
+}
+H10_SERIES = {
+    "US.S5.DOLLAR_BROAD_H10": "broad",
+    "US.S5.DOLLAR_AFE": "afe",
+    "US.S5.DOLLAR_EME": "eme",
+    "US.S5.CNY_PER_USD": "cny",
+}
+TIC_SERIES = {
+    "US.S6.TIC_TOTAL": "tic_total",
+    "US.S6.TIC_OFFICIAL": "tic_official",
+    "US.S6.TIC_NET_SALES": "tic_net_sales",
+    "US.S6.TIC_VALCHG": "tic_valchg",
+    "US.S6.TIC_OLD_BASIS": "tic_old_basis",
+}
+
 # Planned trial rows (docs/12 section 9.3, docs/13 section 5). Written before the first evaluation.
 TRIALS = [
     ("RT-US-001", "growth_slack", "US.T1.GROWTH_SLACK"),
@@ -104,6 +129,23 @@ def _store_chunks(conn, sid, chunks, run_id, cal=None, meta=None) -> int:
     return n
 
 
+def _log_source_codes(conn, source: str, sid_map: dict, code_map: dict) -> None:
+    """OPEN-R03: record the series codes resolved by description at first fetch."""
+    now = utcnow()
+    for sid, key in sid_map.items():
+        info = code_map.get(key) if code_map else None
+        if not info:
+            continue
+        conn.execute(
+            """INSERT OR IGNORE INTO source_code_log
+               (source, series_id, code, description, unit, aliases, first_seen_at)
+               VALUES (?,?,?,?,?,?,?)""",
+            (source, sid, info.get("code", ""), info.get("description", ""), info.get("unit", ""),
+             json.dumps(info.get("aliases", [])), now),
+        )
+    conn.commit()
+
+
 def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
     """Fetch every core series. Persisted series get raw snapshots and observations.
     Ephemeral series (FRED convenience) stay in memory and are returned for derive."""
@@ -118,6 +160,41 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
     this_year = date.today().year
     reg = series_by_id()
     cal = migrate.calendar_lookup(conn)
+
+    # Step 4 primary routes: one download per source feeds every registered leg.
+    h41_bundle = None
+    h10_bundle = None
+    dol_bundle = None
+    tic_bundle = None
+    if any(s["id"] in H41_SERIES for s in series):
+        try:
+            h41_bundle = adapters.fetch_fed_h41()
+            _log_source_codes(conn, "Fed H.4.1", H41_SERIES, h41_bundle[1])
+        except Exception as e:  # noqa: BLE001
+            errors["fed_h41"] = adapters.redact(str(e))[:200]
+    if any(s["id"] in H10_SERIES for s in series):
+        try:
+            h10_bundle = adapters.fetch_fed_h10()
+            _log_source_codes(conn, "Fed H.10", H10_SERIES, h10_bundle[1])
+        except Exception as e:  # noqa: BLE001
+            errors["fed_h10"] = adapters.redact(str(e))[:200]
+    if any(s["id"] == "US.S2.CLAIMS_DOL" for s in series):
+        try:
+            dol_bundle = adapters.fetch_dol_claims()
+        except Exception as e:  # noqa: BLE001
+            errors["dol_claims"] = adapters.redact(str(e))[:200]
+    if any(s["id"] in TIC_SERIES for s in series):
+        try:
+            tic_bundle = adapters.fetch_tic()
+            _log_source_codes(conn, "US Treasury TIC", TIC_SERIES, {
+                "tic_total": {"code": "slt_table3 Grand Total for_treas_pos"},
+                "tic_official": {"code": "slt_table5 Of Which: Foreign Official"},
+                "tic_net_sales": {"code": "slt_table3 Grand Total for_treas_net"},
+                "tic_valchg": {"code": "slt_table3 Grand Total for_lt_treas_valchg"},
+                "tic_old_basis": {"code": "mfhhis01 Grand Total"},
+            })
+        except Exception as e:  # noqa: BLE001
+            errors["tic"] = adapters.redact(str(e))[:200]
 
     def store_chunks(sid, chunks):
         return _store_chunks(conn, sid, chunks, run_id, cal, reg.get(sid, {}))
@@ -198,6 +275,41 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
                     ephemeral[sid] = rows
                 summary[sid] = len(rows)
                 continue
+            elif adapter == "fed_h41":
+                if h41_bundle is None:
+                    errors[sid] = errors.get("fed_h41", "Fed H.4.1 bundle unavailable")
+                    continue
+                h41_rows, _codes, content = h41_bundle
+                key = H41_SERIES[sid]
+                chunks = [{"endpoint": "fed_h41_xml", "url": adapters.H41_ZIP_URL, "content": content,
+                           "ctype": "application/zip", "status": 200,
+                           "rows": [(d, None, v, "ok", None) for d, v in h41_rows[key]]}]
+            elif adapter == "fed_h10":
+                if h10_bundle is None:
+                    errors[sid] = errors.get("fed_h10", "Fed H.10 bundle unavailable")
+                    continue
+                h10_rows, _codes, content = h10_bundle
+                key = H10_SERIES[sid]
+                chunks = [{"endpoint": "fed_h10_xml", "url": adapters.H10_ZIP_URL, "content": content,
+                           "ctype": "application/zip", "status": 200,
+                           "rows": [(d, None, v, "ok", None) for d, v in h10_rows[key]]}]
+            elif adapter == "dol_claims":
+                if dol_bundle is None:
+                    errors[sid] = errors.get("dol_claims", "DOL claims PDF unavailable")
+                    continue
+                dol_rows, content = dol_bundle
+                chunks = [{"endpoint": "dol_claims_pdf", "url": adapters.DOL_PDF_URL, "content": content,
+                           "ctype": "application/pdf", "status": 200, "rows": dol_rows}]
+            elif adapter in ("tic_slt5", "tic_slt3", "tic_mfhhis01"):
+                if tic_bundle is None:
+                    errors[sid] = errors.get("tic", "TIC bundle unavailable")
+                    continue
+                tic_rows, tic_chunks = tic_bundle
+                key = TIC_SERIES[sid]
+                src_chunk = next((c for c in tic_chunks if c["endpoint"] == adapter), tic_chunks[0])
+                chunks = [{"endpoint": adapter, "url": src_chunk["url"], "content": src_chunk["content"],
+                           "ctype": src_chunk["ctype"], "status": 200,
+                           "rows": tic_rows[key]}]
             else:
                 errors[sid] = f"unknown adapter {adapter}"
                 continue
@@ -239,10 +351,11 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
     conn.commit()
     status = "ok" if not errors else "partial"
     store.run_finish(conn, run_id, status, total, "; ".join(f"{k}: {v}" for k, v in errors.items()) or None)
-    return {"run_id": run_id, "rows": total, "series": summary, "errors": errors, "ephemeral": ephemeral}
+    return {"run_id": run_id, "rows": total, "series": summary, "errors": errors,
+            "ephemeral": ephemeral, "h41": h41_bundle[0] if h41_bundle else None}
 
 
-def run_derive(conn: sqlite3.Connection, ephemeral: dict | None = None) -> dict:
+def run_derive(conn: sqlite3.Connection, ephemeral: dict | None = None, h41: dict | None = None) -> dict:
     ephemeral = ephemeral or {}
     run_id = store.run_start(conn, "derive_us")
     counts = {}
@@ -256,7 +369,7 @@ def run_derive(conn: sqlite3.Connection, ephemeral: dict | None = None) -> dict:
     counts["US.S6.FWD"] = derive.compute_forwards(conn, run_id)
     counts["US.S6.SPREADS"] = derive.compute_spreads(conn, run_id)
     if "US.S4.FED_ASSETS" in ephemeral:
-        counts["US.S4.NET_LIQ"] = derive.compute_net_liq(conn, ephemeral["US.S4.FED_ASSETS"], run_id)
+        counts["US.S4.NET_LIQ"] = derive.compute_net_liq(conn, ephemeral["US.S4.FED_ASSETS"], run_id, h41=h41)
     if "US.S2.CLAIMS" in ephemeral:
         counts["US.S2.CLAIMS"] = derive.compute_claims(conn, ephemeral["US.S2.CLAIMS"], run_id)
     if "US.S5.DOLLAR_BROAD" in ephemeral:
@@ -306,6 +419,32 @@ def record_trials(conn: sqlite3.Connection) -> dict[str, str]:
     return out
 
 
+STEP4_BACKFILL_POLICY = (
+    "H.4.1 weekly Wednesday total assets minus reverse repo: others minus TGA backfill before "
+    "2022-04-20; no rule change; Q2 yes; past sub-labels may move (step 4)"
+)
+
+
+def record_backfill_trial(conn: sqlite3.Connection) -> str:
+    """Append a new trial row for the net liquidity history backfill (Q2, D-072)."""
+    prefix = "RT-US-003-P4-"
+    n = conn.execute("SELECT COUNT(*) FROM rule_trial WHERE trial_id LIKE ?", (prefix + "%",)).fetchone()[0] + 1
+    tid = f"{prefix}{n}"
+    r = next((x for x in rules.RULES if x["id"] == "US.T3.POLICY_LIQUIDITY"), None)
+    conn.execute(
+        """INSERT OR IGNORE INTO rule_trial (trial_id, family, target, rule_id, rule_version,
+             config_sha256, hypothesis, sample_start, sample_end, vintage_policy, break_policy,
+             embargo_months, metrics_json, outcome, notes, created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (tid, "net_liquidity_backfill", "label", "US.T3.POLICY_LIQUIDITY", rules.RULE_VERSION,
+         rules.rule_hash(r) if r else None, r["text"] if r else "", "2002-12-18", "2026-12-24",
+         STEP4_BACKFILL_POLICY, "none", 3, "{}", "evaluated",
+         "Step 4 H.4.1 weekly net liquidity history backfill; frozen rule unchanged.", utcnow()),
+    )
+    conn.commit()
+    return tid
+
+
 def midmonth_replay(conn: sqlite3.Connection, trial_id: str, start: str = "2010-01-01",
                     end: str = "2026-12-15") -> list[str]:
     """Record mid-month inflation labels under the new trial row. Returns the as_of dates."""
@@ -316,9 +455,11 @@ def midmonth_replay(conn: sqlite3.Connection, trial_id: str, start: str = "2010-
     return as_ofs
 
 
-def run_rules(conn: sqlite3.Connection, history_start: str = "2010-01-01") -> dict:
+def run_rules(conn: sqlite3.Connection, history_start: str = "2010-01-01", net_liq_backfill: bool = False) -> dict:
     seed_trials(conn)
     trial_ids = record_trials(conn)
+    if net_liq_backfill:
+        trial_ids["US.T3.POLICY_LIQUIDITY"] = record_backfill_trial(conn)
     midmonth_replay(conn, trial_ids["US.T2.INFLATION"])
     records = rules.evaluate(conn, history_start, trial_ids=trial_ids)
     latest: dict[str, str] = {}
@@ -375,8 +516,8 @@ def doctor() -> dict:
 def build(only: set[str] | None = None, history_start: str = "2010-01-01") -> dict:
     conn = init()
     f = fetch_all(conn, only)
-    d = run_derive(conn, f["ephemeral"])
-    r = run_rules(conn, history_start)
+    d = run_derive(conn, f["ephemeral"], f.get("h41"))
+    r = run_rules(conn, history_start, net_liq_backfill=bool(f.get("h41")))
     e = run_export(conn)
-    return {"fetch": {k: v for k, v in f.items() if k != "ephemeral"}, "derive": d,
-            "rules": r, "export": e}
+    return {"fetch": {k: v for k, v in f.items() if k not in ("ephemeral", "h41")},
+            "derive": d, "rules": r, "export": e}
