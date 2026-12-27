@@ -404,7 +404,7 @@ def export_object(conn: sqlite3.Connection, cfg: dict, out_dir: Path, rates: dic
         "state_counts": states, "values": values,
         "eight_lines": lines, "dimensions": dimensions,
         "main_chart": main_chart, "cross_section": {"title": cfg["charts"]["cross"], "rows": curve_rows},
-        "compare_tabs": compare_tabs, "composition": composition, "links": links,
+        "compare_tabs": [], "composition": composition, "links": links,
         "certainty": certainty, "priced_in": priced_in, "read_change": read_change,
         "legs": legs,
         "missing_legs": [
@@ -412,22 +412,73 @@ def export_object(conn: sqlite3.Connection, cfg: dict, out_dir: Path, rates: dic
             for m in missing_legs
         ],
         "part_short": cfg.get("part_short", {}),
-        "auctions": rates.get("auctions", [])[:90], "auction_groups": rates.get("auction_groups", []),
+        "auctions": [], "auction_groups": rates.get("auction_groups", []),
         "auction_note": cfg["auctions"]["note"], "auction_groups_list": cfg["auctions"]["groups"],
     }
     folder = out_dir / "objects"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{obj_id}.json"
     path.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    detail = {"id": obj_id, "compare_tabs": compare_tabs,
+              "auctions": rates.get("auctions", [])[:90]}
+    detail_path = folder / f"{obj_id}.detail.json"
+    detail_path.write_text(json.dumps(detail, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return {"id": obj_id, "file": str(path.relative_to(out_dir)), "bytes": path.stat().st_size,
+            "detail_bytes": detail_path.stat().st_size,
             "lines": len(lines), "max_line_words": max(x["words"] for x in lines)}
+
+
+# Page order from 02_PAGE_MAP section 4: the order used by homes, the board and prev/next links.
+OBJECT_ORDER = [
+    "US.OBJ.RATES", "US.OBJ.GROWTH", "US.OBJ.INFLATION", "US.OBJ.POLICY",
+    "US.OBJ.BALANCE_SHEET", "US.OBJ.EXTERNAL", "US.OBJ.EQUITY_ENV",
+    "CN.OBJ.GROWTH", "CN.OBJ.PRICES", "CN.OBJ.CREDIT", "CN.OBJ.POLICY",
+    "CN.OBJ.EXTERNAL", "CN.OBJ.PROPERTY", "CN.OBJ.MARKET", "CN.OBJ.CROSSCHECK",
+    "NG.OBJ.GROWTH", "NG.OBJ.PRICES", "NG.OBJ.POLICY", "NG.OBJ.EXTERNAL",
+    "NG.OBJ.FISCAL", "NG.OBJ.MARKET", "NG.OBJ.BREAKS", "NG.OBJ.EQUITY_ENV",
+    "GL.OBJ.OIL", "GL.OBJ.COCOA", "CR.BTC", "CR.ETH",
+]
+
+
+def is_live(cfg: dict) -> bool:
+    return cfg.get("state") != "not_built" and "eight_lines" in cfg
+
+
+def object_index() -> list[dict]:
+    """All 27 object configs in page order: name, definition, place, state, step, planned legs."""
+    cfgs = {c["id"]: c for c in load_object_configs()}
+    ordered = [cfgs[i] for i in OBJECT_ORDER if i in cfgs]
+    ordered += [c for c in cfgs.values() if c["id"] not in OBJECT_ORDER]
+    out = []
+    for cfg in ordered:
+        live = is_live(cfg)
+        out.append({
+            "id": cfg["id"], "route": cfg["route"], "place": cfg["place"],
+            "place_id": cfg.get("place_id"), "title": cfg["title"],
+            "definition": cfg.get("definition", ""), "question1": cfg.get("question1", ""),
+            "step": cfg.get("step"), "state": "live" if live else "not_built",
+            "planned_legs": cfg.get("planned_legs", []),
+        })
+    return out
 
 
 def export_objects(conn: sqlite3.Connection, out_dir: Path = SITE_DATA, rates: dict | None = None) -> list[dict]:
     if rates is None or not isinstance(rates.get("legs"), list):
         rates = json.loads((out_dir / "rates.json").read_text(encoding="utf-8"))
+    index = object_index()
     out = []
     for cfg in load_object_configs():
-        if cfg["rule_id"] == "US.R1.RATES":
+        if is_live(cfg) and cfg.get("rule_id") == "US.R1.RATES":
             out.append(export_object(conn, cfg, out_dir, rates))
+    folder = out_dir / "objects"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "index.json").write_text(json.dumps({"objects": index}, ensure_ascii=False, separators=(",", ":")),
+                                       encoding="utf-8")
+    # Small map for live object routes so they do not load the full index on first screen.
+    live_map = {
+        o["id"]: {k: o[k] for k in ("id", "route", "place", "place_id", "title", "definition", "state")}
+        for o in index if o["state"] == "live"
+    }
+    (folder / "live.json").write_text(json.dumps(live_map, ensure_ascii=False, separators=(",", ":")),
+                                      encoding="utf-8")
     return out

@@ -1,0 +1,17 @@
+# Stub for NG.OBJ.MARKET. Page goes live at build step 18. No rule, no data yet.
+id = "NG.OBJ.MARKET"
+route = "#/ng/market"
+place = "Nigeria"
+place_id = "ng"
+title = "Nigeria market"
+definition = "What government borrowing costs, and what cannot be seen."
+question1 = "What the federal government pays to borrow, set at public auctions, and what private data owners do not let us show. The auctions are a real price. They happen monthly, not daily."
+step = 18
+state = "not_built"
+
+planned_legs = [
+  "Bond stop rates",
+  "Bill rates",
+  "Daily curve (missing: terms not read)",
+  "NGX All-Share (missing: the exchange's terms do not allow collection)",
+]

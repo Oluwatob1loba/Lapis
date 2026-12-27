@@ -1,0 +1,26 @@
+# Stub for CR.ETH. Page goes live at build step 21. No rule, no data yet.
+id = "CR.ETH"
+route = "#/global/eth"
+place = "Commodities and crypto"
+place_id = "global"
+title = "Ether"
+definition = "The price, use and supply of Ether."
+question1 = "Ether is the coin used to pay for computing on the Ethereum network. Its supply can grow or shrink: new coins are issued, and part of each fee is destroyed. This page separates price, use and supply."
+step = 21
+state = "not_built"
+
+planned_legs = [
+  "Price, market value",
+  "Price check (CoinGecko)",
+  "Reported spot volume",
+  "Active addresses, transactions, fees in coin",
+  "Coins in existence, new coins",
+  "Coins due to unlock",
+  "Addresses with a balance",
+  "Concentration (missing)",
+  "Exchange futures positions (CFTC)",
+  "Funding, open interest (missing: terms not read)",
+  "Fund flows (missing: no free source)",
+  "90-day correlations with real 10-year yield, broad dollar, net liquidity",
+  "Dated events list",
+]

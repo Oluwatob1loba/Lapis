@@ -1,0 +1,16 @@
+# Stub for CN.OBJ.MARKET. Page goes live at build step 16. No rule, no data yet.
+id = "CN.OBJ.MARKET"
+route = "#/cn/market"
+place = "China"
+place_id = "cn"
+title = "China market"
+definition = "What is priced in, or why that cannot be shown."
+question1 = "What China's bond and share markets say about growth, policy and risk. Money cannot move freely in and out, so prices here tell you less about the outside world than US prices do."
+step = 16
+state = "not_built"
+
+planned_legs = [
+  "1 and 10-year yields (missing: terms not read)",
+  "Gap to US 10-year (follows)",
+  "Share indexes (missing: licence not verified)",
+]

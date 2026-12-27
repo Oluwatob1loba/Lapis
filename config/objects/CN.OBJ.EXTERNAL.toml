@@ -1,0 +1,23 @@
+# Stub for CN.OBJ.EXTERNAL. Page goes live at build step 16. No rule, no data yet.
+id = "CN.OBJ.EXTERNAL"
+route = "#/cn/external"
+place = "China"
+place_id = "cn"
+title = "China external"
+definition = "What trade, reserves and the yuan are doing."
+question1 = "What China sells to and buys from the world, the reserves it holds, and the price of its currency. The yuan is managed: its daily range is set around an official midpoint."
+step = 16
+state = "not_built"
+
+planned_legs = [
+  "Goods trade in dollars",
+  "Current account",
+  "Reserve assets",
+  "Yuan per dollar",
+  "Midpoint, CFETS (terms not read)",
+  "Bank settlement, SAFE",
+  "Offshore yuan (missing: no free source)",
+  "Net foreign assets",
+  "External debt",
+  "US Treasuries held through China",
+]

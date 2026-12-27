@@ -4,6 +4,9 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 export default defineConfig({
   plugins: [svelte()],
   base: "./",
+  define: {
+    __BUILD_ID__: JSON.stringify((process.env.GITHUB_SHA || "dev").slice(0, 7)),
+  },
   build: {
     outDir: "dist",
     emptyOutDir: true,

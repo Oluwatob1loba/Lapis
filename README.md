@@ -20,17 +20,17 @@ The US board on 24 December 2026 reads: Growth and slack Expanding, Inflation Ri
 
 ## What the dashboard shows today (US)
 
-- **Five domain tiles** (navigation): Growth and slack, Inflation, Policy and liquidity, External, Market pricing. Each tile shows one headline (for example Expanding or Rising), its monthly history since 2010, the inputs behind it, and the full rule with thresholds. The headline is a summary, not the state.
-- **Naive benchmarks**: under each history strip sit two comparison rows (repeat last month's label; always the most common label), and the tile and its rule panel report how the rule scores against them: label shares, run lengths, flip rate, and whether the reference feature moved the same way 3 months after a label change.
-- **No ranking**: the top five is retired. In v1.0 pins live in the browser only and are never presented as the desk's view.
-- **US rate complex** (the first object page): the whole complex, not one yield. Policy rate and path, bill and front end, the curve to 30 years, real yields, breakevens, ACM term premium and risk-neutral yields, spreads and curvature, Treasury auctions, and the cross-checks. It answers the seven questions, shows every leg with its status (present, derived, missing with the reason), lists the pre-registered read-change flags, and reports how the rule scores against naive benchmarks. The 10-year is the anchor view inside it.
-- **Inflation cockpit**: the three inflation gauges side by side.
+- **Board state table**: three places (United States, China, Nigeria) as rows and the five state tiles as columns. The US row is live and each cell links to its object page; China and Nigeria read "Not built". Below the table: the four strip objects (Oil, Cocoa, BTC, ETH), the eight other objects, what came out in the last seven days and what is due in the next seven days. No ranking: pins live in the browser only and are never presented as the desk's view.
+- **US rate complex** (the first live object page): the whole complex, not one yield. Policy rate and path, bill and front end, the curve to 30 years, real yields, breakevens, ACM term premium and risk-neutral yields, spreads and curvature, Treasury auctions, and the cross-checks. It answers the seven questions, shows every leg with its status (present, derived, missing with the reason), lists the pre-registered read-change flags, and reports how the rule scores against naive benchmarks. The 10-year is the anchor view inside it.
+- **Place homes**: one page per place with a row per object, the columns "where it stands", "which way it is going" and "how sure we are", and a small drawing of the links inside the place with the same links as text.
+- **Not built pages**: the 26 planned object pages show the eight questions, the question 1 copy, the planned legs and the build step. No rule and no data are published for them yet.
+- **Reference pages**: how the desk works, rules and their record, links between things, what is due and what came out, sources and gaps, words, take the data, make your own.
 - **Curve panel**: the ten curve pairs and the curve regime, inside the rate complex page.
 - **Edges and claim cards**: the twelve links behind the US reading. Six are arithmetic identities; six are hypotheses, each with a written claim card (mechanism, a prediction that can fail, what would count against it, test window, confounders, why not causal yet). No edge is causal: a causal label needs a design.
 - **Release ledger**: every release with its first value and surprise against the benchmark.
 - **Glossary**: every technical term in plain words, how to read it, and the precise definition.
 
-What v1.0 adds next: all 40 pages through one object template driven by config, then the six remaining US object pages, China, Nigeria, oil, cocoa, BTC and ETH. Every object page opens with eight plain sentences (the seven questions, then what would change the read), followed by the evidence. The US rate complex is the only object page live today; 40 of its 41 legs are present, and Credit spreads is a named gap.
+What v1.0 adds next: the six remaining US object pages, then China, Nigeria, oil, cocoa, BTC and ETH through the same object template driven by config. Every object page opens with eight plain sentences (the seven questions, then what would change the read), followed by the evidence. The US rate complex is the only object page live today; 40 of its 41 legs are present, and Credit spreads is a named gap.
 
 Data comes from official free sources (US Treasury, NY Fed, Treasury DTS, BLS, BEA, DOL, Treasury FiscalData). The daily build fetches everything itself. Missing data is shown as missing, and missing legs of an object are named with the reason.
 
@@ -156,6 +156,6 @@ Repo: `github.com/Oluwatob1loba/Lapis` (public). `.github/workflows/pages.yml` b
 
 The US piece was built in stages: problem definition (Stage 0), stack and source access, method, domain and rates sources, the US state rules (Round 4), then the build itself (Stage 1). The running record, with what was built, what is still open, and the open questions, is in `docs/07_r_and_d_backlog.md`.
 
-Still open for the US: object pages (the rate complex first, the 10-year as its anchor view), RTDSM vintage backfill, revision-sensitivity comparison, primary adapters for claims, Fed assets and the broad dollar, golden values, a formal Playwright suite.
+Still open for the US: the six remaining US object pages, RTDSM vintage backfill, revision-sensitivity comparison, primary adapters for the broad dollar, golden values, and the full reference pages.
 
-Next: build the object pages, starting with the US rate complex (the whole complex, not one instrument). Then the other US objects, China, Nigeria, commodities, assets, in that order. The definition is done, so these are execution, not definition rounds.
+Next: step 9, US inflation, then policy, then growth. Then the remaining US objects, China, Nigeria, commodities, assets, in that order. The definition is done, so these are execution, not definition rounds.

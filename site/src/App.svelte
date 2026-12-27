@@ -1,153 +1,301 @@
 <script>
   import { onMount } from "svelte";
-  import { loadAll, loadFirstScreen, loadObject } from "./lib/data.js";
+  import { resolveHash, PLACES, NAV, REFERENCE, OBJECTS, breadcrumb, placeById } from "./lib/routes.js";
+  import * as api from "./lib/data.js";
+  import { fmtDate, fmtDateTime } from "./lib/format.js";
   import { makeAnnotator } from "./lib/annotate.js";
-  import { fmtDate, fmtDateTime, shortName } from "./lib/format.js";
   import GlossaryTip from "./components/GlossaryTip.svelte";
   import Board from "./components/Board.svelte";
-  import InflationCockpit from "./components/InflationCockpit.svelte";
+  import PlaceHome from "./components/PlaceHome.svelte";
+  import NotBuilt from "./components/NotBuilt.svelte";
   import ObjectPage from "./components/object/ObjectPage.svelte";
+  import MethodPage from "./components/MethodPage.svelte";
+  import RulesPage from "./components/RulesPage.svelte";
+  import SourcesPage from "./components/SourcesPage.svelte";
+  import ExportPage from "./components/ExportPage.svelte";
+  import ForkPage from "./components/ForkPage.svelte";
+  import EdgesPanel from "./components/EdgesPanel.svelte";
   import ReleaseLedger from "./components/ReleaseLedger.svelte";
   import GlossaryPage from "./components/GlossaryPage.svelte";
-  import RulePanel from "./components/RulePanel.svelte";
-  import EdgesPanel from "./components/EdgesPanel.svelte";
+  import SeriesPanel from "./components/SeriesPanel.svelte";
 
-  const ROUTES = ["board", "inflation", "rates", "edges", "releases", "glossary"];
-  const NAV = [
-    ["board", "Board"],
-    ["inflation", "Inflation cockpit"],
-    ["rates", "US rate complex"],
-    ["edges", "Edges"],
-    ["releases", "Releases"],
-    ["glossary", "Glossary"],
-  ];
+  const BUILD_ID = typeof __BUILD_ID__ !== "undefined" ? __BUILD_ID__ : "dev";
+  const HELP_TEXT = "Every page answers the same seven questions. Read the eight lines. Open any line for the evidence. Words like High compare today with the last 10 years. Nothing here is advice.";
 
+  let route = $state({ kind: "board", path: "", title: "The board", nav: "board" });
   let data = $state(null);
   let error = $state(null);
-  let route = $state("board");
-  let ruleTile = $state(null);
+  let loading = $state(true);
+  let series = $state(null);
+  let seq = 0;
 
-  onMount(async () => {
-    const setRoute = () => {
-      const h = (location.hash || "#/board").replace(/^#\/?/, "");
-      route = ROUTES.includes(h) ? h : "board";
-    };
-    setRoute();
-    window.addEventListener("hashchange", setRoute);
-    try {
-      if (route === "rates") {
-        // First screen is one object file plus board and glossary, under 300 KB.
-        data = await loadFirstScreen();
-        loadAll().then((full) => { if (full.objects) data = { ...full, objects: full.objects }; else data = full; })
-          .catch(() => {});
-      } else {
-        data = await loadAll();
-      }
-    } catch (e) {
-      error = String(e.message || e);
-    }
+  let menuOpen = $state(false);
+  let refOpen = $state(false);
+  let searchQ = $state("");
+  let searchFocus = $state(false);
+  let searchTerms = $state([]);
+  let termsLoaded = false;
+
+  let helpClosed = $state(false);
+  let pins = $state([]);
+
+  let crumbs = $derived(breadcrumb(route));
+  let showHelp = $derived(!helpClosed && (route.kind === "board" || route.kind === "object"));
+  let annotate = $derived(data?.glossary ? makeAnnotator(data.glossary.terms) : (s) => String(s ?? ""));
+  let generatedAt = $derived(
+    data?.board?.generated_at || data?.obj?.generated_at || data?.manifest?.generated_at ||
+    data?.sources?.generated_at || data?.graph?.generated_at || data?.rules?.generated_at ||
+    data?.releases?.generated_at || data?.glossary?.generated_at || null
+  );
+  let searchResults = $derived.by(() => {
+    const q = searchQ.trim().toLowerCase();
+    if (q.length < 2) return [];
+    const objs = OBJECTS.filter((o) => o.title.toLowerCase().includes(q))
+      .slice(0, 6)
+      .map((o) => ({ kind: "Object", label: o.title, href: "#/" + o.path }));
+    const terms = searchTerms.filter((t) => (t.label || "").toLowerCase().includes(q))
+      .slice(0, 6)
+      .map((t) => ({ kind: "Word", label: t.label, href: "#/glossary?q=" + encodeURIComponent(t.label) }));
+    return [...objs, ...terms];
   });
 
-  let board = $derived(data ? data.board : null);
-  let seriesMap = $derived(data?.series ? Object.fromEntries(data.series.series.map((s) => [s.id, s])) : {});
-  let provByTile = $derived(
-    data?.provenance ? Object.fromEntries(data.provenance.tiles.map((p) => [p.tile, p])) : {}
-  );
-  let ruleById = $derived(data?.rules ? Object.fromEntries(data.rules.rules.map((r) => [r.id, r])) : {});
-  let annotate = $derived(data?.glossary ? makeAnnotator(data.glossary.terms) : (s) => String(s ?? ""));
-  let core = $derived(data?.series ? data.series.series.filter((s) => s.role === "core") : []);
-  let missingCore = $derived(core.filter((s) => !s.latest && s.policy !== "ephemeral"));
-  let present = $derived(core.length - missingCore.length);
-  let tiles = $derived(board ? board.tiles : []);
+  async function ensureTerms() {
+    if (termsLoaded) return;
+    termsLoaded = true;
+    try {
+      const g = await api.loadGlossary();
+      searchTerms = g.glossary.terms || [];
+    } catch { /* search still works for objects */ }
+  }
 
-  function go(r) {
-    location.hash = "#/" + r;
+  async function loadRoute(res) {
+    const my = ++seq;
+    route = res;
+    data = null;
+    series = null;
+    error = null;
+    loading = true;
+    menuOpen = false;
+    refOpen = false;
+    if (res.kind === "unknown") {
+      loading = false;
+      return;
+    }
+    try {
+      let out = {};
+      if (res.kind === "board") {
+        out = await api.loadBoard();
+      } else if (res.kind === "home") {
+        out = await api.loadHome();
+      } else if (res.kind === "object") {
+        const liveMap = await api.loadLive();
+        let entry = liveMap[res.id] || null;
+        if (!entry) {
+          const idx = await api.loadNotBuilt();
+          entry = idx.index.find((o) => o.id === res.id) || null;
+        }
+        out = { entry };
+        if (entry && entry.state === "live") {
+          const first = await api.loadObjectFirstScreen(res.id);
+          out = { ...out, glossary: first.glossary, obj: first.obj };
+          api.loadObjectDetail(res.id).then((det) => {
+            if (my === seq && data?.obj) {
+              data = {
+                ...data,
+                obj: { ...data.obj, compare_tabs: det.compare_tabs || [], auctions: det.auctions || [] },
+              };
+            }
+          }).catch(() => {});
+        }
+      } else if (res.kind === "reference") {
+        if (res.ref === "rules") out = await api.loadRules();
+        else if (res.ref === "links") out = await api.loadLinks();
+        else if (res.ref === "calendar") out = await api.loadCalendar();
+        else if (res.ref === "glossary") out = await api.loadGlossary();
+        else if (res.ref === "sources") out = await api.loadSources();
+        else if (res.ref === "export") out = await api.loadManifest();
+        else out = {};
+      } else if (res.kind === "series") {
+        const r = await fetch("./data/series.json", { cache: "no-store" });
+        if (!r.ok) throw new Error(`series.json returned ${r.status}`);
+        const doc = await r.json();
+        series = (doc.series || []).find((s) => s.id === res.seriesId) || null;
+        out = {};
+      }
+      if (my !== seq) return;
+      data = out;
+    } catch (e) {
+      if (my !== seq) return;
+      error = String(e.message || e);
+    }
+    loading = false;
+  }
+
+  function handleHash() {
+    let res = resolveHash(location.hash || "#/");
+    if (res.kind === "redirect") {
+      history.replaceState(null, "", res.to);
+      res = resolveHash(res.to);
+    }
+    loadRoute(res);
+  }
+
+  onMount(() => {
+    try { helpClosed = localStorage.getItem("lapis.help.closed") === "1"; } catch { helpClosed = false; }
+    try { pins = JSON.parse(localStorage.getItem("lapis.pins") || "[]"); } catch { pins = []; }
+    handleHash();
+    window.addEventListener("hashchange", handleHash);
+    return () => window.removeEventListener("hashchange", handleHash);
+  });
+
+  function closeHelp() {
+    helpClosed = true;
+    try { localStorage.setItem("lapis.help.closed", "1"); } catch { /* private mode */ }
+  }
+
+  function isPinned(id) {
+    return (pins || []).some((p) => p.id === id);
+  }
+  function togglePin(entry) {
+    if (!entry) return;
+    pins = isPinned(entry.id)
+      ? pins.filter((p) => p.id !== entry.id)
+      : [...pins, { id: entry.id, title: entry.title }];
+    try { localStorage.setItem("lapis.pins", JSON.stringify(pins)); } catch { /* private mode */ }
+  }
+
+  function closeSearch() {
+    searchFocus = false;
+    searchQ = "";
   }
 </script>
 
 <header class="top">
   <div class="top-inner">
-    <div class="brand">Macro Desk <small>United States &middot; Stage 1</small></div>
-    <nav class="nav" aria-label="Views">
-      {#each NAV as [key, label]}
-        <button class={route === key ? "active" : ""} onclick={() => go(key)}>{label}</button>
+    <a class="brand" href="#/" aria-label="Lapis, board">LAPIS</a>
+    <button class="menu-btn" type="button" aria-expanded={menuOpen} aria-controls="main-menu" onclick={() => (menuOpen = !menuOpen)}>
+      {menuOpen ? "Close" : "Menu"}
+    </button>
+    <nav id="main-menu" class="nav {menuOpen ? 'open' : ''}" aria-label="Places">
+      {#each NAV as item (item.key)}
+        <a href={"#/" + item.path} class={route.nav === item.key ? "on" : ""} onclick={() => (menuOpen = false)}>{item.label}</a>
       {/each}
+      <div class="ref-menu">
+        <button type="button" aria-expanded={refOpen} onclick={() => (refOpen = !refOpen)}>Reference</button>
+        {#if refOpen}
+          <div class="ref-list">
+            {#each REFERENCE as r (r.key)}
+              <a href={"#/" + r.path} onclick={() => { refOpen = false; menuOpen = false; }}>{r.title}</a>
+            {/each}
+          </div>
+        {/if}
+      </div>
     </nav>
-    <span class="spacer"></span>
-    <div class="countries" aria-label="Countries">
-      <span class="country on">United States</span>
-      <span class="country off" title="Not ready. Builds after the US gate passes.">China &middot; not ready</span>
-      <span class="country off" title="Not ready. Builds after the US gate passes.">Nigeria &middot; not ready</span>
+    <div class="search">
+      <input type="search" placeholder="Search objects and words" aria-label="Search objects and words"
+             bind:value={searchQ}
+             onfocus={() => { searchFocus = true; ensureTerms(); }}
+             oninput={() => { searchFocus = true; ensureTerms(); }}
+             onkeydown={(e) => { if (e.key === "Escape") closeSearch(); }}
+             onfocusout={() => setTimeout(() => (searchFocus = false), 160)} />
+      {#if searchFocus && searchQ.trim().length >= 2}
+        <div class="search-results" role="listbox" aria-label="Search results">
+          {#if searchResults.length}
+            {#each searchResults as r (r.kind + r.href)}
+              <a href={r.href} onclick={closeSearch}><span class="sr-kind">{r.kind}</span> {r.label}</a>
+            {/each}
+          {:else}
+            <p class="small">No object or word matches.</p>
+          {/if}
+        </div>
+      {/if}
     </div>
   </div>
 </header>
 
 <main class="wrap">
-  {#if error}
-    <div class="err">Could not load the data files: {error}</div>
-  {:else if !data}
-    <div class="strip">Loading the desk data...</div>
-  {:else}
-    <div class="strip">
-      <span>State date <b class="num">{fmtDate(board.as_of)}</b></span>
-      <span>Data cutoff <b class="num">{fmtDate(tiles.length ? tiles[0].data_cutoff : board.as_of)}</b></span>
-      <span>Generated <b class="num">{fmtDateTime(board.generated_at)}</b></span>
-      <span>Rules <b class="num">{tiles.length}</b> at version {tiles.length ? tiles[0].rule_version : "1.0"}</span>
-      <span>
-        Series <b class="num">{present} of {core.length}</b> present
-        {#if missingCore.length}
-          <span class="small">(missing: {missingCore.map((s) => shortName(s.id, seriesMap)).join(", ")})</span>
-        {/if}
-      </span>
+  <nav class="pathline" aria-label="Path">
+    {#each crumbs as c, i (c.label + i)}
+      {#if i > 0}<span class="sep">/</span>{/if}
+      {#if c.href}<a href={c.href}>{c.label}</a>{:else}<span>{c.label}</span>{/if}
+    {/each}
+  </nav>
+
+  {#if showHelp}
+    <div class="help-strip" data-help-strip>
+      <span>{HELP_TEXT}</span>
+      <button type="button" onclick={closeHelp} aria-label="Close help">Close</button>
     </div>
+  {/if}
 
-    {#if route === "board"}
-      <Board
-        {board}
-        rules={data.rules.rules}
-        {seriesMap}
-        {provByTile}
-        {annotate}
-        benchmarks={data.benchmarks ? data.benchmarks.rules : []}
-        onRule={(t) => (ruleTile = t)}
-      />
-    {:else if route === "inflation"}
-      <InflationCockpit {board} {seriesMap} />
-    {:else if route === "rates"}
-      {#if data.objects && data.objects["US.OBJ.RATES"]}
-        <ObjectPage obj={data.objects["US.OBJ.RATES"]} {seriesMap} />
+  {#if error}
+    <div class="err">This block did not load. The rest of the page is unaffected. {error}</div>
+  {:else if loading}
+    <div class="strip">Loading...</div>
+  {:else if route.kind === "board" && data}
+    <Board board={data.board} {pins} />
+  {:else if route.kind === "home" && data}
+    <PlaceHome place={placeById(route.placeId)} board={data.board} index={data.index} />
+  {:else if route.kind === "object" && data}
+    {#if data.entry}
+      <div class="pin-row">
+        <button type="button" class="pin-btn" onclick={() => togglePin(data.entry)} aria-pressed={isPinned(data.entry.id)}>
+          {isPinned(data.entry.id) ? "Pinned on this device" : "Pin this object"}
+        </button>
+      </div>
+      {#if data.entry.state === "live" && data.obj}
+        <ObjectPage obj={data.obj} seriesMap={{}} />
       {:else}
-        <div class="strip">Loading the rate complex...</div>
+        <NotBuilt obj={data.entry} />
       {/if}
-    {:else if route === "edges"}
-      <EdgesPanel graph={data.graph} {annotate} />
-    {:else if route === "releases"}
-      <ReleaseLedger releases={data.releases} {seriesMap} />
-    {:else if route === "glossary"}
-      <GlossaryPage terms={data.glossary.terms} {annotate} />
+    {:else}
+      <div class="ref-page"><h1>No page here</h1><p>The object record for this address is missing.</p></div>
     {/if}
-
-    <div class="footer-note">
-      Macro Desk, United States module. Sources: US Treasury, NY Fed, Treasury DTS, Treasury FiscalData, BLS, BEA, and DOL
-      via FRED as an ephemeral convenience read. Labels are outputs of written rules, version 1.0; they describe the
-      current state and are not forecasts. Every tile opens its rule, inputs, timing, sources and how the rule has
-      scored against naive benchmarks.
+  {:else if route.kind === "reference" && data}
+    {#if route.ref === "method"}
+      <MethodPage />
+    {:else if route.ref === "rules"}
+      <RulesPage rules={data.rules} benchmarks={data.benchmarks} board={data.board} rates={data.rates} />
+    {:else if route.ref === "links"}
+      <EdgesPanel graph={data.graph} {annotate} />
+    {:else if route.ref === "calendar"}
+      <ReleaseLedger releases={data.releases} board={data.board} />
+    {:else if route.ref === "glossary"}
+      <GlossaryPage terms={data.glossary.terms} {annotate} initialQuery={route.query || ""} />
+    {:else if route.ref === "sources"}
+      <SourcesPage doc={data.sources} />
+    {:else if route.ref === "export"}
+      <ExportPage manifest={data.manifest} />
+    {:else if route.ref === "fork"}
+      <ForkPage />
+    {/if}
+  {:else if route.kind === "series"}
+    <SeriesPanel {series} seriesId={route.seriesId} />
+  {:else if route.kind === "unknown"}
+    <div class="ref-page">
+      <h1>No page here</h1>
+      <p class="lede">The address {route.path ? "#/" + route.path : ""} does not match a page. Use the menu or the board.</p>
+      <ul class="unknown-menu">
+        <li><a href="#/">Board</a></li>
+        {#each PLACES as p (p.id)}
+          <li><a href={p.home}>{p.label}</a></li>
+        {/each}
+        {#each REFERENCE as r (r.key)}
+          <li><a href={"#/" + r.path}>{r.title}</a></li>
+        {/each}
+      </ul>
     </div>
   {/if}
 </main>
 
-{#if data}
-  <GlossaryTip terms={data.glossary.terms} />
-{/if}
+<footer class="site-foot">
+  <p>
+    {#if generatedAt}Data generated at {fmtDateTime(generatedAt)}. {/if}Build {BUILD_ID}.
+    <a href="#/sources">Sources and gaps</a> &middot; <a href="#/method">How the desk works</a> &middot;
+    Code and docs under the MIT licence. No advice, no forecast.
+  </p>
+</footer>
 
-{#if ruleTile && data}
-  <RulePanel
-    tile={ruleTile}
-    rule={ruleById[ruleTile.rule_id]}
-    {seriesMap}
-    prov={provByTile[ruleTile.id]}
-    {annotate}
-    bench={data.benchmarks.rules[ruleTile.rule_id] || null}
-    onClose={() => (ruleTile = null)}
-  />
+{#if data?.glossary}
+  <GlossaryTip terms={data.glossary.terms} />
 {/if}

@@ -1,0 +1,20 @@
+# Stub for NG.OBJ.POLICY. Page goes live at build step 18. No rule, no data yet.
+id = "NG.OBJ.POLICY"
+route = "#/ng/policy"
+place = "Nigeria"
+place_id = "ng"
+title = "Nigeria policy"
+definition = "How tight policy is, measured by the rate that binds."
+question1 = "How tight money is in Nigeria. The famous rate is the policy rate. The rate that binds is the floor: what banks earn by leaving cash at the central bank. This page follows the floor."
+step = 18
+state = "not_built"
+
+planned_legs = [
+  "Policy rate",
+  "Floor",
+  "Reserve ratios",
+  "Interbank rate",
+  "Bill rates, 91, 182, 364 days",
+  "Floor minus headline inflation (derived)",
+  "Money and private credit",
+]

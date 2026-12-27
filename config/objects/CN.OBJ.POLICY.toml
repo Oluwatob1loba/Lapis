@@ -1,0 +1,20 @@
+# Stub for CN.OBJ.POLICY. Page goes live at build step 16. No rule, no data yet.
+id = "CN.OBJ.POLICY"
+route = "#/cn/policy"
+place = "China"
+place_id = "cn"
+title = "China policy"
+definition = "What the central bank and the budget are doing."
+question1 = "What the central bank charges and requires of banks, and what the budget takes in and spends. China steers with several tools at once, so the page counts how many moved and in which direction."
+step = 16
+state = "not_built"
+
+planned_legs = [
+  "Overnight rate",
+  "7-day rate (closed regime)",
+  "Loan prime rates, 1 and 5 years",
+  "Reserve requirement",
+  "Money market rate (missing: terms not read)",
+  "General budget",
+  "Central budget and central debt",
+]

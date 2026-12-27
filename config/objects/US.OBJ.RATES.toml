@@ -4,7 +4,9 @@
 
 id = "US.OBJ.RATES"
 place = "United States"
-route = "#/rates"
+place_id = "us"
+route = "#/us/rates"
+state = "live"
 title = "US rate complex"
 definition = "What the US government pays to borrow, from overnight to 30 years."
 question1 = "What it costs the US government to borrow, from overnight to 30 years, and the parts that cost is made of. Most other interest rates in dollars are set with these as a base. This page is about the whole set, with the 10-year yield as the anchor."

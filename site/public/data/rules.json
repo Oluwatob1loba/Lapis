@@ -5,6 +5,7 @@
    "version": "1.0",
    "title": "Growth and slack",
    "tile": "growth_slack",
+   "kind": "tile",
    "text": "Expanding when at least two of four gauges are strong (GDP 2q average at least 2.0 percent, payrolls 3-month average at least 100k, unemployment 3-month change at most 0.0 pp, claims 4-week average percentile at most 40). Contracting when at least two are weak (GDP below 1.0, payrolls below 50k, unemployment at least +0.3 pp, claims at least 80th) or when the Sahm rule is at least 0.50 pp. Otherwise Neutral.",
    "inputs": [
     "US.S1.GDP_REAL",
@@ -19,6 +20,7 @@
    "version": "1.0",
    "title": "Inflation",
    "tile": "inflation",
+   "kind": "tile",
    "text": "Rising when at least two of three gauges are hot: core CPI or core PCE 3-month annualized at least 2.5 percent; 10y breakeven up at least 0.20 pp in 3 months or at the 80th percentile. Easing when at least two are cool: cores at or below 2.0 percent; breakeven at or below the 40th percentile. Otherwise Sticky.",
    "inputs": [
     "US.S3.CPI_CORE",
@@ -32,6 +34,7 @@
    "version": "1.0",
    "title": "Policy and liquidity",
    "tile": "policy_liquidity",
+   "kind": "tile",
    "text": "Policy: Tightening when EFFR 3-month change is at least +25 bp, Easing at most -25 bp, else On hold. Liquidity: Ample when the 13-week change in net liquidity is at the 60th percentile or above, Tight at the 30th or below, else Neutral.",
    "inputs": [
     "US.S4.EFFR",
@@ -44,6 +47,7 @@
    "version": "1.0",
    "title": "External",
    "tile": "external",
+   "kind": "tile",
    "text": "Strengthening when the broad dollar is up at least 1.5 percent over 3 months, Weakening at most -1.5 percent, else Steady. Position: High at the 80th percentile or above, Low at the 20th or below, else Mid.",
    "inputs": [
     "US.S5.DOLLAR_BROAD_CHG3M",
@@ -56,6 +60,7 @@
    "version": "1.0",
    "title": "Market pricing",
    "tile": "market_pricing",
+   "kind": "tile",
    "text": "Rising when the 10y nominal is up at least 15 bp over 63 trading days, Falling at most -15 bp, else Range-bound. Driver: real-led or breakeven-led by the larger absolute change. Curve panel labels all ten pairs on two axes with 10 bp cutoffs.",
    "inputs": [
     "US.S6.UST_10Y",
@@ -64,6 +69,35 @@
     "US.S6.TERM_PREM_10Y"
    ],
    "sha256": "04db2a69734967943574c9f0b9e5dad266698873572acb8b8ba17e7fe504dc31"
+  },
+  {
+   "id": "US.R1.RATES",
+   "version": "1.0",
+   "title": "US rate complex",
+   "tile": null,
+   "kind": "object",
+   "text": "US rate complex (docs/13). Headline: 10y nominal percentile against trailing 10 years; High at or above 80, Low at or below 20, else Mid. Vector: real stance, inflation compensation and term premium each High/Mid/Low on the same percentile rule; curve Inverted below 0 bp 2s10s, Flat from 0 to below 50, Steep at or above 50; priced path Cuts at or below -25 bp 2y minus EFFR, Hikes at or above +25, else On hold; momentum Rising at or above +15 bp in 63 trading days, Falling at or below -15, else Range-bound, driver real-led or breakeven-led by the larger absolute change; curve momentum Steepening at or above +10 bp, Flattening at or below -10, else Stable. Flags F1 to F6 as in docs/13 section 4. Missing legs are listed; insufficient when the 10y nominal, real or breakeven is absent.",
+   "inputs": [
+    "US.S6.UST_10Y",
+    "US.S6.UST_10Y_REAL",
+    "US.S6.BREAKEVEN_10Y",
+    "US.S6.TERM_PREM_10Y",
+    "US.S6.RN_10Y",
+    "US.S6.SPREAD_2S10S",
+    "US.S6.SPREAD_3M10Y",
+    "US.S6.SPREAD_5S30S",
+    "US.S6.CURV_2S5S10S",
+    "US.S6.UST_2Y",
+    "US.S6.UST_3M",
+    "US.S6.UST_5Y",
+    "US.S6.UST_30Y",
+    "US.S4.EFFR",
+    "US.S6.FWD_1Y1Y",
+    "US.S6.FWD_2Y1Y",
+    "US.S6.FWD_5Y5Y",
+    "US.S6.BE_5Y5Y"
+   ],
+   "sha256": "0424e71f5720ec7ea86f468802b088dbbb0e00f256053dbd259b4206adfe5683"
   }
  ],
  "pairs": [

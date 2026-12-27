@@ -1,8 +1,9 @@
 <script>
   import { LAYER_NAMES } from "../lib/format.js";
 
-  let { terms = [], annotate = (s) => s } = $props();
+  let { terms = [], annotate = (s) => s, initialQuery = "" } = $props();
   let q = $state("");
+  $effect(() => { q = initialQuery || ""; });
 
   let filtered = $derived.by(() => {
     const s = q.trim().toLowerCase();
@@ -25,7 +26,9 @@
   });
 </script>
 
-<h2 class="sec">Glossary</h2>
+<div class="ref-page">
+<p class="small">Reference</p>
+<h1>Words</h1>
 <p class="lede">
   {terms.length} terms. Every term carries a plain line, how to read it, the technical definition and its source. In the
   rest of the site, terms with a dotted underline show this card on hover or focus.
@@ -34,10 +37,10 @@
 <input class="gsearch" type="search" placeholder="Search terms, for example breakeven, Sahm, steepener" bind:value={q} />
 
 {#each layers as layer}
-  <h3 class="sub">{layer.name} ({layer.list.length})</h3>
+  <h2 class="sub">{layer.name} ({layer.list.length})</h2>
   {#each layer.list as t}
     <div class="gcard" id={"term-" + t.id}>
-      <div class="gl">{t.label} <small>{t.id}</small></div>
+      <div class="gl">{t.label}</div>
       <div class="gp">{t.plain}</div>
       {#if t.how_to_read}
         <div class="gr"><b>How to read it.</b> {@html annotate(t.how_to_read)}</div>
@@ -51,3 +54,4 @@
     </div>
   {/each}
 {/each}
+</div>

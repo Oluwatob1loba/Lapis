@@ -1,0 +1,20 @@
+# Stub for CN.OBJ.CROSSCHECK. Page goes live at build step 16. No rule, no data yet.
+id = "CN.OBJ.CROSSCHECK"
+route = "#/cn/cross-check"
+place = "China"
+place_id = "cn"
+title = "China cross-check"
+definition = "Which official figures match independent ones."
+question1 = "Official Chinese figures beside independent or physical measures of the same thing. It shows where they move together and where they do not. It does not say which is right."
+step = 16
+state = "not_built"
+
+planned_legs = [
+  "Industrial production beside electricity generation",
+  "Real GDP beside the San Francisco Fed activity tracker",
+  "Services production beside the non-manufacturing PMI",
+  "Retail sales beside price-adjusted household loans",
+  "Exports beside US imports from China",
+  "70-city prices beside BIS real residential prices",
+  "Total social financing growth beside BIS total credit",
+]

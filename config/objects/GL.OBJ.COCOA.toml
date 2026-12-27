@@ -1,0 +1,23 @@
+# Stub for GL.OBJ.COCOA. Page goes live at build step 20. No rule, no data yet.
+id = "GL.OBJ.COCOA"
+route = "#/global/cocoa"
+place = "Commodities and crypto"
+place_id = "global"
+title = "Cocoa"
+definition = "The price of cocoa, what farmers get, and the weather state."
+question1 = "The world price of cocoa, what farmers in West Africa are paid, and the state of the Pacific Ocean, which shifts rainfall. Full supply figures are sold, not free. So this page tells you more about price than about the crop."
+step = 20
+state = "not_built"
+
+planned_legs = [
+  "World price, USD per kg (Pink Sheet)",
+  "Ghana farm price",
+  "Cote d'Ivoire farm price",
+  "Farm price as a share of the world price (derived)",
+  "Ocean index (NOAA)",
+  "Large trader positions (CFTC)",
+  "Production by country (FAO)",
+  "Grindings by region",
+  "Balance and stocks (ICCO)",
+  "Rain in the cocoa belt",
+]

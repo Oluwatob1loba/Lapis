@@ -1,0 +1,21 @@
+# Stub for US.OBJ.BALANCE_SHEET. Page goes live at build step 10. No rule, no data yet.
+id = "US.OBJ.BALANCE_SHEET"
+route = "#/us/balance-sheet"
+place = "United States"
+place_id = "us"
+title = "US balance sheet"
+definition = "What the central bank owns and owes."
+question1 = "What the Federal Reserve owns and what it owes. It owns mostly government bonds and housing bonds. It owes banks their reserves, holds the government's current account, and issues paper money. The two sides are always equal."
+step = 10
+state = "not_built"
+
+planned_legs = [
+  "Total assets",
+  "Treasuries",
+  "Housing bonds",
+  "Reserves",
+  "Reverse repo, total and overnight",
+  "Treasury General Account",
+  "Currency in circulation",
+  "Net liquidity",
+]

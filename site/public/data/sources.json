@@ -1,0 +1,338 @@
+{
+ "generated_at": "2026-12-27T22:09:29Z",
+ "sources": [
+  {
+   "name": "BEA",
+   "adapter": "bea_gdp",
+   "url": "https://apps.bea.gov/iTable/?ReqID=19&step=2&isuri=1&categories=survey",
+   "series": 1,
+   "latest": "2026-09-01",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "BEA",
+   "adapter": "bea_pce",
+   "url": "https://apps.bea.gov/iTable/?ReqID=19&step=2&isuri=1&categories=survey",
+   "series": 1,
+   "latest": "2026-11-01",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "BLS",
+   "adapter": "bls",
+   "url": "https://www.bls.gov/",
+   "series": 3,
+   "latest": "2026-11-01",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "DOL via FRED ICSA (convenience_readonly)",
+   "adapter": "fred_csv",
+   "url": "https://fred.stlouisfed.org/series/DTWEXBGS",
+   "series": 1,
+   "latest": "2026-12-19",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "Fed H.10",
+   "adapter": "fed_h10",
+   "url": "https://www.federalreserve.gov/releases/h10/current/",
+   "series": 4,
+   "latest": "2026-12-18",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "Fed H.10 via FRED DTWEXBGS (convenience_readonly)",
+   "adapter": "fred_csv",
+   "url": "https://fred.stlouisfed.org/series/DTWEXBGS",
+   "series": 1,
+   "latest": null,
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "no data"
+  },
+  {
+   "name": "Fed H.4.1",
+   "adapter": "fed_h41",
+   "url": "https://www.federalreserve.gov/releases/h41/current/h41.htm",
+   "series": 8,
+   "latest": "2026-12-16",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "Fed H.4.1 via FRED WALCL (convenience_readonly)",
+   "adapter": "fred_csv",
+   "url": "https://fred.stlouisfed.org/series/DTWEXBGS",
+   "series": 1,
+   "latest": null,
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "no data"
+  },
+  {
+   "name": "NY Fed",
+   "adapter": "nyfed_effr",
+   "url": "https://www.newyorkfed.org/markets/reference-rates/effr",
+   "series": 1,
+   "latest": "2026-12-23",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "NY Fed",
+   "adapter": "nyfed_onrrp",
+   "url": "https://www.newyorkfed.org/markets/desk-operations/reverse-repo",
+   "series": 1,
+   "latest": "2026-12-24",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "NY Fed ACM",
+   "adapter": "acm",
+   "url": "https://www.newyorkfed.org/research/data_indicators/term-premia-tabs",
+   "series": 6,
+   "latest": "2026-12-24",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "Treasury DTS",
+   "adapter": "dts_tga",
+   "url": "https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/",
+   "series": 1,
+   "latest": "2026-12-23",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "US DOL",
+   "adapter": "dol_claims",
+   "url": "https://www.dol.gov/ui/data.pdf",
+   "series": 1,
+   "latest": "2026-12-19",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "US Treasury",
+   "adapter": "treasury_nominal",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+   "series": 10,
+   "latest": "2026-12-24",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "US Treasury",
+   "adapter": "treasury_real",
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve",
+   "series": 4,
+   "latest": "2026-12-24",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "US Treasury TIC",
+   "adapter": "tic_slt3",
+   "url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table3.html",
+   "series": 3,
+   "latest": "2026-10-01",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "US Treasury TIC",
+   "adapter": "tic_slt5",
+   "url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.html",
+   "series": 1,
+   "latest": "2026-10-01",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  },
+  {
+   "name": "US Treasury TIC",
+   "adapter": "tic_mfhhis01",
+   "url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/mfhhis01.txt",
+   "series": 1,
+   "latest": "2019-12-01",
+   "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+   "health": "live"
+  }
+ ],
+ "gaps": [
+  {
+   "object": "US rate complex",
+   "route": "#/us/rates",
+   "leg": "Credit spreads",
+   "reason": "ICE BofA option-adjusted spreads are licensed and hosted on FRED as a convenience read only. Not stored under the licence policy. Shown as a gap, not proxied."
+  },
+  {
+   "object": "US growth and slack",
+   "route": "#/us/growth",
+   "leg": "ISM surveys (missing: terms)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "US inflation",
+   "route": "#/us/inflation",
+   "leg": "Michigan expectations (missing: terms)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "US policy and liquidity",
+   "route": "#/us/policy",
+   "leg": "Bank lending standards (missing)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "US external and the dollar",
+   "route": "#/us/external",
+   "leg": "FX forwards and basis (missing: no free source)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "US external and the dollar",
+   "route": "#/us/external",
+   "leg": "Ten-year yield gap (missing until a foreign curve is held)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "US equity backdrop",
+   "route": "#/us/equity-backdrop",
+   "leg": "Index level (missing: terms)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "US equity backdrop",
+   "route": "#/us/equity-backdrop",
+   "leg": "Earnings and valuation (missing: terms)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "US equity backdrop",
+   "route": "#/us/equity-backdrop",
+   "leg": "Credit spreads (missing: terms)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "China growth",
+   "route": "#/cn/growth",
+   "leg": "Rail freight (missing: no route found)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "China policy",
+   "route": "#/cn/policy",
+   "leg": "Money market rate (missing: terms not read)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "China external",
+   "route": "#/cn/external",
+   "leg": "Offshore yuan (missing: no free source)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "China property",
+   "route": "#/cn/property",
+   "leg": "Developer distress (missing: no free source)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "China market",
+   "route": "#/cn/market",
+   "leg": "1 and 10-year yields (missing: terms not read)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "China market",
+   "route": "#/cn/market",
+   "leg": "Share indexes (missing: licence not verified)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "Nigeria growth",
+   "route": "#/ng/growth",
+   "leg": "Stanbic PMI (missing: terms)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "Nigeria growth",
+   "route": "#/ng/growth",
+   "leg": "Electricity (missing: no route found)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "Nigeria external",
+   "route": "#/ng/external",
+   "leg": "Street rate and stablecoin use (missing: no verified free source)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "Nigeria market",
+   "route": "#/ng/market",
+   "leg": "Daily curve (missing: terms not read)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "Nigeria market",
+   "route": "#/ng/market",
+   "leg": "NGX All-Share (missing: the exchange's terms do not allow collection)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "Nigeria equity backdrop",
+   "route": "#/ng/equity-backdrop",
+   "leg": "Index, sector indexes, profits (missing)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "Oil",
+   "route": "#/global/oil",
+   "leg": "Futures curve (missing)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "Bitcoin",
+   "route": "#/global/btc",
+   "leg": "Concentration (missing)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "Bitcoin",
+   "route": "#/global/btc",
+   "leg": "Funding, open interest (missing: terms not read)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "Bitcoin",
+   "route": "#/global/btc",
+   "leg": "Fund flows (missing: no free source)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "Ether",
+   "route": "#/global/eth",
+   "leg": "Concentration (missing)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "Ether",
+   "route": "#/global/eth",
+   "leg": "Funding, open interest (missing: terms not read)",
+   "reason": "Planned gap."
+  },
+  {
+   "object": "Ether",
+   "route": "#/global/eth",
+   "leg": "Fund flows (missing: no free source)",
+   "reason": "Planned gap."
+  }
+ ],
+ "note": "Terms not read means the source is linked, not copied. A gap is named, never filled silently."
+}

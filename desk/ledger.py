@@ -137,6 +137,9 @@ def build_ledger(conn: sqlite3.Connection) -> list[dict]:
 
 def write_ledger(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
     rows = build_ledger(conn)
+    titles = {s["id"]: s.get("title") for s in load_series()}
+    for r in rows:
+        r["series_title"] = titles.get(r["series_id"]) or r["series_id"]
     out_dir.mkdir(parents=True, exist_ok=True)
     local = DATA
     try:

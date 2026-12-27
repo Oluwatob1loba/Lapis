@@ -14,7 +14,6 @@
   import RulePanel from "./RulePanel.svelte";
 
   let { obj, seriesMap = {} } = $props();
-  let helpOpen = $state(true);
   let openBlocks = $state({});
   let toggle = (id) => (openBlocks[id] = !openBlocks[id]);
   function jump(id) {
@@ -24,13 +23,6 @@
 </script>
 
 <div class="object-page">
-  {#if helpOpen}
-    <div class="help-strip" data-help-strip>
-      <span>Seven questions. Nothing here is advice.</span>
-      <button type="button" onclick={() => (helpOpen = false)} aria-label="Close help">Close</button>
-    </div>
-  {/if}
-
   <ObjectHeader {obj} />
   <EightLines lines={obj.eight_lines} onJump={jump} />
   <VectorStrip dimensions={obj.dimensions} />
@@ -47,14 +39,5 @@
 
 <style>
   .object-page { padding-bottom: 24px; }
-  .help-strip {
-    display: flex; gap: 12px; align-items: center; justify-content: space-between;
-    padding: 8px 12px; margin-bottom: 14px; border: 1px solid var(--line); background: var(--bg2);
-    font-size: 13px; color: var(--ink2);
-  }
-  .help-strip button {
-    min-height: 24px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 3px;
-    background: var(--bg); color: var(--ink); cursor: pointer; flex: none;
-  }
   :global(.obj-block .small) { font-size: 12px; color: var(--ink2); }
 </style>

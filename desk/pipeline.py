@@ -529,8 +529,9 @@ def run_rules(conn: sqlite3.Connection, history_start: str = "2010-01-01", net_l
 
 
 def run_export(conn: sqlite3.Connection) -> dict:
-    out = export.export_all(conn)
+    # Ledger first: the board reads the release ledger for "what came out" and "what is due".
     led = ledger.write_ledger(conn)
+    out = export.export_all(conn)
     out["ledger_rows"] = led["rows"]
     return out
 

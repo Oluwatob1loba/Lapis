@@ -1,0 +1,23 @@
+# Stub for CN.OBJ.GROWTH. Page goes live at build step 16. No rule, no data yet.
+id = "CN.OBJ.GROWTH"
+route = "#/cn/growth"
+place = "China"
+place_id = "cn"
+title = "China growth"
+definition = "How fast activity is growing, and where the measures disagree."
+question1 = "How fast China is producing, spending, investing and trading. The headline growth figure is official and very smooth. This page puts it beside measures that move more, and shows where they part."
+step = 16
+state = "not_built"
+
+planned_legs = [
+  "Real GDP y/y",
+  "Industrial production y/y",
+  "Services production, retail sales",
+  "Fixed investment, year to date y/y",
+  "Exports, imports",
+  "PMI, manufacturing and other",
+  "Surveyed unemployment",
+  "Electricity generation",
+  "Rail freight (missing: no route found)",
+  "Activity tracker",
+]

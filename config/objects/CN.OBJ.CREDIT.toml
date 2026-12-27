@@ -1,0 +1,19 @@
+# Stub for CN.OBJ.CREDIT. Page goes live at build step 16. No rule, no data yet.
+id = "CN.OBJ.CREDIT"
+route = "#/cn/credit"
+place = "China"
+place_id = "cn"
+title = "China credit"
+definition = "Whether credit is adding to or taking from demand."
+question1 = "How much new lending reaches China's economy, from banks, bonds and other channels, and whether that amount is growing or shrinking. The second part is the credit impulse. It can turn negative while total debt still rises."
+step = 16
+state = "not_built"
+
+planned_legs = [
+  "Total social financing stock, y/y",
+  "Total social financing 12-month flow and parts",
+  "New loans",
+  "Household and company long loans",
+  "M1 and M2, y/y",
+  "Credit to GDP and gap (BIS)",
+]

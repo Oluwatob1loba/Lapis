@@ -113,6 +113,11 @@ SOURCE_URLS = {
     "tic_slt5": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.html",
     "tic_slt3": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table3.html",
     "tic_mfhhis01": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/mfhhis01.txt",
+    "bls": "https://www.bls.gov/",
+    "bea_gdp": "https://apps.bea.gov/iTable/?ReqID=19&step=2&isuri=1&categories=survey",
+    "bea_pce": "https://apps.bea.gov/iTable/?ReqID=19&step=2&isuri=1&categories=survey",
+    "nyfed_onrrp": "https://www.newyorkfed.org/markets/desk-operations/reverse-repo",
+    "dts_tga": "https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/",
 }
 
 
@@ -281,6 +286,372 @@ def build_rates(conn, out_dir) -> dict:
     return {"as_of": r["as_of"], "legs": len(legs), "auctions": len(auctions)}
 
 
+PLACES = [
+    {"id": "us", "name": "United States", "route": "#/us"},
+    {"id": "cn", "name": "China", "route": "#/cn"},
+    {"id": "ng", "name": "Nigeria", "route": "#/ng"},
+]
+
+BOARD_COLUMNS = [
+    {"id": "growth_slack", "label": "Growth and slack"},
+    {"id": "inflation", "label": "Inflation"},
+    {"id": "policy_liquidity", "label": "Policy and liquidity"},
+    {"id": "external", "label": "External"},
+    {"id": "market_pricing", "label": "Market pricing"},
+]
+
+CELL_ROUTES = {
+    "us": {"growth_slack": "#/us/growth", "inflation": "#/us/inflation",
+           "policy_liquidity": "#/us/policy", "external": "#/us/external",
+           "market_pricing": "#/us/rates"},
+    "cn": {"growth_slack": "#/cn/growth", "inflation": "#/cn/prices",
+           "policy_liquidity": "#/cn/policy", "external": "#/cn/external",
+           "market_pricing": "#/cn/market"},
+    "ng": {"growth_slack": "#/ng/growth", "inflation": "#/ng/prices",
+           "policy_liquidity": "#/ng/policy", "external": "#/ng/external",
+           "market_pricing": "#/ng/market"},
+}
+
+BOARD_STRIP = [
+    {"id": "oil", "name": "Oil", "route": "#/global/oil", "object_id": "GL.OBJ.OIL"},
+    {"id": "cocoa", "name": "Cocoa", "route": "#/global/cocoa", "object_id": "GL.OBJ.COCOA"},
+    {"id": "btc", "name": "BTC", "route": "#/global/btc", "object_id": "CR.BTC"},
+    {"id": "eth", "name": "ETH", "route": "#/global/eth", "object_id": "CR.ETH"},
+]
+
+# Objects with no tile on the board (02_PAGE_MAP section 3.3).
+BOARD_OTHER_OBJECTS = [
+    "US.OBJ.RATES", "US.OBJ.BALANCE_SHEET", "US.OBJ.EQUITY_ENV",
+    "CN.OBJ.PROPERTY", "CN.OBJ.CROSSCHECK",
+    "NG.OBJ.FISCAL", "NG.OBJ.BREAKS", "NG.OBJ.EQUITY_ENV",
+]
+
+SERIES_OBJECT = [
+    ("US.S1.", "US.OBJ.GROWTH"), ("US.S2.", "US.OBJ.GROWTH"),
+    ("US.S3.", "US.OBJ.INFLATION"), ("US.S4.", "US.OBJ.POLICY"),
+    ("US.S5.", "US.OBJ.EXTERNAL"), ("US.S6.", "US.OBJ.RATES"),
+]
+
+BOARD_NOTE = "The words come from a separate rule for each place. Open a cell to see its scale."
+
+
+def _since(history: list[dict]) -> str | None:
+    """Month the current word began. A stale blip does not restart the run."""
+    if not history:
+        return None
+    cur = history[-1]["label"]
+    start = history[-1]["as_of"]
+    for row in reversed(history[:-1]):
+        if row["label"] == cur:
+            start = row["as_of"]
+        elif row["label"] == "stale":
+            continue
+        else:
+            break
+    y, m = int(start[:4]), int(start[5:7])
+    return f"since {MONTH[m - 1][:3]} {y}"
+
+
+def _tile_cell(tile: dict, col: str) -> dict:
+    """One US board cell: the word, the one input a reader would recognise, since, badges."""
+    ev = tile.get("evidence") or {}
+    feats = ev.get("features") or {}
+    inputs = ev.get("inputs") or []
+
+    def feat(sid: str, key: str):
+        for i in inputs:
+            if i["series_id"] == sid and i.get("feature") and key in i["feature"]:
+                return i["feature"][key]
+        return None
+
+    if col == "growth_slack":
+        v = feat("US.S1.PAYROLLS", "three_month_avg_change_k")
+        label, value = "payrolls", (f"{v:+.0f}k avg" if v is not None else "n/a")
+    elif col == "inflation":
+        v = feat("US.S3.CPI_CORE", "ann3m")
+        label, value = "core CPI", (f"{v:.2f}% ann." if v is not None else "n/a")
+    elif col == "policy_liquidity":
+        v = feat("US.S4.EFFR", "chg3m_bp")
+        label, value = "policy rate", (f"{v:+.0f} bp" if v is not None else "n/a")
+    elif col == "external":
+        v = feat("US.S5.DOLLAR_BROAD_CHG3M", "chg3m_pct")
+        if v is None:
+            v = feat("US.S5.DOLLAR_BROAD", "chg3m_pct")
+        label, value = "dollar", (f"{v:+.1f}%" if v is not None else "n/a")
+    else:
+        v = feat("US.S6.UST_10Y", "chg63_bp")
+        label, value = "10-year yield", (f"{v:+.0f} bp" if v is not None else "n/a")
+    late = [i for i in ((ev.get("ragged_edge") or {}).get("inputs") or []) if i.get("stale")]
+    badges = []
+    if late:
+        badges.append({"kind": "late", "text": "late"})
+    win = feats.get("net_liquidity_window_years")
+    if win is not None and win < 10:
+        badges.append({"kind": "short", "text": f"{win}-year window"})
+    word2 = tile.get("sublabel")
+    if word2 in ("None", "n/a", ""):
+        word2 = None
+    return {
+        "column": col, "state": "live", "route": CELL_ROUTES["us"][col],
+        "word": tile["label"], "word2": word2,
+        "input": label, "value": value, "horizon": "3m",
+        "since": _since(tile.get("history") or []),
+        "badges": badges,
+        "stale_inputs": [i["series_id"] for i in late],
+    }
+
+
+def _object_for_series(sid: str) -> str | None:
+    for prefix, oid in SERIES_OBJECT:
+        if sid.startswith(prefix):
+            return oid
+    return None
+
+
+def _fmt_release_value(v, units: str | None) -> str:
+    if v is None:
+        return "n/a"
+    if units == "percent":
+        return f"{float(v):.2f}%"
+    if units == "index":
+        return f"{float(v):.2f} index"
+    if units == "thousands":
+        return f"{float(v):,.0f}k"
+    return f"{float(v):,.2f}"
+
+
+def _came_out(out_dir, as_of: str, reg_by_id: dict, idx_by_id: dict) -> list[dict]:
+    """Non-daily releases in the last seven days, in date order, never ranked."""
+    path = out_dir / "releases.json"
+    if not path.exists() or not as_of:
+        return []
+    try:
+        rows = json.loads(path.read_text(encoding="utf-8")).get("rows", [])
+    except (OSError, ValueError):
+        return []
+    start = (date.fromisoformat(as_of) - timedelta(days=7)).isoformat()
+    seen = set()
+    out = []
+    for r in sorted(rows, key=lambda x: (x.get("release_date") or "", x.get("series_id") or ""), reverse=True):
+        d = r.get("release_date") or ""
+        if not (start <= d <= as_of):
+            continue
+        sid = r.get("series_id")
+        meta = reg_by_id.get(sid, {})
+        if meta.get("freq") == "D" or sid in seen:
+            continue
+        oid = _object_for_series(sid)
+        obj = idx_by_id.get(oid or "", {})
+        if not obj:
+            continue
+        seen.add(sid)
+        out.append({
+            "date": d, "release": (meta.get("title") or sid).split(",")[0],
+            "value": _fmt_release_value(r.get("first_value"), meta.get("units")),
+            "object": obj["title"], "route": obj["route"],
+        })
+    return sorted(out, key=lambda x: x["date"])[:5]
+
+
+def _due(conn, as_of: str, reg_by_id: dict, idx_by_id: dict, rates_doc: dict) -> list[dict]:
+    """Releases expected in the next seven days, holiday aware."""
+    if not as_of:
+        return []
+    holidays = load_holidays()
+    end = (date.fromisoformat(as_of) + timedelta(days=7)).isoformat()
+    book = rules_mod.Book(conn)
+    reg = {s["id"]: s for s in load_series()}
+    out = []
+    seen = set()
+    for s in reg.values():
+        if s.get("role") != "core" or s.get("freq") not in ("W", "M", "Q"):
+            continue
+        sid = s["id"]
+        rows = book.upto(sid, as_of)
+        if not rows:
+            continue
+        st = rules_mod.series_staleness(book, sid, rows[-1][0], as_of, reg)
+        exp, _note = expected_release(st.get("next_release_expected"), as_of,
+                                      st.get("release_interval_days") or s.get("release_interval_days"), holidays)
+        if not exp or not (as_of < exp <= end):
+            continue
+        oid = _object_for_series(sid)
+        obj = idx_by_id.get(oid or "", {})
+        if not obj:
+            continue
+        name = (s.get("title") or sid).split(",")[0]
+        key = (exp, name)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"date": exp, "release": name, "object": obj["title"], "route": obj["route"]})
+    for leg in rates_doc.get("legs", []):
+        exp = leg.get("next_release_expected")
+        if not exp or not (as_of < exp <= end) or leg.get("freq") == "D":
+            continue
+        name = "Fed H.4.1 holdings" if "Fed holdings" in leg["leg"] else leg["leg"].split(" (")[0]
+        key = (exp, name)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"date": exp, "release": name, "object": "US rate complex", "route": "#/us/rates"})
+    return sorted(out, key=lambda x: (x["date"], x["release"]))[:6]
+
+
+def build_board(tiles: list[dict], as_of: str, out_dir, conn, object_index: list[dict],
+                rates_doc: dict) -> dict:
+    """The board in the v1.0 shape: status counts, places by columns, strip, second screen."""
+    idx_by_id = {o["id"]: o for o in object_index}
+    reg_by_id = {s["id"]: s for s in load_series()}
+    by_tile = {t["id"]: t for t in tiles}
+    late_inputs = []
+    places = []
+    for place in PLACES:
+        cells = []
+        if place["id"] == "us":
+            for col in BOARD_COLUMNS:
+                t = by_tile.get(col["id"])
+                if t:
+                    cell = _tile_cell(t, col["id"])
+                    late_inputs.extend(cell.get("stale_inputs") or [])
+                    cells.append(cell)
+                else:
+                    cells.append({"column": col["id"], "state": "not_built",
+                                  "route": CELL_ROUTES["us"][col["id"]], "word": "Not built",
+                                  "word2": None, "input": None, "value": None, "horizon": None,
+                                  "since": None, "badges": []})
+        else:
+            for col in BOARD_COLUMNS:
+                cells.append({"column": col["id"], "state": "not_built",
+                              "route": CELL_ROUTES[place["id"]][col["id"]], "word": "Not built",
+                              "word2": None, "input": None, "value": None, "horizon": None,
+                              "since": None, "badges": []})
+        places.append({**place, "state": "live" if place["id"] == "us" else "not_built", "cells": cells})
+
+    live = sum(1 for o in object_index if o["state"] == "live")
+    strip = []
+    for item in BOARD_STRIP:
+        obj = idx_by_id.get(item["object_id"], {})
+        strip.append({**item, "state": obj.get("state", "not_built"),
+                      "word": "Not built" if obj.get("state") != "live" else "Live"})
+
+    other = []
+    for oid in BOARD_OTHER_OBJECTS:
+        obj = idx_by_id.get(oid)
+        if not obj:
+            continue
+        row = {"id": oid, "title": obj["title"], "route": obj["route"], "place": obj["place"],
+               "place_id": obj.get("place_id"), "state": obj["state"], "word": "Not built", "note": None}
+        if oid == "US.OBJ.RATES" and rates_doc:
+            row["word"] = (rates_doc.get("read") or {}).get("label") or "Live"
+            dims = (rates_doc.get("read") or {}).get("evidence", {}).get("features", {}).get("dimensions", {})
+            lv = dims.get("level", {})
+            mv = dims.get("momentum", {})
+            if lv.get("value") is not None:
+                row["note"] = f"10y {lv['value']:.2f}%, {mv.get('chg63_bp', 0):+.0f} bp in 63d"
+            legs = rates_doc.get("legs", [])
+            missing = rates_doc.get("missing_legs", [])
+            row["sure"] = (f"{len(legs)} of {len(legs) + len(missing)} legs present, "
+                           f"{sum(1 for l in legs if l.get('stale'))} stale")
+        other.append(row)
+
+    return {
+        "generated_at": utcnow(),
+        "as_of": as_of,
+        "status": {
+            "inputs_late": len(late_inputs),
+            "inputs_late_ids": late_inputs,
+            "places": len(PLACES),
+            "objects_total": len(object_index),
+            "objects_live": live,
+            "objects_not_built": len(object_index) - live,
+            "data_cutoff": max((t.get("data_cutoff") or "" for t in tiles), default=as_of),
+        },
+        "columns": BOARD_COLUMNS,
+        "places": places,
+        "strip": strip,
+        "other_objects": other,
+        "came_out": _came_out(out_dir, as_of, reg_by_id, idx_by_id),
+        "due": _due(conn, as_of, reg_by_id, idx_by_id, rates_doc),
+        "note": BOARD_NOTE,
+        "tiles": tiles,
+    }
+
+
+def build_sources(conn, out_dir, object_index: list[dict], rates_doc: dict) -> dict:
+    """Sources, their health today, and every named gap (short first version)."""
+    reg = load_series()
+    groups: dict[tuple, dict] = {}
+    for s in reg:
+        if s.get("adapter") == "derived" or s.get("policy") == "derived":
+            continue
+        key = (s.get("source") or "Unknown", s.get("adapter") or "")
+        g = groups.setdefault(key, {"name": key[0], "adapter": key[1], "url": SOURCE_URLS.get(key[1]),
+                                    "series": 0, "latest": None})
+        g["series"] += 1
+        latest = _latest_obs(conn, s["id"])
+        if latest and (g["latest"] is None or latest["obs_date"] > g["latest"]):
+            g["latest"] = latest["obs_date"]
+    sources = []
+    for g in sorted(groups.values(), key=lambda x: x["name"]):
+        sources.append({
+            **g,
+            "terms": "Not read for v1.0. The public site shows derived values and the source link.",
+            "health": "live" if g["latest"] else "no data",
+        })
+    gaps = [{"object": "US rate complex", "route": "#/us/rates", "leg": leg, "reason": why}
+            for _part, leg, why in MISSING_LEGS]
+    for obj in object_index:
+        if obj["state"] == "live":
+            continue
+        for leg in obj.get("planned_legs", []):
+            if "missing" in leg.lower():
+                gaps.append({"object": obj["title"], "route": obj["route"], "leg": leg, "reason": "Planned gap."})
+    return {
+        "generated_at": utcnow(),
+        "sources": sources,
+        "gaps": gaps,
+        "note": "Terms not read means the source is linked, not copied. A gap is named, never filled silently.",
+    }
+
+
+MANIFEST_DESCRIPTIONS = {
+    "board.json": "Board state table and counts",
+    "series.json": "Series registry and observations",
+    "rules.json": "Rule texts, versions and hashes",
+    "benchmarks.json": "Naive benchmarks and chance rates for tile rules",
+    "glossary.json": "Glossary terms",
+    "provenance.json": "Tile inputs and provenance",
+    "releases.json": "Release ledger rows",
+    "graph.json": "Links between series and their claim cards",
+    "rates.json": "US rate complex object read",
+    "sources.json": "Sources, health and gaps",
+    "objects/index.json": "All 27 object pages with state, step and planned legs",
+    "objects/live.json": "Live object records by id",
+    "objects/US.OBJ.RATES.json": "US rate complex object page data",
+    "objects/US.OBJ.RATES.detail.json": "US rate complex compare tabs and auction rows",
+}
+
+
+def write_manifest(out_dir=SITE_DATA) -> dict:
+    """List every exported data file with size and date for the export page."""
+    files = []
+    for path in sorted(out_dir.rglob("*.json")):
+        rel = str(path.relative_to(out_dir)).replace("\\", "/")
+        if rel == "manifest.json":
+            continue
+        files.append({
+            "file": rel,
+            "bytes": path.stat().st_size,
+            "generated_at": utcnow(),
+            "description": MANIFEST_DESCRIPTIONS.get(rel, "Object page data"),
+        })
+    doc = {"generated_at": utcnow(), "files": files,
+           "note": "Open files are for your own model or chart. Fields are described in each file."}
+    (out_dir / "manifest.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    return {"files": len(files)}
+
+
 def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     reg = load_series()
@@ -306,8 +677,17 @@ def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
             "text": rule["text"], "evidence": ev, "history": hist,
             "rule_sha256": r["rule_sha256"],
         })
-    board = {"generated_at": utcnow(), "as_of": as_of, "tiles": tiles}
-    (out_dir / "board.json").write_text(json.dumps(board, ensure_ascii=False, indent=1), encoding="utf-8")
+    from . import objects as objects_mod
+    object_index = objects_mod.object_index()
+    rates_doc = {}
+    rates_path = out_dir / "rates.json"
+    if rates_path.exists():
+        try:
+            rates_doc = json.loads(rates_path.read_text(encoding="utf-8"))
+        except ValueError:
+            rates_doc = {}
+    board = build_board(tiles, as_of, out_dir, conn, object_index, rates_doc)
+    (out_dir / "board.json").write_text(json.dumps(board, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     series_out = []
     for s in reg:
@@ -324,7 +704,11 @@ def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
     (out_dir / "series.json").write_text(json.dumps({"series": series_out}, ensure_ascii=False), encoding="utf-8")
 
     rules_out = [{"id": r["id"], "version": RULE_VERSION, "title": r["title"], "tile": r["tile"],
-                  "text": r["text"], "inputs": r["inputs"], "sha256": rule_hash(r)} for r in RULES]
+                  "kind": "tile", "text": r["text"], "inputs": r["inputs"], "sha256": rule_hash(r)}
+                 for r in RULES]
+    rules_out += [{"id": r["id"], "version": RULE_VERSION, "title": r["title"], "tile": None,
+                   "kind": "object", "text": r["text"], "inputs": r["inputs"], "sha256": rule_hash(r)}
+                  for r in rules_mod.OBJECT_RULES]
     (out_dir / "rules.json").write_text(json.dumps({"rules": rules_out, "pairs": [p[0] for p in PAIRS]},
                                                     ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -357,11 +741,16 @@ def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
         })
     (out_dir / "provenance.json").write_text(json.dumps({"tiles": prov}, ensure_ascii=False, indent=1), encoding="utf-8")
     rates = build_rates(conn, out_dir)
-    from . import objects as objects_mod
     objects_out = objects_mod.export_objects(conn, out_dir)
+    rates_doc = json.loads((out_dir / "rates.json").read_text(encoding="utf-8")) if (out_dir / "rates.json").exists() else {}
+    sources_doc = build_sources(conn, out_dir, object_index, rates_doc)
+    (out_dir / "sources.json").write_text(json.dumps(sources_doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    manifest = write_manifest(out_dir)
     return {"tiles": len(tiles), "series": len(series_out), "as_of": as_of, "benchmarks": len(bench),
             "edges": len(graph_out["edges"]), "rates_legs": rates.get("legs", 0),
-            "objects": len(objects_out)}
+            "objects": len(objects_out), "manifest_files": manifest["files"],
+            "board_places": len(board["places"]), "sources": len(sources_doc["sources"]),
+            "gaps": len(sources_doc["gaps"])}
 
 
 def _sublabel_window(tile, ev):

@@ -1,0 +1,19 @@
+# Stub for NG.OBJ.EQUITY_ENV. Page goes live at build step 18. No rule, no data yet.
+id = "NG.OBJ.EQUITY_ENV"
+route = "#/ng/equity-backdrop"
+place = "Nigeria"
+place_id = "ng"
+title = "Nigeria equity backdrop"
+definition = "The conditions Nigerian companies face."
+question1 = "The conditions Nigerian companies operate in: demand, prices, borrowing costs and the naira. It says nothing about any share. The share index cannot be shown, because the exchange does not allow its figures to be collected."
+step = 18
+state = "not_built"
+
+planned_legs = [
+  "Growth",
+  "Prices",
+  "Policy",
+  "External",
+  "364-day bill",
+  "Index, sector indexes, profits (missing)",
+]

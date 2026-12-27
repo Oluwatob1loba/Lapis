@@ -1,0 +1,19 @@
+# Stub for US.OBJ.EXTERNAL. Page goes live at build step 10. No rule, no data yet.
+id = "US.OBJ.EXTERNAL"
+route = "#/us/external"
+place = "United States"
+place_id = "us"
+title = "US external and the dollar"
+definition = "What the dollar and the US external account are doing."
+question1 = "What a dollar buys in other currencies, and what the US trades, earns and borrows across its border. The dollar index weighs many currencies by trade. The current account adds up trade, income and transfers. If it is negative, the rest of the world is lending to the US or buying its assets."
+step = 10
+state = "not_built"
+
+planned_legs = [
+  "Broad, advanced and emerging dollar indexes",
+  "Trade balance, goods and services",
+  "Current account and net investment position",
+  "Foreign holdings of Treasuries (TIC)",
+  "FX forwards and basis (missing: no free source)",
+  "Ten-year yield gap (missing until a foreign curve is held)",
+]

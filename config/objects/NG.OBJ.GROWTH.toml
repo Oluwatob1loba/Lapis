@@ -1,0 +1,20 @@
+# Stub for NG.OBJ.GROWTH. Page goes live at build step 18. No rule, no data yet.
+id = "NG.OBJ.GROWTH"
+route = "#/ng/growth"
+place = "Nigeria"
+place_id = "ng"
+title = "Nigeria growth"
+definition = "How fast Nigeria is growing and which sectors carry it."
+question1 = "How fast Nigeria's economy is growing after inflation, and which sectors carry it. The figures were rebuilt in 2025 on a 2019 base that counts more small and informal work."
+step = 18
+state = "not_built"
+
+planned_legs = [
+  "Real GDP",
+  "Oil GDP",
+  "Non-oil GDP",
+  "Sectors",
+  "CBN PMI",
+  "Stanbic PMI (missing: terms)",
+  "Electricity (missing: no route found)",
+]

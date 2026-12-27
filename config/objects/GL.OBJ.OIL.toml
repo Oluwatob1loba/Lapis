@@ -1,0 +1,21 @@
+# Stub for GL.OBJ.OIL. Page goes live at build step 19. No rule, no data yet.
+id = "GL.OBJ.OIL"
+route = "#/global/oil"
+place = "Commodities and crypto"
+place_id = "global"
+title = "Oil"
+definition = "The price of oil, how full the tanks are, and what is moving it."
+question1 = "Crude oil: what a barrel costs, how much is produced and used, and how much sits in tanks. Brent is the usual world price. WTI is the US one. The page leads with the price after inflation, so that today can be compared with ten years ago."
+step = 19
+state = "not_built"
+
+planned_legs = [
+  "Brent and WTI",
+  "Average crude (Pink Sheet)",
+  "US commercial and reserve stocks",
+  "Rich-country stocks, world supply and use, spare capacity",
+  "Producer and importer data (JODI)",
+  "US rigs (Baker Hughes)",
+  "OPEC output",
+  "Futures curve (missing)",
+]

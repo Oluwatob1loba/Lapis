@@ -1,0 +1,22 @@
+# Stub for US.OBJ.EQUITY_ENV. Page goes live at build step 10. No rule, no data yet.
+id = "US.OBJ.EQUITY_ENV"
+route = "#/us/equity-backdrop"
+place = "United States"
+place_id = "us"
+title = "US equity backdrop"
+definition = "The conditions US companies face, with no view on shares."
+question1 = "The conditions US companies operate in: demand, prices, borrowing costs, cash and the dollar. It re-uses the other US pages. It says nothing about any share, sector or index."
+step = 10
+state = "not_built"
+
+planned_legs = [
+  "Growth (payroll average)",
+  "Inflation (core CPI)",
+  "Policy (real policy rate)",
+  "Rates (real 10-year yield, term premium)",
+  "External (broad dollar)",
+  "Corporate profits before tax",
+  "Index level (missing: terms)",
+  "Earnings and valuation (missing: terms)",
+  "Credit spreads (missing: terms)",
+]

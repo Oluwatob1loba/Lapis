@@ -1,0 +1,17 @@
+# Stub for CN.OBJ.PROPERTY. Page goes live at build step 16. No rule, no data yet.
+id = "CN.OBJ.PROPERTY"
+route = "#/cn/property"
+place = "China"
+place_id = "cn"
+title = "China property"
+definition = "Where the housing cycle stands."
+question1 = "Home prices, sales and building in China. Property once drew in a large share of loans, land revenue and construction, so its cycle reaches most of this section."
+step = 16
+state = "not_built"
+
+planned_legs = [
+  "70-city new and existing prices, month on month",
+  "Investment, floor space sold, starts, unsold space, developer funding",
+  "Real residential prices (BIS)",
+  "Developer distress (missing: no free source)",
+]

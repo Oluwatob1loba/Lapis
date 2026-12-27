@@ -1,0 +1,18 @@
+# Stub for CN.OBJ.PRICES. Page goes live at build step 16. No rule, no data yet.
+id = "CN.OBJ.PRICES"
+route = "#/cn/prices"
+place = "China"
+place_id = "cn"
+title = "China prices"
+definition = "What consumer and producer prices are doing, separately."
+question1 = "Two price measures that often disagree. Consumer prices are what households pay. Producer prices are what factories charge. In China the second swings far more."
+step = 16
+state = "not_built"
+
+planned_legs = [
+  "CPI",
+  "PPI",
+  "Core CPI, food, pork",
+  "PPI month on month",
+  "GDP deflator (derived, estimate)",
+]

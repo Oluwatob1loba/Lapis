@@ -1,0 +1,19 @@
+# Stub for NG.OBJ.BREAKS. Page goes live at build step 18. No rule, no data yet.
+id = "NG.OBJ.BREAKS"
+route = "#/ng/breaks"
+place = "Nigeria"
+place_id = "ng"
+title = "Nigeria breaks"
+definition = "Which numbers cannot be compared, and why."
+question1 = "Dates when a Nigerian number changed its meaning. Across these dates a jump can come from a new method, not from the economy. The desk never measures a change across them."
+step = 18
+state = "not_built"
+
+planned_legs = [
+  "Fuel subsidy removed, May 2023",
+  "Currency windows merged, June 2023",
+  "New CPI basket, January 2025",
+  "GDP base 2019, 2025",
+  "CPI yearly rate method, December 2025",
+  "Policy rate reset, September 2026",
+]

@@ -1,40 +1,89 @@
+// Per-route data loading. Each page loads only what it shows, so the first load stays small.
+
+async function get(path) {
+  const r = await fetch(`./data/${path}`, { cache: "no-store" });
+  if (!r.ok) throw new Error(`${path} returned ${r.status}`);
+  return r.json();
+}
+
+export async function loadBoard() {
+  return { board: await get("board.json") };
+}
+
+export async function loadIndex() {
+  const index = await get("objects/index.json");
+  return { index: index.objects || [] };
+}
+
+export async function loadObject(id) {
+  return get(`objects/${id}.json`);
+}
+
+export async function loadObjectDetail(id) {
+  return get(`objects/${id}.detail.json`);
+}
+
+export async function loadGlossary() {
+  return { glossary: await get("glossary.json") };
+}
+
+export async function loadHome() {
+  const [board, index] = await Promise.all([get("board.json"), get("objects/index.json")]);
+  return { board, index: index.objects || [] };
+}
+
+export async function loadNotBuilt() {
+  const index = await get("objects/index.json");
+  return { index: index.objects || [] };
+}
+
+export async function loadLive() {
+  return get("objects/live.json");
+}
+
+export async function loadObjectFirstScreen(id) {
+  const [glossary, obj] = await Promise.all([
+    get("glossary.json"),
+    get(`objects/${id}.json`),
+  ]);
+  return { glossary, obj };
+}
+
+export async function loadRules() {
+  const [rules, benchmarks, board, rates] = await Promise.all([
+    get("rules.json"), get("benchmarks.json"), get("board.json"), get("rates.json"),
+  ]);
+  return { rules, benchmarks, board, rates };
+}
+
+export async function loadLinks() {
+  const [graph, glossary] = await Promise.all([get("graph.json"), get("glossary.json")]);
+  return { graph, glossary };
+}
+
+export async function loadCalendar() {
+  const [releases, board] = await Promise.all([get("releases.json"), get("board.json")]);
+  return { releases, board };
+}
+
+export async function loadSources() {
+  return { sources: await get("sources.json") };
+}
+
+export async function loadManifest() {
+  return { manifest: await get("manifest.json") };
+}
+
 export async function loadAll() {
   const names = ["board", "series", "rules", "glossary", "provenance", "releases", "benchmarks", "graph", "rates"];
   const out = {};
   await Promise.all(
     names.map(async (n) => {
-      const r = await fetch(`./data/${n}.json`, { cache: "no-store" });
-      if (!r.ok) throw new Error(`${n}.json returned ${r.status}`);
-      out[n] = await r.json();
+      out[n] = await get(`${n}.json`);
     })
   );
-  if (out.objects) return out;
   try {
-    const r = await fetch("./data/objects/US.OBJ.RATES.json", { cache: "no-store" });
-    if (r.ok) out.objects = { "US.OBJ.RATES": await r.json() };
+    out.objects = { "US.OBJ.RATES": await get("objects/US.OBJ.RATES.json") };
   } catch { /* older export without objects */ }
-  return out;
-}
-
-export async function loadObject(id) {
-  const r = await fetch(`./data/objects/${id}.json`, { cache: "no-store" });
-  if (!r.ok) throw new Error(`${id}.json returned ${r.status}`);
-  return r.json();
-}
-
-export async function loadFirstScreen() {
-  const names = ["board", "glossary", "objects/US.OBJ.RATES"];
-  const out = {};
-  await Promise.all(
-    names.map(async (n) => {
-      const r = await fetch(`./data/${n}.json`, { cache: "no-store" });
-      if (!r.ok) throw new Error(`${n}.json returned ${r.status}`);
-      if (n.includes("/")) {
-        out.objects = { "US.OBJ.RATES": await r.json() };
-      } else {
-        out[n] = await r.json();
-      }
-    })
-  );
   return out;
 }

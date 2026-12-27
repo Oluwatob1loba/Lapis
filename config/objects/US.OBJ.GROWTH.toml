@@ -1,0 +1,27 @@
+# Stub for US.OBJ.GROWTH. Page goes live at build step 9. No rule, no data yet.
+id = "US.OBJ.GROWTH"
+route = "#/us/growth"
+place = "United States"
+place_id = "us"
+title = "US growth and slack"
+definition = "How fast the US is growing and how much slack there is."
+question1 = "How fast the US economy is producing, earning and hiring, and how many people who want work do not have it. Output is counted each quarter. Jobs are counted each month. Claims for unemployment support are counted each week. They do not always agree."
+step = 9
+state = "not_built"
+
+planned_legs = [
+  "Real GDP",
+  "GDP contributions: consumption, investment, government, net exports",
+  "Real gross domestic income",
+  "Real income less transfers",
+  "Real consumption",
+  "Payrolls",
+  "Unemployment",
+  "Participation",
+  "Weekly hours, private",
+  "Job openings rate",
+  "Initial claims",
+  "Industrial production",
+  "Productivity",
+  "ISM surveys (missing: terms)",
+]

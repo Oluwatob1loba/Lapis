@@ -1,0 +1,22 @@
+# Stub for US.OBJ.POLICY. Page goes live at build step 9. No rule, no data yet.
+id = "US.OBJ.POLICY"
+route = "#/us/policy"
+place = "United States"
+place_id = "us"
+title = "US policy and liquidity"
+definition = "How tight policy is and how much cash is in the system."
+question1 = "The interest rate the Federal Reserve steers, and how much cash the banking system holds. The rate sets the price of money. Net liquidity is a rough count of its amount: what the Fed owns, minus cash parked at the Fed by the Treasury and by money funds."
+step = 9
+state = "not_built"
+
+planned_legs = [
+  "EFFR",
+  "Target range, low and high",
+  "SOFR",
+  "Real policy gap (derived)",
+  "1y1y and 2y1y forwards",
+  "Net liquidity",
+  "Reserves",
+  "Policy meeting dates",
+  "Bank lending standards (missing)",
+]

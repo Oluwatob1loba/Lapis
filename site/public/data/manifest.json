@@ -1,0 +1,90 @@
+{
+ "generated_at": "2026-12-27T22:09:29Z",
+ "files": [
+  {
+   "file": "benchmarks.json",
+   "bytes": 7366,
+   "generated_at": "2026-12-27T22:09:29Z",
+   "description": "Naive benchmarks and chance rates for tile rules"
+  },
+  {
+   "file": "board.json",
+   "bytes": 60995,
+   "generated_at": "2026-12-27T22:09:29Z",
+   "description": "Board state table and counts"
+  },
+  {
+   "file": "glossary.json",
+   "bytes": 30778,
+   "generated_at": "2026-12-27T22:09:29Z",
+   "description": "Glossary terms"
+  },
+  {
+   "file": "graph.json",
+   "bytes": 18702,
+   "generated_at": "2026-12-27T22:09:29Z",
+   "description": "Links between series and their claim cards"
+  },
+  {
+   "file": "objects/index.json",
+   "bytes": 17700,
+   "generated_at": "2026-12-27T22:09:29Z",
+   "description": "All 27 object pages with state, step and planned legs"
+  },
+  {
+   "file": "objects/live.json",
+   "bytes": 222,
+   "generated_at": "2026-12-27T22:09:29Z",
+   "description": "Live object records by id"
+  },
+  {
+   "file": "objects/US.OBJ.RATES.detail.json",
+   "bytes": 141351,
+   "generated_at": "2026-12-27T22:09:29Z",
+   "description": "US rate complex compare tabs and auction rows"
+  },
+  {
+   "file": "objects/US.OBJ.RATES.json",
+   "bytes": 111727,
+   "generated_at": "2026-12-27T22:09:29Z",
+   "description": "US rate complex object page data"
+  },
+  {
+   "file": "provenance.json",
+   "bytes": 11364,
+   "generated_at": "2026-12-27T22:09:29Z",
+   "description": "Tile inputs and provenance"
+  },
+  {
+   "file": "rates.json",
+   "bytes": 186715,
+   "generated_at": "2026-12-27T22:09:29Z",
+   "description": "US rate complex object read"
+  },
+  {
+   "file": "releases.json",
+   "bytes": 177477,
+   "generated_at": "2026-12-27T22:09:29Z",
+   "description": "Release ledger rows"
+  },
+  {
+   "file": "rules.json",
+   "bytes": 4712,
+   "generated_at": "2026-12-27T22:09:29Z",
+   "description": "Rule texts, versions and hashes"
+  },
+  {
+   "file": "series.json",
+   "bytes": 2962144,
+   "generated_at": "2026-12-27T22:09:29Z",
+   "description": "Series registry and observations"
+  },
+  {
+   "file": "sources.json",
+   "bytes": 10248,
+   "generated_at": "2026-12-27T22:09:29Z",
+   "description": "Sources, health and gaps"
+  }
+ ],
+ "note": "Open files are for your own model or chart. Fields are described in each file."
+}

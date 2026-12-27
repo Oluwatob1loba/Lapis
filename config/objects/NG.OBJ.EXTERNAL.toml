@@ -1,0 +1,21 @@
+# Stub for NG.OBJ.EXTERNAL. Page goes live at build step 18. No rule, no data yet.
+id = "NG.OBJ.EXTERNAL"
+route = "#/ng/external"
+place = "Nigeria"
+place_id = "ng"
+title = "Nigeria external"
+definition = "What the naira and reserves are doing."
+question1 = "What a dollar costs in naira at the official rate, how many dollars the central bank holds, and what Nigeria sells abroad. A second, street rate exists. No free source can be verified, so it is not shown."
+step = 18
+state = "not_built"
+
+planned_legs = [
+  "Official rate",
+  "Reserves",
+  "Import cover",
+  "Exports, crude, other",
+  "Current account",
+  "Transfers",
+  "Cocoa beans",
+  "Street rate and stablecoin use (missing: no verified free source)",
+]

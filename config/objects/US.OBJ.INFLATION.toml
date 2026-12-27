@@ -1,0 +1,23 @@
+# Stub for US.OBJ.INFLATION. Page goes live at build step 9. No rule, no data yet.
+id = "US.OBJ.INFLATION"
+route = "#/us/inflation"
+place = "United States"
+place_id = "us"
+title = "US inflation"
+definition = "How fast prices paid by US households are rising."
+question1 = "How fast prices paid by US households are rising. Two official indexes measure it: CPI and PCE. They cover different baskets and weights. Core versions leave out food and energy, because those prices jump and often come back."
+step = 9
+state = "not_built"
+
+planned_legs = [
+  "Core CPI",
+  "Headline CPI, food, energy",
+  "Core goods, core services, shelter",
+  "Core PCE",
+  "Headline PCE",
+  "Hourly earnings",
+  "Employment cost index",
+  "Breakevens 5 and 10-year, 5y5y",
+  "Household expectations",
+  "Michigan expectations (missing: terms)",
+]

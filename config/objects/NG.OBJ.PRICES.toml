@@ -1,0 +1,18 @@
+# Stub for NG.OBJ.PRICES. Page goes live at build step 18. No rule, no data yet.
+id = "NG.OBJ.PRICES"
+route = "#/ng/prices"
+place = "Nigeria"
+place_id = "ng"
+title = "Nigeria prices"
+definition = "What inflation is doing since the new index."
+question1 = "How fast prices are rising for households. The basket was replaced in January 2025, and the way the yearly rate is computed changed a year later. So this page leads with short-run changes in the index, not the famous yearly rate."
+step = 18
+state = "not_built"
+
+planned_legs = [
+  "Headline, core, food",
+  "Month on month",
+  "Energy and transport divisions",
+  "Pump prices",
+  "New basket weights (open)",
+]

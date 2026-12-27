@@ -1,0 +1,19 @@
+# Stub for NG.OBJ.FISCAL. Page goes live at build step 18. No rule, no data yet.
+id = "NG.OBJ.FISCAL"
+route = "#/ng/fiscal"
+place = "Nigeria"
+place_id = "ng"
+title = "Nigeria fiscal"
+definition = "How much public revenue comes in, and what is owed."
+question1 = "Money that comes into the common pot and is shared by federal, state and local governments, and what the country owes. Naira amounts are shown after inflation, so that rising prices do not look like rising revenue."
+step = 18
+state = "not_built"
+
+planned_legs = [
+  "Gross and shared revenue",
+  "Value added tax",
+  "Oil lines",
+  "Public debt, home and foreign",
+  "Debt service",
+  "Federal deficit",
+]
