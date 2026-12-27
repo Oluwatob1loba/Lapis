@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head charset="UTF-8">
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>国家统计局-个人中心</title>
+
+    <link rel="stylesheet" id="pc" href="/engUserCenter/static/images/gtjen2023_pc.css">
+    <link rel="stylesheet" id="m" href="/engUserCenter/static/images/gtjen2023_m.css">
+    <link rel="stylesheet" href="/engUserCenter/static/images/swiper.min.4.5.3.css">
+    <link rel="stylesheet" href="/engUserCenter/static/images/layui.css"/>
+    <link rel="stylesheet" class="pc" href="/engUserCenter/static/images/yhglen_css.css" />
+    <link rel="stylesheet" class="m" type="text/css" href="/engUserCenter/static/images/yhglen_css_mobile.css" />
+    <link rel="stylesheet" class="pc" href="/engUserCenter/static/images/tjjen_top_user.css" />
+    <link rel="stylesheet" class="m" type="text/css" href="/engUserCenter/static/images/tjjen_top_user_mobile.css" />
+
+
+    <script src="/engUserCenter/static/images/jquery-3.6.1.min.js"></script>
+    <script src="/engUserCenter/static/images/swiper.min.4.5.3.js"></script>
+    <script src="/engUserCenter/static/images/gtjen2023_common.js"></script>
+    <script type="text/javascript" href="/engUserCenter/static/images/gtjen2023_h5.js"></script>
+    <script src="/engUserCenter/static/images/yhglen_jq_slideimage.js" type="text/javascript" charset="utf-8"></script>
+    <script src="/engUserCenter/static/images/jquery.validate.min.js" type="text/javascript" charset="utf-8"></script>
+    <script src="/engUserCenter/static/images/yhglen.js"></script>
+    <script src="/engUserCenter/static/js/publicjs/layui.js"></script>
+    <script src="/engUserCenter/static/js/SM2/jsencrypt.min.js"></script>
+
+
+
+
+
+
+
+    <script>
+        function urlFactory(){
+            var url = window.location.pathname;
+            var firstPartUrl = '/' + url.split('/')[1];
+            return firstPartUrl;
+        }
+        var publicKey = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmAdzedrv8AFW+xAZrWV4Mn2NxNKKY9lzvGkJYhf9vjmWCGhAXRTAJtX03bVTX9qg4iYLXPtUh4Gykj++YVPPbh7ajOb9vZ5/RBzFTvxP3HMFU5ewuI6OElw3MsmjfPnsHxFY7IDVm2BODLjNHcu1lDse1JvE2poxfoUMEy7N8t4PWqu+G8RhB444S0zgWDVfzlNWQAIRXD6WxhwgXvLyqEV5gfrK+4J8tr9jy4jFxRaq7I3GFmlqoqgvA1EmfmsvEtbwCuhwRcjTzMfBn0Y/yqS0zRjvg2Rsh9JPmpQZp8zf+bUONQqUjk1DdEL0Tvlie1Ht0Y+SmBMQod3jOEibUwIDAQAB";
+        var encrypt = new JSEncrypt(publicKey);
+        encrypt.setPublicKey(publicKey);
+
+        function reloadValidateCode(){
+            var parentUrl = urlFactory();
+            $('#validate-code').attr('src',parentUrl+'/register/validate-code?time='+new Date().getTime());
+        }
+
+    </script>
+</head>
+<body>
+<!--头部开始-->
+<div class="gtjen2023_top">
+    <div class="wrapper clearfix">
+        <p></p>
+        
+
+        <div class="user_text">
+            <a href="/engUserCenter/login" class="as">login</a>|<a href="/engUserCenter/register/userRegistrationPage" class="as">register</a>
+        </div>
+
+
+        <ul class="clearfix">
+            <li><a href="/" target="_blank">Chinese(GB)</a></li>
+            <li><a href="http://www.stats.gov.cn/wzgl/rss/202305/t20230519_1939842.html" target="_blank">RSS</a></li>
+            <li><a href="http://www.stats.gov.cn/english/AI/OS/202208/t20220824_1887612.html" target="_blank">Organizational Chart</a></li>
+        </ul>
+    </div>
+</div>
+<div class="wrapper">
+    <div class="gtjen2023_header">
+        <div class="top clearfix">
+            <div class="user_text pc_none">
+                <a href="javascript:void(0);" class="as">Login</a>|<a href="javascript:void(0);" class="as">Enroll</a>
+            </div>
+            <a class="logo" href="http://www.stats.gov.cn/english/">
+                <img src="/engUserCenter/static/images/gtjen2023_logo.png" alt="" />
+            </a>
+            <form name="searchform" action="http://www.stats.gov.cn/search/english/s" target="_blank" onsubmit="submitForm(event)">
+                <input name="qt" type="text" placeholder="Search" class="search" id="textfield" />
+                <button type="submit"></button>
+            </form>
+            <script>
+                function submitForm(event){
+                    event.preventDefault();
+                    if($("#textfield ").val().trim()==''){
+                        alert("Please enter your search keyword!");
+                        return;
+                    }
+                    document.all.searchform.submit();
+                }
+            </script>
+        </div>
+        <ul class="nav clearfix">
+            <li><a href="http://www.stats.gov.cn/english/"></a></li>
+            <li><a href="http://www.stats.gov.cn/english/Statisticaldata/">Data</a></li>
+            <li><a href="http://www.stats.gov.cn/english/StatisticalCommuniqu/">Communiqués</a></li>
+            <li><a href="http://www.stats.gov.cn/english/LF/">Legal Framework</a></li>
+            <li><a href="http://www.stats.gov.cn/english/ClassificationsMethods/">Classifications & Methods</a></li>
+            <li><a href="http://www.stats.gov.cn/english/PressRelease/">Latest Releases</a></li>
+            <li><a href="http://www.stats.gov.cn/english/InternationalCooperation/">International Cooperation</a></li>
+            <li><a href="http://www.stats.gov.cn/english/understanding/">Understanding Statistics</a></li>
+            <li><a href="http://www.stats.gov.cn/english/AI/">Agency</a></li>
+        </ul>
+        <script>
+            $(function () {
+                var url= window.location.href;
+                if(url.indexOf("Statisticaldata/")>0){
+                    $(".nav li").eq(1).addClass("active").siblings().removeClass("active");
+                }
+                if(url.indexOf("StatisticalCommuniqu/")>0){
+                    $(".nav li").eq(2).addClass("active").siblings().removeClass("active");
+                }
+                if(url.indexOf("LF/")>0){
+                    $(".nav li").eq(3).addClass("active").siblings().removeClass("active");
+                }
+                if(url.indexOf("ClassificationsMethods/")>0){
+                    $(".nav li").eq(4).addClass("active").siblings().removeClass("active");
+                }
+                if(url.indexOf("PressRelease/")>0){
+                    $(".nav li").eq(5).addClass("active").siblings().removeClass("active");
+                }
+                if(url.indexOf("InternationalCooperation/")>0){
+                    $(".nav li").eq(6).addClass("active").siblings().removeClass("active");
+                }
+                if(url.indexOf("understanding/")>0){
+                    $(".nav li").eq(7).addClass("active").siblings().removeClass("active");
+                }
+                if(url.indexOf("AI/")>0){
+                    $(".nav li").eq(8).addClass("active").siblings().removeClass("active");
+                }
+            });
+        </script>
+    </div>
+</div>
+<!--头部结束-->
+
+<div class="yhgl_dl_w">
+    <div class="wrapper">
+        <!-- 登录开始  -->
+        <div class="clear yhgl_dl">
+            <div class="fr yhgl_dl_s">
+                <div class="yhgl_dl_title">
+                    Personal login
+                </div>
+                <div class="yhgl_dl_form">
+                    <form id="lookForm">
+                        <div class="yhgl_dl_kj">
+                            <input id="email" class="inputs" type="text" name="email" placeholder="Please enter your email number" />
+                        </div>
+                        <div class="yhgl_dl_kj">
+                            <input id="password" class="inputs" type="password" name="password" placeholder="Please enter your password" />
+                        </div>
+                        <div class="clear yhgl_dl_kj yhgl_yzimg_w">
+                            <div class="yhgl_yzimg" id="slideImageWrap"></div>
+                        </div>
+                        <!-- <div class="clear yhgl_dl_kj">
+                            <input class="fl inputs_yzm" type="text" placeholder="请输入验证码" />
+                            <img class="fl imgs_yzm" th:href="@{/static/images/yhgl_dl2.jpg" alt="" />
+                        </div> -->
+                        <div class="yhgl_dl_kj but_dl_w">
+                            <button class="but_dl" type="submit">login</button>
+                        </div>
+                        <div class="clear yhgl_dl_zhzc">
+                            <a href="register/userRetrievePwdPage" class="fl">Password retrieval</a>
+                            <a href="register/userRegistrationPage" class="fr">Sign up for an account</a>
+                        </div>
+                    </form>
+                </div>
+                <div class="yhgl_loding"></div>
+            </div>
+        </div>
+        <script>
+            function getParameterByName(name) {
+                name = name.replace(/[\[]/, "\\[").replace(/[\]]/, "\\]");
+                var regex = new RegExp("[\\?&]" + name + "=([^&#]*)"),
+                    results = regex.exec(location.search);
+                return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
+            }
+
+            var code = "";
+            $(function () {
+                var ctxPath = "\/engUserCenter";
+                var mySlideImage = new SlideImageVerify('#slideImageWrap', {
+                    slideImage: [ctxPath + '/static/images/yhgl_a1.png', ctxPath + '/static/images/yhgl_a2.png', ctxPath + '/static/images/yhgl_a3.png'],
+                    slideAreaNum: 10,
+                    refreshSlide: true,
+                    getSuccessState: function (res) {
+                        $.ajax({
+                            type: "POST",
+                            dataType: "json",
+                            url: "checkOne",
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            data: JSON.stringify({}),
+                            success: function (data) {
+                                console.log(data);
+                                if (data.success) {
+                                    $.ajax({
+                                        type: "POST",
+                                        dataType: "json",
+                                        url: "check",
+                                        headers: {
+                                            'Content-Type': 'application/json'
+                                        },
+                                        data: JSON.stringify({
+                                            "code": data.result.code
+                                        }),
+                                        success: function (data) {
+                                            if (data.success) {
+                                                code = data.result.code;
+                                            } else {
+                                                console.log(data);
+                                            }
+                                        },
+                                        error: function (XMLHttpRequest, textStatus, errorThrown) {
+                                            alert("系统异常");
+                                        }
+
+                                    });
+                                } else {
+                                    console.log(data);
+                                }
+                            },
+                            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                                alert("系统异常");
+                            }
+
+                        });
+                    }
+                })
+                // $("#reset-one").on('click',function () {
+                // 	mySlideImage.resetSlide();
+                // })
+                $(window).resize(function() {
+                    mySlideImage.resetSlide();
+                    mySlideImage.resizeSlide();
+                });
+                window.onresize = function (ev) {
+                    mySlideImage.resizeSlide();
+                }
+                // 表单验证
+                $("#lookForm").validate({
+                    rules: {
+                        email: {
+                            required: true,
+                        },
+                        password: {
+                            required: true,
+                        },
+                    },
+                    messages: {
+                        password:{
+                            required:"Please enter your password。",
+                        },
+                        email:{
+                            required:"Please enter your email number。",
+                        },
+                    },
+                    submitHandler: function (form) {
+                        // 阻止默认提交事件
+                        event.preventDefault();
+                        var email = $("#email").val();
+                        var password = $("#password").val();
+                        var usernameEnc = encrypt.encrypt(email);
+                        var passwordEnc = encrypt.encrypt(password);
+                        $('.yhgl_loding').show();
+                        $.ajax({
+                            type: "POST",
+                            dataType: "json",
+                            url: "doLogin",
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            data: JSON.stringify({
+                                "username": usernameEnc,
+                                "password": passwordEnc,
+                                "verityCode": code
+                            }),
+                            success: function (data) {
+                                console.log(data);
+                                if (data.success) {
+                                    var bakUrl = getParameterByName("bakUrl");
+                                    if (bakUrl != null && bakUrl != "") {
+                                        location.href = bakUrl;
+                                    } else {
+                                        location.href = "center/tjzxls";
+                                    }
+
+                                    // location.href = "account";
+                                } else {
+                                    if (data.code == 100001) {
+                                        alert(data.message);
+
+                                    } else {
+                                        alert("系统异常");
+                                    }
+                                    code = "";
+                                    mySlideImage.resetSlide();
+                                }
+                                $('.yhgl_loding').hide();
+                            },
+                            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                                alert("系统异常");
+                                $('.yhgl_loding').hide();
+                            }
+
+                        });
+                    }
+                });
+            })
+        </script>
+        <!-- 登录开始  -->
+    </div>
+</div>
+
+<!-- 底部开始 -->
+<div class="gtjen2023_footer">
+    <div class="wrapper">
+
+        <a href="http://www.stats.gov.cn/english/nbs/201312/t20131213_480293.html" target="_blank">FAQs</a>
+
+        |<a href="http://www.stats.gov.cn/english/nbs/200701/t20070104_59235.html" target="_blank">About NBS</a>
+        |<a href="http://www.stats.gov.cn/english/nbs/200703/t20070329_59238.html" target="_blank">Contact Us</a>
+        |<a href="http://www.stats.gov.cn/english/nbs/200701/t20070104_59236.html" target="_blank">Terms of Service</a>
+
+        <br>National Bureau of Statistics of China
+    </div>
+</div>
+<!-- 底部结束 -->
+
+</body>
+</html>

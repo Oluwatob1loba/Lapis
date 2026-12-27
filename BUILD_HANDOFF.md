@@ -5,17 +5,16 @@ Date: 27 December 2026. This file records where the build is and what the next s
 ## Done
 
 - Steps 1 to 5 of the whole-product plan. Step 5 repaired the trial ledger, backup retention, auction type groups, the closed-series state, expected release dates and board copy.
-- Step 5 checkpoint: two builds in a row add no trial row; a backup restore test passed before pruning; 55 tests pass; six frozen hashes unchanged; board and rate page clean at 1280 and 420 px; steps 4 and 5 pushed.
+- Step 5 checkpoint: two builds in a row add no trial row; a backup restore test passed before pruning; 55 tests pass; six frozen hashes unchanged; board and rate page clean at 1280 and 420 px; steps 4 and 5 pushed (`18e75ec`).
+- Step 6: route test from the laptop. 70 addresses opened once, 51 works, 19 blocked, 0 changed; 62 samples in `research/samples/`; full ledger, terms sentences, U-to-R resolutions and OPEN answers or defaults in `research/route_test_v1.md`. No adapter written. Step 6 is local only, not pushed.
 
-## Next: step 6, route test from the laptop
+## Next: step 7, object template from config
 
-Work. A list of every address marked U in files 05, 06 and 07 of the return. Open each once from this laptop. Record status, content type, size, date and a saved sample in `research/route_test_v1.md` and `research/samples/`. Read the terms page of each owner and record the sentence that applies.
+Work. `config/objects/US.OBJ.RATES.toml` (definition, eight line templates with a second form for missing data, dimensions, legs, gaps, composition, links, change list). `desk/export.py` writes `objects/<id>.json` including the eight lines as text. Shared blocks in `site/src/components/object/` (ObjectHeader, EightLines, VectorStrip, HorizonRow, MainChart, CrossSection, Composition, Links, Certainty, PricedIn, ReadChange, LegTable, RulePanel, StateBadge, GapRow) and one `ObjectPage.svelte` in order. Move the rate page onto it and remove `RatesComplex.svelte` when every fact appears. Charts: 10-year window, 20 and 80 lines, keyboard, text readout, table view. Colour and type changes in `site/src/app.css`. Playwright as a dev dependency and `site/tests/`.
 
-Files. `research/` only. No adapter.
+Tests. `TEST-OBJECT-PAGE`, `TEST-FIRST-SCREEN`, `TEST-WORD-BUDGET`, `TEST-STATES`, `TEST-RP-A11Y`, `TEST-RP-CLICKS`, `TEST-NEUTRAL-COLOUR`, `TEST-PLAYWRIGHT`.
 
-Tests. None. Output is a table: works, blocked, changed, terms.
-
-Checkpoint. Every U becomes R or a gap reason. OPEN-R06, R08, R10, W01 to W03 and W05 to W10 get an answer or a default. If a site refuses the laptop, try once on another day, then use the default in `07_RULES_DATA_SOURCES.md` section 8.
+Checkpoint. The rate page renders from config, under 700 visible words, with the same numbers as before.
 
 ## Standing rules for every step
 

@@ -1,0 +1,541 @@
+# Coingecko Crypto Data API Pricing
+
+> Source: https://www.coingecko.com/en/api/pricing
+> From hobbyist to large-scale enterprise projects — crypto market data sourced by the world's largest independent crypto data aggregator.
+
+Coingecko API offers seven plans: Demo (free), Basic, Analyst, Lite, Pro, Pro+, and Enterprise. All paid plans include a commercial license, REST access, and 100+ market data endpoints.
+
+## How billing works
+
+Plans are billed monthly or annually (annual saves 20%). Call credits reset on the 1st of each calendar month regardless of subscription start date — partial first months still get the full quota. Overage billing is available (off by default) at $0.0005 per call ($250 per 500,000 calls). 1 API call = 1 credit, regardless of endpoint complexity.
+
+## Licensing
+
+Basic, Analyst, Lite, Pro, and Pro+ plans use a commercial license: you can charge for products built on Coingecko data, but cannot resell, sub-license, or redistribute API access itself. Enterprise plans support custom licensing, including white-labeling and data redistribution.
+
+For current pricing, visit https://www.coingecko.com/en/api/pricing.
+
+## Plan Tiers
+
+### Demo — $0/month
+
+Explore our API for free
+
+- 10k call credits/month
+- 100 requests/minute
+- 65+ market data endpoints
+- Daily historical data: 1 year
+- REST API access
+- Attribution required
+- FAQ support
+
+### Basic — $35/month
+
+$29/month when billed annually at $348/year.
+
+For personal use cases
+
+- 100k call credits/month
+- 300 requests/minute
+- 70+ market data endpoints
+- Daily historical data: 2 years
+- REST API access
+- WebSocket access
+- Webhook access
+- Commercial license
+- FAQ support
+
+### Analyst — $129/month
+
+$103.2/month when billed annually at $1238/year.
+
+For mission-critical analysis work
+
+- 500k call credits/month
+- 500 requests/minute
+- 100+ market data endpoints
+- Daily historical data: from 2013
+- Exclusive data endpoints
+- REST API access
+- WebSocket access
+- Webhook access
+- Commercial license
+- Priority email support
+
+### Lite — $499/month
+
+$399.2/month when billed annually at $4790/year.
+
+Best for growing projects
+
+- 2M call credits/month
+- 500 requests/minute
+- 100+ market data endpoints
+- Daily historical data: from 2013
+- Exclusive data endpoints
+- REST API access
+- WebSocket access
+- Webhook access
+- Commercial license
+- Priority email support
+
+### Pro — $999/month
+
+$799.2/month when billed annually at $9590/year.
+
+Scale your projects like a pro
+
+- 5M call credits/month
+- 1000 requests/minute
+- 100+ market data endpoints
+- Daily historical data: from 2013
+- Exclusive data endpoints
+- REST API access
+- WebSocket access
+- Webhook access
+- Commercial license
+- Priority email support
+
+### Pro+ (8m) — $1598/month
+
+$1278/month when billed annually at $15336/year.
+
+Scale your projects like a pro
+
+- 8M call credits/month
+- 1500 requests/minute
+- 100+ market data endpoints
+- Daily historical data: from 2013
+- Exclusive data endpoints
+- REST API access
+- WebSocket access
+- Webhook access
+- Commercial license
+- Priority email support
+
+### Pro+ (10m) — $1998/month
+
+$1598/month when billed annually at $19176/year.
+
+Scale your projects like a pro
+
+- 10M call credits/month
+- 2000 requests/minute
+- 100+ market data endpoints
+- Daily historical data: from 2013
+- Exclusive data endpoints
+- REST API access
+- WebSocket access
+- Webhook access
+- Commercial license
+- Priority email support
+
+### Pro+ (15m) — $2997/month
+
+$2398/month when billed annually at $28776/year.
+
+Scale your projects like a pro
+
+- 15M call credits/month
+- 2500 requests/minute
+- 100+ market data endpoints
+- Daily historical data: from 2013
+- Exclusive data endpoints
+- REST API access
+- WebSocket access
+- Webhook access
+- Commercial license
+- Priority email support
+
+### Enterprise — Custom pricing
+
+Enterprise-grade service, customised based on your needs
+
+- Custom call credits/month
+- Custom rate limit
+- 105+ market data endpoints
+- Daily historical data: from 2013
+- REST API access
+- WebSocket access
+- Webhook access
+- Custom license
+- Priority email and Slack support
+- 99.9% uptime SLA
+- SOC 2 Type 2 certified
+- Commercial redistribution license, with optional white-labeling
+- Dedicated CSM & 24/7 priority Slack support
+
+## Full Feature Comparison
+
+| Feature | Demo | Basic | Analyst | Lite | Pro | Pro+ (8m) | Pro+ (10m) | Pro+ (15m) | Enterprise |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Call credits /mo | 10k | 100k | 500k | 2M | 5M | 8M | 10M | 15M | Custom |
+| Rate limit /min | 100 | 300 | 500 | 500 | 1000 | 1500 | 2000 | 2500 | Custom |
+| Endpoints | 65+ | 70+ | 100+ | 100+ | 100+ | 100+ | 100+ | 100+ | 105+ |
+| Data Freshness | from 60 sec | from 10 sec | Real-time | Real-time | Real-time | Real-time | Real-time | Real-time | Real-time |
+| API Keys | 1 | 5 | 10 | 10 | 10 | 10 | 10 | 10 | Custom |
+| WebSocket | Not included | 5 sockets | 10 sockets | 10 sockets | 10 sockets | 10 sockets | 10 sockets | 10 sockets | Custom |
+| Webhook | Not included | 1 endpoint | 5 endpoints | 5 endpoints | 5 endpoints | 5 endpoints | 5 endpoints | 5 endpoints | Custom |
+| User limit per team | 2 | 2 | 5 | 5 | 5 | 5 | 5 | 5 | 20 |
+| License | Not included | [Commercial](https://www.coingecko.com/en/api/pricing#pricing-q1) | [Commercial](https://www.coingecko.com/en/api/pricing#pricing-q1) | [Commercial](https://www.coingecko.com/en/api/pricing#pricing-q1) | [Commercial](https://www.coingecko.com/en/api/pricing#pricing-q1) | [Commercial](https://www.coingecko.com/en/api/pricing#pricing-q1) | [Commercial](https://www.coingecko.com/en/api/pricing#pricing-q1) | [Commercial](https://www.coingecko.com/en/api/pricing#pricing-q1) | [Custom](https://www.coingecko.com/en/api/enterprise/data-license) |
+| Overage Charge /call | Not included | $0.0005 | $0.0005 | $0.0005 | $0.0005 | $0.0005 | $0.0005 | $0.0005 | Custom |
+
+### Coins & Tokens
+
+| Feature | Demo | Basic | Analyst | Lite | Pro | Pro+ (8m) | Pro+ (10m) | Pro+ (15m) | Enterprise |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Coin Price, Market Cap, Volume | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| Coin Metadata (Community links, etc.) | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| Asset Search (Coins, Categories, Markets) | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| Coin Historical Data (Daily) | 1 year | 2 years | from 2013 | from 2013 | from 2013 | from 2013 | from 2013 | from 2013 | from 2013 |
+| Coin Historical Data (Hourly) | 3 months | 1 year | 2 years | 4 years | from 2018 | from 2018 | from 2018 | from 2018 | from 2018 |
+| Coin Historical Data (5 Minutely) | 1 day | 1 day | 1 day | 1 day | 1 day | 1 day | 1 day | 1 day | from 2018 |
+| Coin Historical Data (1 Minutely) | Not included | Not included | Not included | Not included | Not included | Not included | Not included | Not included | from June 2026 |
+| Coin OHLC Chart | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| Coin OHLC Chart by Custom Range (Daily) | Not included | Not included | from 2013 | from 2013 | from 2013 | from 2013 | from 2013 | from 2013 | from 2013 |
+| Coin OHLC Chart by Custom Range (Hourly) | Not included | Not included | 2 years | 4 years | from 2018 | from 2018 | from 2018 | from 2018 | from 2018 |
+| Recently Added Coins | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+| Full Trading Pairs (Tickers) | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+| Coin Historical Circulating & Total Supply | Not included | Not included | Not included | Not included | Not included | Not included | Not included | Not included | Included |
+
+### Crypto Market
+
+| Feature | Demo | Basic | Analyst | Lite | Pro | Pro+ (8m) | Pro+ (10m) | Pro+ (15m) | Enterprise |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Global Market Cap | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| Historical Global Market Cap | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+| Top Gainers & Losers | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+| Trending Searches | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| Categories with Market Data | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+
+### Real-World Assets (RWA)
+
+| Feature | Demo | Basic | Analyst | Lite | Pro | Pro+ (8m) | Pro+ (10m) | Pro+ (15m) | Enterprise |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| RWA Price, Market Cap, Volume | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| RWA Tokens and Issuers | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| RWA Historical Data | Not included | 2 years | from 2019 | from 2019 | from 2019 | from 2019 | from 2019 | from 2019 | from 2019 |
+| RWA Trading Pairs (Tickers) | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+
+### Exchanges & Derivatives
+
+| Feature | Demo | Basic | Analyst | Lite | Pro | Pro+ (8m) | Pro+ (10m) | Pro+ (15m) | Enterprise |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Exchange Info, Metadata & Trading Pairs | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| Exchange Volume Chart | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| Exchange Volume Chart by Custom Range | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+| Exchange Historical Data | 1 year | 2 years | from 2018 | from 2018 | from 2018 | from 2018 | from 2018 | from 2018 | from 2018 |
+| Derivative Info, Metadata & Trading Pairs | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| Full Trading Pairs (Tickers) | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+
+### Public Treasuries
+
+| Feature | Demo | Basic | Analyst | Lite | Pro | Pro+ (8m) | Pro+ (10m) | Pro+ (15m) | Enterprise |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Treasury Holdings | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+| Historical Treasury Holdings | Not included | Not included | 1 year | 2 years | from 2020 | from 2020 | from 2020 | from 2020 | from 2020 |
+| Treasury Transaction History | Not included | Not included | 1 year | 2 years | from 2020 | from 2020 | from 2020 | from 2020 | from 2020 |
+
+### NFT
+
+| Feature | Demo | Basic | Analyst | Lite | Pro | Pro+ (8m) | Pro+ (10m) | Pro+ (15m) | Enterprise |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NFT Price, Market Cap, Volume | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| NFT Metadata (Community links, etc.) | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| NFT Historical Data | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+
+### Onchain Tokens
+
+| Feature | Demo | Basic | Analyst | Lite | Pro | Pro+ (8m) | Pro+ (10m) | Pro+ (15m) | Enterprise |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Token Price, Market Cap, Volume | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| Token Metadata (Security, Links, Holders, etc.) | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| Token Search | Limited | Limited | Included | Included | Included | Included | Included | Included | Included |
+| Trending & Top Tokens | Limited | Limited | Included | Included | Included | Included | Included | Included | Included |
+| Token OHLCV Historical Chart (1 Minutely, 1 Second) | Not included | Not included | from 2021 | from 2021 | from 2021 | from 2021 | from 2021 | from 2021 | from 2021 |
+| Recent Token Trades | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+| Top & Historical Token Holders | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+| Top Token Traders | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+
+### Onchain Pools
+
+| Feature | Demo | Basic | Analyst | Lite | Pro | Pro+ (8m) | Pro+ (10m) | Pro+ (15m) | Enterprise |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Pool Price, Market Cap, Volume | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| Pool Metadata (Security, Links, Holders, etc.) | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| Pool Search | Limited | Limited | Included | Included | Included | Included | Included | Included | Included |
+| Trending & Top Pools | Limited | Limited | Included | Included | Included | Included | Included | Included | Included |
+| Pool OHLCV Historical Chart (1 Minutely, 1 Second) | 6 months | 6 months | from 2021 | from 2021 | from 2021 | from 2021 | from 2021 | from 2021 | from 2021 |
+| Recent Pool Trades | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| Megafilter | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+| Trending Search Pools | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+| Pools by Category | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+
+### Onchain Wallets
+
+| Feature | Demo | Basic | Analyst | Lite | Pro | Pro+ (8m) | Pro+ (10m) | Pro+ (15m) | Enterprise |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Wallet Balances & PnL | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+| Wallet Trades & Transfers | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+
+### Support
+
+| Feature | Demo | Basic | Analyst | Lite | Pro | Pro+ (8m) | Pro+ (10m) | Pro+ (15m) | Enterprise |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| FAQ Support + AI Assistant | Included | Included | Included | Included | Included | Included | Included | Included | Included |
+| SOC 2 Certified | Included | Included | Included | Included | Included | Included | Included | Included | Included + Report |
+| Priority Email Support | Not included | Not included | Included | Included | Included | Included | Included | Included | Included |
+| Dedicated Customer Success Manager | Not included | Not included | Not included | Not included | Not included | Not included | Not included | Not included | Included |
+| Integration Consultation | Not included | Not included | Not included | Not included | Not included | Not included | Not included | Not included | Included |
+| Exclusive Beta Feature Access | Not included | Not included | Not included | Not included | Not included | Not included | Not included | Not included | Included |
+| Slack Chat Support | Not included | Not included | Not included | Not included | Not included | Not included | Not included | Not included | Included |
+| 24x7 Support | Not included | Not included | Not included | Not included | Not included | Not included | Not included | Not included | Included |
+| Service Level Agreement (SLA) | Not included | Not included | Not included | Not included | Not included | Not included | Not included | Not included | 99.9% |
+
+## Frequently Asked Questions
+
+### General
+
+#### Is Coingecko API free?
+
+Coingecko API offers both free and paid plans. The Demo API plan is accessible to all Coingecko users at zero cost, with a stable rate limit of 100 calls/min and a monthly cap of 10,000 calls. Paid plans start at $35/mo, offering a higher rate limit of 300 calls/min and a monthly cap of 100,000 calls.
+
+#### What is the Coingecko API?
+
+Coingecko API is a comprehensive, industry-trusted crypto data API spanning market, onchain, wallet, and tokenized asset data. It gives developers, projects, and enterprises access to real-time and historical prices, metadata, DEX activity, wallet balances, trades, transfers, PnL, real-world asset data, and more through one unified, scalable API.
+
+What sets Coingecko’s API apart is its independence and reputation for data accuracy. Unlike exchange-owned data providers, Coingecko’s incentives are aligned with data accuracy rather than trade volume. Our crypto assets are independently verified, with prices aggregated across centralized and decentralized exchanges using our [published methodology](https://www.coingecko.com/en/methodology).
+
+The Coingecko API is widely recognized as the most trusted source of token legitimacy and market data in the industry, with some of the best market and onchain DEX coverage available.
+
+#### What are the rate limits for Coingecko’s API?
+
+The Coingecko API Demo plan has a rate limit of 100 calls/min, while paid plans offer a higher rate limit of 300 to 2,500 calls/min. Get in touch with our [Enterprise Sales team](https://www.coingecko.com/en/api/enterprise) if you’d like to explore a custom plan with flexible rate limits, dedicated account management, integration consultation, and strategic data advisory.
+
+#### Can I get both live and historical crypto prices with Coingecko API?
+
+Yes. Coingecko API provides real-time and historical market data across crypto and tokenized assets. For crypto, you can use endpoints such as **/simple/price** and **/coins/markets**, or stream low-latency price updates through Coingecko’s [WebSocket API](https://docs.coingecko.com/websocket).
+
+Historical crypto data is available through endpoints such as **/coins/{id}/market_chart** and **/coins/{id}/history**, with up to 13+ years of price, market cap, and volume data (subject to data availability and your API subscription plan).
+
+For tokenized real-world assets, [dedicated RWA endpoints](https://docs.coingecko.com/reference/rwa-overview) provide live market data, while paid plans unlock historical price, market cap, and volume data for deeper analysis and backtesting.
+
+#### Does Coingecko API provide real-world asset (RWA) and tokenized asset data?
+
+Yes. Coingecko API provides market data for tokenized real-world assets, including tokenized stocks, commodities, and other RWAs. You can discover supported assets, access price, market cap, and volume data, compare underlying tokens and issuers, find trading markets across CEXs and DEXs, and retrieve historical market data through [dedicated RWA endpoints](https://docs.coingecko.com/reference/rwa-overview).
+
+#### Can I access onchain DEX data from Coingecko API?
+
+Yes! You can access [onchain DEX data](https://www.coingecko.com/en/api/dex) through more than 20 endpoints on the Coingecko API. Key datasets include crypto liquidity pools, token data by contract address and OHLCV chart data.
+
+This data is powered by our sister product, GeckoTerminal, which monitors real-time crypto price, trading volume, transactions, liquidity and more, on 2,000+ exchanges across 360+ blockchain networks – including popular platforms like Uniswap, PancakeSwap, Orca, Curve, and Balancer.
+
+#### What are some examples of onchain data provided by Coingecko API?
+
+Coingecko API provides rich onchain market data for 54M+ tokens traded across 360+ blockchain networks, including Ethereum, Solana, TON, BNB Chain, and Base. Some popular onchain data types include:
+
+- **Token Prices & Liquidity Data:** Get real-time and historical token prices, liquidity, transactions, and more from DEXs
+- **[OHLCV Data](https://www.coingecko.com/en/api/ohlc-data):** Build candlestick charts using open, high, low, close, and volume data with second-level resolution
+- **[Launchpad Tokens](https://www.coingecko.com/en/api/launchpads):** Get bonding curve data for tokens on Pump.fun, Four.meme, Raydium Launchlab and more
+- **Security Info:** Fetch metrics like GeckoTerminal Score, holder distribution, and mint/freeze authority to verify token legitimacy
+- **[Wallet Data](https://www.coingecko.com/en/api/wallet):** Query multi-chain balances, trades, transfers, and realized or unrealized PnL for wallet addresses.
+
+#### Can I get crypto wallet data from Coingecko API?
+
+Yes. Coingecko API provides dedicated [Wallet Data endpoints](https://docs.coingecko.com/reference/onchain-wallets-overview) for querying wallet balances, trades, token transfers, and realized or unrealized PnL across supported blockchain networks.
+
+You can use Wallet Data alongside Coingecko's market and onchain data to build portfolio apps, wallet analytics, smart-money research tools, tax and compliance products, trading bots, and AI agents through one API.
+
+#### Is Coingecko API suitable for enterprise-scale businesses?
+
+Absolutely. The Coingecko API is battle-tested at scale and trusted by some of the largest names in the industry, including Consensys, Chainlink, Coinbase, Ledger, Etherscan, and many more. Check out our [case studies](https://www.coingecko.com/en/api/case-studies) to see how they use the Coingecko API.
+
+Our **Enterprise plan** offers:
+- **Exclusive data access** — Enterprise-only endpoints including historical circulating and total supply data, plus complete access to 13+ years of historical data in full resolution
+- **Dedicated support and account management** — 24/7 private Slack and email support, customizable SLAs, and a dedicated customer success manager
+- **Long-term Data Partner:** Coingecko is not just a data provider; we’re a partner you can build with, supporting your growth through integration consultations, business reviews, and collaborative roadmap input
+- **Flexible, usage-based plans** — custom rate limits, credits, API keys, white label options, and [data licensing](https://www.coingecko.com/en/api/enterprise/data-license) tailored to your needs
+- **Mission-critical reliability** — 99.9% uptime SLA with enterprise-grade monitoring around the clock
+
+If you’re building with scale in mind, we’re ready to grow with you.
+📩 [Reach out](https://www.coingecko.com/en/api/enterprise#form-section) to our team to explore an enterprise partnership.
+
+### Pricing
+
+#### What are the differences between commercial and custom licenses?
+
+Commercial use for Basic, Analyst, Lite, Pro and Pro+ plans:
+- Your product shall prominently display attribution 'Data provided by Coingecko' and include a hyperlink to [https://www.coingecko.com/en/api](https://www.coingecko.com/en/api). Learn more about our branding guide [here](https://brand.coingecko.com/resources/attribution-guide).
+- You're entitled to charge for your services and products that incorporate or integrate data from Coingecko API. However, you are not permitted to sell, rent, lease, sub-license, redistribute or syndicate access to the Coingecko API or part thereof. Learn more about our API terms [here](https://www.coingecko.com/en/api_terms).
+
+If your product or service requires a custom license (such as but not limited to redistribution or resale of data and white labeling) outside of our standard API terms, please consider subscribing to an Enterprise plan. Flexibility is provided to Pro plans and up on a case-by-case basis.
+
+Reach out to our team [here](https://www.coingecko.com/en/api/enterprise) to advise on your specific needs.
+
+#### Can I tailor the subscription plan to fit my needs?
+
+If you are uncertain whether the current subscription tiers suit your needs, do speak to us [here](https://www.coingecko.com/en/api/enterprise), and we may tailor a customised enterprise plan to fit within your budget.
+
+#### What are my payment options?
+
+Credit card payment (Visa, Mastercard, American Express, Discover & JCB) is the default payment for Basic, Analyst, Lite, Pro, and Pro+ plans.
+
+Crypto payment is also available for Analyst plan and above on annual subscriptions. You can select this option directly on the checkout page.
+
+For Enterprise plans, reach out to us [here](https://www.coingecko.com/en/api/enterprise) and our team can better brief you on payment options such as USD bank transfer.
+
+#### What are the limitations of crypto payment?
+
+The following limitations apply to crypto payment:
+- Available on annual subscriptions only
+- Renewal payment is manual — you will receive renewal reminders 14 days and 7 days before your subscription expires
+- Overage cannot be enabled
+- Plan upgrades and downgrades are not directly supported — you may only cancel. If you want to change your plan, you will need to cancel and then subscribe again for a plan of your desired type.
+- No refunds
+
+#### What are the overage charges like?
+
+You will be charged $250 for every 500,000 calls made.
+
+#### How does Coingecko API count the API usage credit?
+
+1 call = 1 credit. Calling any endpoint will only count as 1 call.
+
+#### When does my request volume (monthly API credit) reset?
+
+Regardless of your billing cycle, your requests are counted from the first day of the month to the last.
+
+If you start your subscription sometime after the first day of the month, you'll still receive your full quota of requests for that partial month. Then on the first day of the following month, your request will reset again.
+
+#### What is the refund policy of Coingecko API subscription?
+
+All payments must be made in advance prior to the commencement/start date of your usage plan and each recurring billing cycle thereafter) and are **non-refundable** (whether in whole or in part).
+
+### Plans
+
+#### What are the differences between Demo, Basic, Analyst, Lite, Pro, Pro+ and Enterprise Plans?
+
+- The **Demo** Plan is a free plan to try out the Coingecko API. It’s good for testing and exploration, but comes with limited call credits and a rate limit of 100 calls/min.
+- The **Basic** Plan is suited for personal use that requires more call credits, a higher rate limit, and more frequent data updates.
+- Meanwhile, the **Analyst**, **Lite**, **Pro**, and **Pro+** Plans are designed for serious analysis work and small to medium-sized projects. They come with a more complete suite of Coingecko API features, including real-time data, 100+ endpoints, and a commercial license. The main differences between them are the call credits and rate limits.
+- For enterprises with high usage volume that require a custom plan to meet their business needs (including custom licensing, SLAs, strategic advisory, etc.), the **Enterprise** plan will be the right fit.
+
+#### I am interested in the paid plans. Is there a trial for paid plans before making a purchase?
+
+For Enterprise plans, we are able to provide up to two weeks trial (on a case by case basis) for users who are interested in making the switch. Please reach out to us [here](https://www.coingecko.com/en/api/enterprise), and we will be in touch with you shortly. Do note that we do not support overage billing for trial plans.
+
+#### When does my subscription expire?
+
+For users who subscribe month to month subscription plans, it would expire at the end of each calendar month which begins on your date of activation. As for annual subscription, the subscription plan would expire within 365 days of purchase. Do note that auto renewal is turned on by default to ensure uninterrupted services for our users.
+
+#### Can I roll over any unused requests?
+
+We do not offer such feature to roll over unused requests to the following month for the time being. When your subscription renews, the requests are being reset.
+
+#### I would like to cancel my subscription, how should I go about that?
+
+If you’d like to cancel your subscription, simply head over to your [Developer Dashboard](https://www.coingecko.com/en/developers/dashboard) and click on the “API Plan Details” in the green tab.
+
+If you do not see such an option on your Developer Dashboard, kindly reach out to our team [here](https://support.coingecko.com/hc/en-us/requests/new) to initiate the cancellation process.
+
+#### How do I upgrade or downgrade my subscription plan?
+
+Please visit [API plans pricing page](https://www.coingecko.com/en/api/pricing) pricing page to change your subscription plan.
+
+If you do not see such an option on your Developer Dashboard, kindly reach out to our team [here](https://support.coingecko.com/hc/en-us/requests/new), and we will assist in reviewing your needs.
+
+#### Do you provide an SLA?
+
+Yes, we provide SLA’s for our Enterprise clients. Contact us [here](https://www.coingecko.com/en/api/enterprise) to learn more.
+
+### Data and Security
+
+#### Where can I find my API key?
+
+Your API Key would only reveal once you have generated the API key in the Developers Dashboard. Do note that if the API key is compromised, you will need to delete this key and generate a new API key.
+
+#### Where do I pass the Pro API key (any paid plans) when making a request?
+
+You can supply your Pro API key in one of two ways:
+1. Header: x-cg-pro-api-key
+2. Query string parameter: x_cg_pro_api_key
+
+Note: Pro API key is currently only available for [Coingecko API paid plan](https://www.coingecko.com/en/api/pricing) subscribers, all API key request should target this domain [https://pro-api.coingecko.com](https://pro-api.coingecko.com). You are recommended to store the API key securely in your own backend and use a proxy to insert the key into the request URL.
+
+#### How often does data get refreshed or updated?
+
+This depends - but endpoints are all cached to around 1 to 5 minutes and you can expect most data to be updated at similar intervals unless otherwise specified. Pro API (paid plans) generally have faster update frequency, i.e. 30 sec for simple/price endpoint.
+
+This also means that as a user, you should try to throttle your response to ensure that you are not wasting bandwidth by making calls too frequently.
+
+#### Can I stream real-time data via WebSocket?
+
+Yes, Coingecko WebSockets serve two primary types of real-time data streams:
+- **Aggregated Global Market Pricing** - Unlike single-exchange feeds that stream unverified raw ticks from a single venue, our aggregated pricing engine continuously ingests live trading data from 2,000+ global exchanges. It instantaneously normalizes, volume-weights, and filters bad ticks on the fly to deliver an institutional-grade global representation of market prices.
+- **Onchain DEX Data** - Delivers direct streams of DEX pool transactions and token price movements as they land onchain via GeckoTerminal, providing immediate visibility into DEX liquidity and trading events.
+
+Please refer to our [API documentation](https://docs.coingecko.com/websocket) for specific update frequencies across different WebSocket channels.
+
+#### How far back is the historical data?
+
+You can access more than 13 years worth of historical data using our API, starting from 2013.
+
+This is subject to availability, as certain cryptocurrencies may not have full range of data points if the exchange is not supported at time of trading commencement.
+
+#### What is the historical data availability or granularity?
+
+All plans include access to daily and hourly historical data (the number of years you can access depends on your subscription plan). For higher resolution, 5-minute and 1-minute granularity are available exclusively on the Enterprise plan.
+
+#### Where can I find the token lists specific to a chain (for e.g. Arbitrum)?
+
+You would have to identify the ID for the chain you are looking for using the [asset platform endpoint](https://api.coingecko.com/api/v3/asset_platforms). Once you have identified the ID, replace the correct ID in this link https://tokens.coingecko.com/<ID>/all.json
+
+In this case, it would be https://tokens.coingecko.com/arbitrum-one/all.json
+
+### Support
+
+#### How quickly would the support team respond?
+
+Due to a large number of incoming queries, please note that our support team will reach out to you within 48 hours.
+
+#### I have questions that are not listed here, where can I seek help?
+
+Please visit our [help center](https://support.coingecko.com/hc/en-us/categories/4538696187673-CoinGecko-API) for the full list of questions. You may also drop us a message via [support.coingecko.com](https://support.coingecko.com/).
+
+### Warning
+
+#### Is there a call consumption alert?
+
+Yes! Just head over to the developer dashboard and click on the Notifications tab to enable usage alerts. Note that users will receive an email once usage reaches the 80% and 100% thresholds. You may also optionally enable additional alerts at 50% and 90% credit usage.
+
+#### I have reached 100% of my monthly calls consumption. What should I do?
+
+It is your responsibility to review and monitor the plan's usage limitation by keeping track of your monthly quota usage to prevent overages. You can do this by tracking the number of API calls via the Developer Dashboard for up-to-date usage statistics.
+
+Once you have reached 100% monthly calls consumption, we will be adding more requests to your account. You will be billed overages as an additional charge and added to the following month's invoice.
+
+Feel free to visit the [pricing page](https://www.coingecko.com/en/api/pricing) and consider upgrading to a higher tier plan to accommodate your increasing usage.
+
+#### Can I turn off overage billing?
+
+Yes. Overage billing is disabled by default. However, users with a paid subscription plan have the option to enable overage billing through the developer dashboard.
+
+#### Is there an endpoint to check the number of calls used for the month/per minute?
+
+Yes, you may use our [/key endpoint](https://docs.coingecko.com/reference/api-usage) to check your monthly call credit balance and details.
+
+#### How can I differentiate between the status codes I am receiving and what do they mean?
+
+The server responds to a user’s request by issuing status codes when the request is made to the server. Kindly refer to the table below to further understand the status codes when indicating the success or failure of an API call.
+
+| Status codes | Description |
+| --- | --- |
+| 400 (Bad Request) | This is due to an invalid request and the server could not process the user's request. |
+| 401 (Unauthorised) | This is due to the lack of valid authentication credentials for the requested resource by the user. |
+| 429 (Too many requests) | This is likely indicating that the rate limit has reached. The user should reduce the number of calls made, or consider scaling their service plan that has much higher rate limits and call credits. To upgrade your plans, kindly refer to the “Plans” tab. |
+| 500 (Internal Server Error) | This is a generic error response indicating that the server has encountered an unexpected issue that prevented it from fulfilling the request. |
+| 503 (Service Unavailable) | The service is currently unavailable. Please check the API status and updates on [https://status.coingecko.com/](https://status.coingecko.com/) |
+| 10002 (API Key Missing) | You have provided incorrect API key credentials. Please check your keys in the developer dashboard and ensure that your request is [authorised](https://docs.coingecko.com/reference/authentication). |
+| 10005 | You may not have access to this endpoint. E.g. 'This request is limited Pro API subscribers'. You may wanna subscribe to a paid plan [here](https://www.coingecko.com/en/api/pricing). |
+| 1020 (Access Denied) | This is due to violation of CDN firewall rule. |
+| CORS error | A CORS error occurs when the server doesn’t return the CORS headers required. You may learn more and attempt the recommended solutions [here](https://www.bannerbear.com/blog/what-is-a-cors-error-and-how-to-fix-it-3-ways/#how-to-fix-a-cors-error). |

@@ -2,11 +2,11 @@
 
 Date: 27 December 2026. Repo: `C:/Workbench/Tobi/Journal/Manual/Class/Macro_Desk`.
 
-The whole-product definition arrived in `LAPIS_WHOLE_PRODUCT_RETURN.zip` (11 files plus `graph.json`). It defines 40 pages, 33 rules and 20 build steps from this repo to v1.0. Build steps 1 to 5 are done. The next step is step 6, the route test from the laptop.
+The whole-product definition arrived in `LAPIS_WHOLE_PRODUCT_RETURN.zip` (11 files plus `graph.json`). It defines 40 pages, 33 rules and 20 build steps from this repo to v1.0. Build steps 1 to 6 are done. The next step is step 7, the object template from config.
 
 ## What is built and true on disk
 
-- Commit `07ca644` (step 4) plus the step 5 repair commit on top. Steps 1 to 5 are committed locally and pushed together at the step 5 checkpoint.
+- Commit `18e75ec` (step 5) pushed with step 4; step 6 is a local commit (`research/` only, not pushed). Steps 1 to 6 are done.
 - 55 tests pass. Full `desk build` and `npm run build` green. Zero console errors at 1280 px and 420 px on the board and rate page, with no horizontal scroll.
 - Six frozen rule hashes unchanged: `US.T1` `f11864dc...`, `US.T2` `89bc4990...`, `US.T3` `0990aacd...`, `US.T4` `bf859848...`, `US.T5` `04db2a69...`, `US.R1` `0424e71f...`.
 - Board on 24 December 2026: Growth and slack Expanding, Inflation Rising, Policy and liquidity Tightening / Ample (window: 10.2 years), External Strengthening / High (not stale), Market pricing Range-bound.
@@ -14,6 +14,7 @@ The whole-product definition arrived in `LAPIS_WHOLE_PRODUCT_RETURN.zip` (11 fil
 - Primary Fed H.4.1, Fed H.10, DOL claims and Treasury TIC routes run in parallel with FRED convenience reads. FRED stays `system_of_record`; `redistributable = false` until one clean week of agreement (Q6 default deny).
 - Trial ledger: one trial per rule version and data policy, with `input_fingerprint`; 28 legacy copies marked `duplicate of`. Two builds in a row add no trial row.
 - Backups: restore test passed; retention keeps 3 latest, one per day for 7 days, and one before each migration. Extra copies deleted, freeing 1.42 GB.
+- Route test v1 (`research/route_test_v1.md`, 62 saved samples): 70 addresses opened once, 51 works, 19 blocked, 0 changed. Every U becomes R or a gap reason; OPEN-R06, R08, R10, W01 to W03 and W05 to W10 answered or left at default. OPEN-W06 (Census seventh China pair) and OPEN-R02 (RTDSM vintage date) answered. Default deny holds because NBS China, PBoC, NBS Nigeria, CBN, DMO and CFETS terms remain unread.
 
 ## Readiness
 
@@ -21,8 +22,9 @@ The whole-product definition arrived in `LAPIS_WHOLE_PRODUCT_RETURN.zip` (11 fil
 |---|---|---|
 | Steps 1 to 4 | Done (`f4d0066`, `cb3cf3d`, `3dcabe5`, `07ca644`) | Yes |
 | Step 5 repairs | Done, pushed at checkpoint | Yes |
-| Step 6 route test from the laptop | Next | READY, no decision needed |
-| Steps 7 to 24 | Planned in `08_BUILD_PLAN.md` | After step 6, one step at a time |
+| Step 6 route test from the laptop | Done, `research/route_test_v1.md` and 62 samples | Yes |
+| Step 7 object template from config | Next | READY, no decision needed |
+| Steps 8 to 24 | Planned in `08_BUILD_PLAN.md` | After step 7, one step at a time |
 
 ## Standing defaults from the return
 
