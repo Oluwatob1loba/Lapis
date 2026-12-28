@@ -206,11 +206,15 @@ def migrate(conn: sqlite3.Connection, db_path: Path = DB_PATH, do_backup: bool =
         obs = r["obs_date"]
         cfg = reg.get(sid, {})
         freq = cfg.get("freq") or "D"
-        pub, basis, pe = resolve_publication(sid, obs, freq, cfg, cal)
         row = list(r)
-        row[cols.index("published_at")] = pub
-        row[cols.index("published_basis")] = basis
-        row[cols.index("period_end")] = pe
+        if "origin" in cols and r["origin"] == "rtdsm":
+            # Vintage dates are authoritative. Never replace them with a release-calendar guess.
+            row[cols.index("period_end")] = r["period_end"] or period_end_of(obs, freq)
+        else:
+            pub, basis, pe = resolve_publication(sid, obs, freq, cfg, cal)
+            row[cols.index("published_at")] = pub
+            row[cols.index("published_basis")] = basis
+            row[cols.index("period_end")] = pe
         new_rows.append(tuple(row))
     placeholders = ",".join("?" for _ in cols)
     with conn:

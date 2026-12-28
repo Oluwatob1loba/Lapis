@@ -20,6 +20,16 @@ line_words_max = 25
 source_of_numbers = "data/desk.sqlite and site/public/data/objects/US.OBJ.INFLATION.json"
 
 # Eight lines on the first screen, in order. Each has a second form for missing data.
+
+engines = [
+  { name = "What-if lab", does = "Set next month's core figure. The 3-month, 6-month and 12-month rates follow by formula. It shows how much an old month leaving the window matters." },
+  { name = "Split", does = "Goods, housing and other services as rates side by side. Contributions appear only once weights are stored." },
+  { name = "Time and revisions", does = "Ten years of each rate. The October 2025 gap is drawn as a gap." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+
 [[eight_lines]]
 id = "q1"
 question = "What is it?"
@@ -64,7 +74,7 @@ requires = ["link_count"]
 id = "q6"
 question = "How sure are we?"
 block = "certainty"
-template = "{yoy_gap_note} {leg_count} of {leg_total} legs present, {missing_count} missing."
+template = "{yoy_gap_note} {leg_count} of {leg_total} legs present, {missing_count} missing. {revision_note}"
 missing = "The 12-month base and the leg count are not available at {as_of}."
 requires = ["yoy_gap_note", "leg_count", "leg_total"]
 
@@ -211,7 +221,7 @@ text = "Policy rate to core inflation. Hypothesis, not tested. Sign: minus. Lag:
 # Certainty: always the same five lines, in this order.
 [certainty]
 freshness = "As of {as_of}, cutoff {data_cutoff}. Core CPI to {core_cpi_date}, core PCE to {core_pce_date}, market compensation to {breakeven_date}."
-revisions = "CPI and PCE are revised each year with updated seasonal factors and weights. Market compensation is not revised."
+revisions = "CPI and PCE are revised each year with updated seasonal factors and weights. Market compensation is not revised. {revision_detail}"
 disagreement = "Core CPI y/y {core_cpi_yoy} against core PCE y/y {core_pce_yoy}, {disagreement_gap} points apart. {yoy_gap_note}"
 breadth = "{leg_count} of {leg_total} legs present. {stale_count} stale, {missing_count} missing, {closed_count} closed, {provisional_count} provisional."
 rule_record = "After a label change the core CPI 3-month annualized rate moved the same way three months later in {hit_rate_text} of cases (n = {hit_n}). Chance {chance_text}. Describes how labels behaved. It is not a forecast score."
@@ -324,3 +334,27 @@ part = "Market compensation"
 leg = "Michigan inflation expectations"
 reason = "Licensed. Terms not read. Not shown, not proxied."
 supply = "A free official household expectations series"
+[map]
+map_title = "US inflation"
+anchor = "us.infl"
+loop = "Higher rates slow spending and so prices, after 6 to 18 months."
+columns = [
+  ["us.slack", "us.usd", "gl.oil"],
+  ["us.wages", "us.imports", "us.energy"],
+  ["us.services", "us.goods", "us.shelter"],
+  ["us.infl"],
+  ["us.be", "us.policy", "us.realgap"],
+]
+links = ["us.slack>us.wages", "us.wages>us.services", "us.services>us.infl", "us.goods>us.infl", "us.shelter>us.infl", "us.imports>us.goods", "gl.oil>us.energy", "us.infl>us.policy", "us.infl>us.be", "us.infl>us.realgap", "us.policy>us.realgap", "us.usd>us.imports", "us.usd>gl.oil"]
+not_drawn = []
+kept_off = ["Oil price to total or core inflation. The desk links oil to the energy part only."]
+
+[map.lights]
+q1 = ["us.infl", "us.services", "us.goods", "us.shelter", "us.policy", "us.be", "us.realgap"]
+q2 = ["us.infl", "us.services", "us.goods", "us.shelter"]
+q3 = ["us.infl", "us.policy", "us.be", "us.realgap"]
+q4 = ["us.infl", "us.services", "us.goods", "us.shelter"]
+q5 = ["us.goods", "us.imports", "us.infl", "us.services", "us.shelter", "us.slack", "us.usd", "us.wages"]
+q6 = ["us.infl", "gl.oil", "us.realgap", "us.slack", "us.usd"]
+q7 = ["us.be", "us.infl", "us.policy", "us.realgap"]
+q8 = ["us.be", "us.goods", "us.imports", "us.infl", "us.policy", "us.realgap", "us.services", "us.shelter", "us.slack", "us.usd", "us.wages"]

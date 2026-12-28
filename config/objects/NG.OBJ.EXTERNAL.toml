@@ -19,3 +19,36 @@ planned_legs = [
   "Cocoa beans",
   "Street rate and stablecoin use (missing: no verified free source)",
 ]
+
+engines = [
+  { name = "What-if lab", does = "Move the oil price, barrels and naira per dollar. Gross oil dollars, and their value in naira, follow by multiplication. The page says this is before costs, partners and sales agreed early." },
+  { name = "Split", does = "Exports as crude, other oil and everything else." },
+  { name = "Time and revisions", does = "Naira per dollar and reserves, with the June 2023 break marked." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "The naira and Nigeria's dollars"
+anchor = "ng.naira"
+loop = "People who fear a fall want dollars now, which brings the fall."
+columns = [
+  ["us.y10", "us.usd", "ng.floor", "gl.oil", "ng.volume"],
+  ["ng.remit", "ng.port", "ng.oilusd"],
+  ["ng.fx"],
+  ["ng.naira"],
+  ["ng.importbill", "ng.debt", "ng.core", "ng.fuel"],
+]
+links = ["us.y10>us.usd", "ng.floor>ng.port", "us.y10>ng.port", "gl.oil>ng.oilusd", "ng.volume>ng.oilusd", "ng.oilusd>ng.fx", "ng.port>ng.fx", "ng.remit>ng.naira", "ng.fx>ng.naira", "us.usd>ng.naira", "ng.naira>ng.importbill", "ng.naira>ng.fuel", "gl.oil>ng.fuel", "ng.naira>ng.core", "ng.fuel>ng.core", "ng.naira>ng.debt", "us.usd>gl.oil"]
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = ["ng.naira", "ng.remit", "ng.fx", "us.usd", "ng.importbill", "ng.fuel", "ng.core", "ng.debt"]
+q2 = ["ng.naira", "ng.remit", "ng.fx", "us.usd"]
+q3 = ["ng.naira", "ng.importbill", "ng.fuel", "ng.core", "ng.debt"]
+q4 = ["ng.naira", "ng.remit", "ng.fx", "us.usd"]
+q5 = ["gl.oil", "ng.floor", "ng.fx", "ng.naira", "ng.oilusd", "ng.port", "ng.remit", "ng.volume", "us.usd", "us.y10"]
+q6 = ["ng.naira", "ng.floor", "gl.oil", "ng.volume", "ng.remit", "ng.port", "ng.oilusd", "ng.fx", "ng.importbill", "ng.debt", "ng.core", "ng.fuel", "us.y10", "us.usd"]
+q7 = ["ng.core", "ng.debt", "ng.fuel", "ng.importbill", "ng.naira"]
+q8 = ["gl.oil", "ng.core", "ng.debt", "ng.floor", "ng.fuel", "ng.fx", "ng.importbill", "ng.naira", "ng.oilusd", "ng.port", "ng.remit", "ng.volume", "us.usd", "us.y10"]

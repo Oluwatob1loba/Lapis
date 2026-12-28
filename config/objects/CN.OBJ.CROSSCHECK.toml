@@ -18,3 +18,28 @@ planned_legs = [
   "70-city prices beside BIS real residential prices",
   "Total social financing growth beside BIS total credit",
 ]
+
+engines = [
+  { name = "Pairs", does = "Seven pairs, one official and one check. Pick a pair to see both lines on their own scales, the direction of each and whether they agree." },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "China cross-check"
+anchor = ""
+loop = ""
+columns = [
+]
+links = []
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = []
+q2 = []
+q3 = []
+q4 = []
+q5 = []
+q6 = []
+q7 = []
+q8 = []

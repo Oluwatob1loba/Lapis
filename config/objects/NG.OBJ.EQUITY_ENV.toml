@@ -17,3 +17,33 @@ planned_legs = [
   "364-day bill",
   "Index, sector indexes, profits (missing)",
 ]
+
+engines = [
+  { name = "Time and revisions", does = "The parent readings on one time axis. No total is made." },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "What Nigerian companies face"
+anchor = "ng.nonoil"
+loop = "Company investment is part of the growth that feeds company sales."
+columns = [
+  ["ng.floor", "ng.naira"],
+  ["ng.credit", "ng.fuel"],
+  ["ng.bills", "ng.core", "ng.food"],
+  ["ng.nonoil", "ng.headline"],
+  ["ng.gdp"],
+]
+links = ["ng.nonoil>ng.gdp", "ng.credit>ng.nonoil", "ng.food>ng.nonoil", "ng.naira>ng.nonoil", "ng.floor>ng.credit", "ng.floor>ng.bills", "ng.naira>ng.fuel", "ng.naira>ng.core", "ng.fuel>ng.food", "ng.fuel>ng.core", "ng.core>ng.headline", "ng.food>ng.headline"]
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = ["ng.nonoil", "ng.credit", "ng.food", "ng.naira", "ng.gdp"]
+q2 = ["ng.nonoil", "ng.credit", "ng.food", "ng.naira"]
+q3 = ["ng.nonoil", "ng.gdp"]
+q4 = ["ng.nonoil", "ng.credit", "ng.food", "ng.naira"]
+q5 = ["ng.credit", "ng.floor", "ng.food", "ng.fuel", "ng.naira", "ng.nonoil"]
+q6 = ["ng.nonoil", "ng.floor", "ng.naira", "ng.credit", "ng.fuel", "ng.bills", "ng.core", "ng.food", "ng.headline", "ng.gdp"]
+q7 = ["ng.gdp", "ng.nonoil"]
+q8 = ["ng.credit", "ng.floor", "ng.food", "ng.fuel", "ng.gdp", "ng.naira", "ng.nonoil"]

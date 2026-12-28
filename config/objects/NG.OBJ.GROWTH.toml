@@ -18,3 +18,34 @@ planned_legs = [
   "Stanbic PMI (missing: terms)",
   "Electricity (missing: no route found)",
 ]
+
+engines = [
+  { name = "Split", does = "Sector share times sector growth, in points, with the residual shown." },
+  { name = "Time and revisions", does = "Growth by quarter. The 2019 base change breaks the line." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "Nigeria growth"
+anchor = "ng.nonoil"
+loop = "Growth raises tax income, which can pay for power and roads."
+columns = [
+  ["ng.naira", "ng.food", "ng.crr", "ng.floor", "ng.volume"],
+  ["ng.credit"],
+  ["ng.nonoil", "ng.oilgdp"],
+  ["ng.pmi", "ng.gdp"],
+]
+links = ["ng.oilgdp>ng.gdp", "ng.nonoil>ng.gdp", "ng.volume>ng.oilgdp", "ng.credit>ng.nonoil", "ng.food>ng.nonoil", "ng.naira>ng.nonoil", "ng.nonoil>ng.pmi", "ng.floor>ng.credit", "ng.crr>ng.credit"]
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = ["ng.nonoil", "ng.credit", "ng.food", "ng.naira", "ng.gdp", "ng.pmi"]
+q2 = ["ng.nonoil", "ng.credit", "ng.food", "ng.naira"]
+q3 = ["ng.nonoil", "ng.gdp", "ng.pmi"]
+q4 = ["ng.nonoil", "ng.credit", "ng.food", "ng.naira"]
+q5 = ["ng.credit", "ng.crr", "ng.floor", "ng.food", "ng.naira", "ng.nonoil"]
+q6 = ["ng.nonoil", "ng.naira", "ng.food", "ng.crr", "ng.floor", "ng.volume", "ng.credit", "ng.oilgdp", "ng.pmi", "ng.gdp"]
+q7 = ["ng.gdp", "ng.nonoil", "ng.pmi"]
+q8 = ["ng.credit", "ng.crr", "ng.floor", "ng.food", "ng.gdp", "ng.naira", "ng.nonoil", "ng.pmi"]

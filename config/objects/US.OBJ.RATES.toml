@@ -20,6 +20,16 @@ line_words_max = 25
 source_of_numbers = "data/desk.sqlite and site/public/data/rates.json"
 
 # Eight lines on the first screen, in order. Each has a second form for missing data.
+
+engines = [
+  { name = "What-if lab", does = "Move four parts: expected path, term premium, real part, inflation part. The 10-year, the curve gap and the gap to the Fed rate follow by addition." },
+  { name = "Curve through ten years", does = "Drag a date. The whole curve from 2 to 30 years is drawn for that day against today." },
+  { name = "Split", does = "The 10-year as real plus inflation part, or path plus term premium. Compare today with any date." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+
 [[eight_lines]]
 id = "q1"
 question = "What is it?"
@@ -211,9 +221,10 @@ id = "L4"
 from = "US.S6.H41_TREASURIES"
 to = "US.S6.TERM_PREM_10Y"
 kind = "hypothesis"
-sign = "+"
+sign = "-"
 lag = "untested"
-text = "Fed holdings of Treasuries to term premium. Hypothesis, at rung 0, not tested. Expected sign: plus."
+source = "Federal Reserve note, 2017: https://www.federalreserve.gov/econres/notes/feds-notes/effect-of-the-federal-reserves-securities-holdings-on-longer-term-interest-rates-20170420.htm"
+text = "Fed holdings of Treasuries to term premium. Hypothesis, at rung 0, not tested. Expected sign: minus. Fed purchases leave fewer long bonds for other holders, which lowers the premium; a Federal Reserve note estimates past purchases cut it by about 100 basis points."
 
 [[links]]
 id = "L5"
@@ -269,3 +280,27 @@ supply = "A free official corporate yield series"
 [auctions]
 groups = ["Nominal", "Inflation-protected", "Floating"]
 note = "Nominal, inflation-protected and floating issues are shown in separate groups. High yield is as published and is not used in any score. Source: Treasury FiscalData auctions query."
+[map]
+map_title = "US interest rates"
+anchor = "us.y10"
+loop = "Higher rates slow jobs and prices later, which lets the Fed cut again."
+columns = [
+  ["us.output", "us.infl", "us.supply", "us.fedhold", "us.foreign"],
+  ["us.policy"],
+  ["us.y2", "us.path", "us.tp", "us.be", "us.real"],
+  ["us.curve", "us.y10"],
+  ["us.rec", "us.loans", "us.shares", "us.usd", "ng.naira", "ng.service"],
+]
+links = ["us.output>us.infl", "us.output>us.policy", "us.infl>us.policy", "us.infl>us.be", "us.policy>us.y2", "us.policy>us.path", "us.fedhold>us.tp", "us.foreign>us.tp", "us.supply>us.tp", "us.y2>us.y10", "us.path>us.y10", "us.tp>us.y10", "us.be>us.y10", "us.real>us.y10", "us.y2>us.curve", "us.y10>us.curve", "us.curve>us.rec", "us.y10>us.loans", "us.real>us.shares", "us.y10>us.usd", "us.usd>ng.naira", "us.y10>ng.service"]
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = ["us.y10", "us.y2", "us.path", "us.tp", "us.be", "us.real", "us.curve", "us.loans", "us.usd", "ng.service"]
+q2 = ["us.y10", "us.y2", "us.path", "us.tp", "us.be", "us.real"]
+q3 = ["us.y10", "us.curve", "us.loans", "us.usd", "ng.service"]
+q4 = ["us.y10", "us.y2", "us.path", "us.tp", "us.be", "us.real"]
+q5 = ["us.be", "us.fedhold", "us.foreign", "us.infl", "us.output", "us.path", "us.policy", "us.real", "us.supply", "us.tp", "us.y10", "us.y2"]
+q6 = ["us.y10", "us.supply", "us.rec", "us.loans", "us.shares", "ng.naira", "ng.service", "us.output", "us.y2", "us.real", "us.usd"]
+q7 = ["ng.naira", "ng.service", "us.curve", "us.loans", "us.rec", "us.usd", "us.y10"]
+q8 = ["ng.naira", "ng.service", "us.be", "us.curve", "us.fedhold", "us.foreign", "us.infl", "us.loans", "us.output", "us.path", "us.policy", "us.real", "us.rec", "us.supply", "us.tp", "us.usd", "us.y10", "us.y2"]

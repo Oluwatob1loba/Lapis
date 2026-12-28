@@ -16,3 +16,36 @@ planned_legs = [
   "Pump prices",
   "New basket weights (open)",
 ]
+
+engines = [
+  { name = "Split", does = "Food, core, energy and transport side by side." },
+  { name = "Time and revisions", does = "Index levels. The line breaks at January 2025. Yearly rates across a method change carry the break mark." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "Nigeria prices"
+anchor = "ng.headline"
+loop = "People who expect higher prices want dollars, which lowers the naira and lifts prices."
+columns = [
+  ["ng.harvest", "us.usd", "gl.oil"],
+  ["ng.naira"],
+  ["ng.fuel"],
+  ["ng.food", "ng.core"],
+  ["ng.headline"],
+  ["ng.mpr", "ng.vat"],
+]
+links = ["ng.headline>ng.mpr", "us.usd>ng.naira", "ng.naira>ng.fuel", "gl.oil>ng.fuel", "ng.naira>ng.core", "ng.fuel>ng.food", "ng.fuel>ng.core", "ng.harvest>ng.food", "ng.core>ng.headline", "ng.food>ng.headline", "ng.headline>ng.vat", "us.usd>gl.oil"]
+not_drawn = []
+kept_off = ["Oil price straight to prices. It can only travel through fuel or the naira."]
+
+[map.lights]
+q1 = ["ng.headline", "ng.core", "ng.food", "ng.mpr", "ng.vat"]
+q2 = ["ng.headline", "ng.core", "ng.food"]
+q3 = ["ng.headline", "ng.mpr", "ng.vat"]
+q4 = ["ng.headline", "ng.core", "ng.food"]
+q5 = ["gl.oil", "ng.core", "ng.food", "ng.fuel", "ng.harvest", "ng.headline", "ng.naira", "us.usd"]
+q6 = ["ng.headline", "ng.harvest", "gl.oil", "ng.naira", "ng.fuel", "ng.food", "ng.core", "ng.mpr", "ng.vat", "us.usd"]
+q7 = ["ng.headline", "ng.mpr", "ng.vat"]
+q8 = ["gl.oil", "ng.core", "ng.food", "ng.fuel", "ng.harvest", "ng.headline", "ng.mpr", "ng.naira", "ng.vat", "us.usd"]

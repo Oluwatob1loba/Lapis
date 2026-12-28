@@ -18,3 +18,36 @@ planned_legs = [
   "Floor minus headline inflation (derived)",
   "Money and private credit",
 ]
+
+engines = [
+  { name = "What-if lab", does = "Move the policy rate and the gap below it. The floor follows. Move prices, and the floor after inflation follows." },
+  { name = "Time and revisions", does = "Policy rate and floor together, so 22 September 2026 shows a step in one and not the other." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "Nigeria policy"
+anchor = "ng.floor"
+loop = "A steadier naira slows prices, which gives the central bank room to cut."
+columns = [
+  ["ng.headline", "ng.crr"],
+  ["ng.mpr"],
+  ["ng.floor"],
+  ["ng.bills", "ng.port", "ng.credit"],
+  ["ng.bonds", "ng.fx"],
+  ["ng.nonoil", "ng.naira"],
+]
+links = ["ng.credit>ng.nonoil", "ng.naira>ng.nonoil", "ng.floor>ng.credit", "ng.crr>ng.credit", "ng.mpr>ng.floor", "ng.headline>ng.mpr", "ng.floor>ng.bills", "ng.bills>ng.bonds", "ng.headline>ng.bonds", "ng.floor>ng.port", "ng.port>ng.fx", "ng.fx>ng.naira"]
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = ["ng.floor", "ng.mpr", "ng.credit", "ng.bills", "ng.port"]
+q2 = ["ng.floor", "ng.mpr"]
+q3 = ["ng.floor", "ng.credit", "ng.bills", "ng.port"]
+q4 = ["ng.floor", "ng.mpr"]
+q5 = ["ng.floor", "ng.headline", "ng.mpr"]
+q6 = ["ng.floor", "ng.headline", "ng.crr", "ng.mpr", "ng.bills", "ng.port", "ng.credit", "ng.bonds", "ng.fx", "ng.nonoil", "ng.naira"]
+q7 = ["ng.bills", "ng.bonds", "ng.credit", "ng.floor", "ng.fx", "ng.naira", "ng.nonoil", "ng.port"]
+q8 = ["ng.bills", "ng.bonds", "ng.credit", "ng.floor", "ng.fx", "ng.headline", "ng.mpr", "ng.naira", "ng.nonoil", "ng.port"]

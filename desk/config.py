@@ -99,8 +99,8 @@ def register_series(conn: sqlite3.Connection, series: list[dict]) -> None:
             """INSERT INTO series (series_id, title, source, source_series_id, units, freq,
                  seasonal_adj, channel, board_tile, vintage_mode, vintage_source, revision_class,
                  publication_source, redistributable, allow_gaps, notes, role, policy, store, adapter,
-                 breaks, system_of_record)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                 breaks, system_of_record, license)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                ON CONFLICT(series_id) DO UPDATE SET
                  title=excluded.title, source=excluded.source, source_series_id=excluded.source_series_id,
                  units=excluded.units, freq=excluded.freq, channel=excluded.channel,
@@ -109,7 +109,7 @@ def register_series(conn: sqlite3.Connection, series: list[dict]) -> None:
                  notes=excluded.notes, role=excluded.role, policy=excluded.policy,
                  store=excluded.store, adapter=excluded.adapter, breaks=excluded.breaks,
                  redistributable=excluded.redistributable,
-                 system_of_record=excluded.system_of_record""",
+                 system_of_record=excluded.system_of_record, license=excluded.license""",
             (
                 s["id"], s["title"], s.get("source"), s.get("source_series_id"), s.get("units"),
                 s.get("freq"), s.get("seasonal_adj", "SA"), s.get("channel"), s.get("board_tile"),
@@ -118,6 +118,7 @@ def register_series(conn: sqlite3.Connection, series: list[dict]) -> None:
                 0, s.get("note", ""),
                 s.get("role", "core"), s.get("policy"), s.get("store"), s.get("adapter"),
                 s.get("breaks"), int(bool(s.get("system_of_record", False))),
+                s.get("license"),
             ),
         )
     conn.commit()

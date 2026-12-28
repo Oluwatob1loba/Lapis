@@ -679,8 +679,10 @@ def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
             "text": rule["text"], "evidence": ev, "history": hist,
             "rule_sha256": r["rule_sha256"],
         })
+    from . import library as library_mod
     from . import objects as objects_mod
     object_index = objects_mod.object_index()
+    library_mod.export_library(conn, out_dir)
     rates_doc = {}
     rates_path = out_dir / "rates.json"
     if rates_path.exists():
@@ -718,6 +720,10 @@ def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
     (out_dir / "benchmarks.json").write_text(
         json.dumps({"generated_at": utcnow(), "vintage_policy": benchmarks.VINTAGE_NOTE, "rules": bench},
                    ensure_ascii=False, indent=1), encoding="utf-8")
+
+    # Labels, flags and counts only; RTDSM vintage values stay local (04_US.md section 9).
+    revisions = rules_mod.revision_summary(conn, as_of)["public"]
+    (out_dir / "revisions.json").write_text(json.dumps(revisions, ensure_ascii=False, indent=1), encoding="utf-8")
 
     graph_out = graph.export_graph(conn)
     (out_dir / "graph.json").write_text(json.dumps(graph_out, ensure_ascii=False, indent=1), encoding="utf-8")

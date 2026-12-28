@@ -11,6 +11,7 @@ from .config import TODAY, connect, core_series, init_db, load_series, period_en
 
 TREASURY_START = 2005
 BLS_START = 2005
+RTDSM_SERIES = {"US.S1.GDP_REAL", "US.S1.PAYROLLS", "US.S1.UNRATE", "US.S3.CPI_CORE"}
 
 # Step 4 primary routes: registry series id -> parsed source key.
 H41_SERIES = {
@@ -140,6 +141,40 @@ def _store_chunks(conn, sid, chunks, run_id, cal=None, meta=None) -> int:
             rows.append((obs_date, pub, float(value), status, footnote, basis))
             existing[obs_date] = (pub, basis, float(value))
         n += store.put_observations(conn, sid, rows, "raw", snap, run_id, "raw")
+    return n
+
+
+def _store_rtdsm_chunks(conn, sid, chunks, run_id) -> int:
+    """Append-only vintage rows, origin='rtdsm'. Change-only rows are already deduplicated."""
+    existing = {
+        (r["obs_date"], r["published_at"])
+        for r in conn.execute(
+            "SELECT obs_date, published_at FROM observation WHERE series_id=? AND origin='rtdsm'", (sid,))
+    }
+    n = 0
+    for ch in chunks:
+        snap = store.save_snapshot(conn, sid, ch["endpoint"], ch["url"], ch["content"],
+                                   ch["ctype"], ch["status"], run_id)
+        rows = [r for r in ch["rows"] if (r[0], r[1]) not in existing]
+        n += store.put_observations(conn, sid, rows, "rtdsm", snap, run_id, "raw", "assumed")
+        existing.update((r[0], r[1]) for r in rows)
+    return n
+
+
+def _store_dol_history_chunks(conn, sid, chunks, run_id) -> int:
+    """Append-only DOL national SA claims history, origin='dol_history'."""
+    existing = {
+        (r["obs_date"], r["published_at"])
+        for r in conn.execute(
+            "SELECT obs_date, published_at FROM observation WHERE series_id=? AND origin='dol_history'", (sid,))
+    }
+    n = 0
+    for ch in chunks:
+        snap = store.save_snapshot(conn, sid, ch["endpoint"], ch["url"], ch["content"],
+                                   ch["ctype"], ch["status"], run_id)
+        rows = [r for r in ch["rows"] if (r[0], r[1]) not in existing]
+        n += store.put_observations(conn, sid, rows, "dol_history", snap, run_id, "raw", "assumed")
+        existing.update((r[0], r[1]) for r in rows)
     return n
 
 
@@ -287,9 +322,27 @@ def fetch_all(conn: sqlite3.Connection, only: set[str] | None = None) -> dict:
             for s in effr_group:
                 errors[s["id"]] = adapters.redact(str(e))[:200]
 
+    # DOL national seasonally adjusted initial claims history (OPEN-R01).
+    if any(s["id"] == "US.S2.CLAIMS_DOL" for s in series):
+        try:
+            chunks = adapters.fetch_dol_claims_history()
+            n = _store_dol_history_chunks(conn, "US.S2.CLAIMS_DOL", chunks, run_id)
+            summary["US.S2.CLAIMS_DOL:dol_history"] = n
+            total += n
+        except Exception as e:  # noqa: BLE001
+            errors["US.S2.CLAIMS_DOL:dol_history"] = adapters.redact(str(e))[:200]
+
     for s in series:
         sid = s["id"]
         adapter = s.get("adapter")
+        if sid in RTDSM_SERIES:
+            try:
+                chunks = adapters.fetch_rtdsm(sid)
+                n = _store_rtdsm_chunks(conn, sid, chunks, run_id)
+                summary[f"{sid}:rtdsm"] = n
+                total += n
+            except Exception as e:  # noqa: BLE001
+                errors[f"{sid}:rtdsm"] = adapters.redact(str(e))[:200]
         if adapter in ("treasury_nominal", "treasury_real", "acm"):
             continue
         try:

@@ -19,3 +19,37 @@ planned_legs = [
   "OPEC output",
   "Futures curve (missing)",
 ]
+
+engines = [
+  { name = "What-if lab", does = "Move world supply and world use. The stock change follows by subtraction, with the unmeasured part shown. No price is computed." },
+  { name = "Stocks against usual", does = "US stocks this week against the same week in past years, without 2020." },
+  { name = "Split", does = "Supply by region and use by region." },
+  { name = "Time and revisions", does = "Price, supply, use and stocks." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "Oil"
+anchor = "gl.oil"
+loop = "A high price brings new wells and smaller cars, but only after years."
+columns = [
+  ["gl.supply", "cn.gdp", "gl.activity", "us.usd", "gl.spare"],
+  ["gl.demand"],
+  ["gl.stocks"],
+  ["gl.oil"],
+  ["us.energy", "ng.oilusd", "ng.fuel", "cn.ppi", "cn.imports"],
+]
+links = ["gl.oil>us.energy", "gl.oil>cn.imports", "gl.oil>cn.ppi", "cn.gdp>gl.demand", "gl.oil>ng.oilusd", "gl.oil>ng.fuel", "gl.activity>gl.demand", "gl.supply>gl.stocks", "gl.demand>gl.stocks", "gl.stocks>gl.oil", "gl.supply>gl.oil", "gl.demand>gl.oil", "gl.spare>gl.oil", "us.usd>gl.oil"]
+not_drawn = []
+kept_off = ["Oil price to total inflation anywhere."]
+
+[map.lights]
+q1 = ["gl.oil", "gl.stocks", "gl.supply", "gl.demand", "gl.spare", "us.usd", "us.energy", "cn.imports", "cn.ppi", "ng.oilusd", "ng.fuel"]
+q2 = ["gl.oil", "gl.stocks", "gl.supply", "gl.demand", "gl.spare", "us.usd"]
+q3 = ["gl.oil", "us.energy", "cn.imports", "cn.ppi", "ng.oilusd", "ng.fuel"]
+q4 = ["gl.oil", "gl.stocks", "gl.supply", "gl.demand", "gl.spare", "us.usd"]
+q5 = ["cn.gdp", "gl.activity", "gl.demand", "gl.oil", "gl.spare", "gl.stocks", "gl.supply", "us.usd"]
+q6 = ["gl.oil", "gl.supply", "cn.gdp", "gl.activity", "gl.spare", "gl.demand", "gl.stocks", "ng.oilusd", "ng.fuel", "cn.ppi", "cn.imports", "us.usd"]
+q7 = ["cn.imports", "cn.ppi", "gl.oil", "ng.fuel", "ng.oilusd", "us.energy"]
+q8 = ["cn.gdp", "cn.imports", "cn.ppi", "gl.activity", "gl.demand", "gl.oil", "gl.spare", "gl.stocks", "gl.supply", "ng.fuel", "ng.oilusd", "us.energy", "us.usd"]

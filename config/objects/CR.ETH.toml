@@ -24,3 +24,34 @@ planned_legs = [
   "90-day correlations with real 10-year yield, broad dollar, net liquidity",
   "Dated events list",
 ]
+
+engines = [
+  { name = "What-if lab", does = "Move price, new coins and burned coins. Supply growth and market value follow." },
+  { name = "Time and revisions", does = "Price, addresses, fees and burn, with the correlation to US readings and its range." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "Ether"
+anchor = "cr.eprice"
+loop = "A rising price draws in users, whose fees destroy more ether."
+columns = [
+  ["us.usd", "us.real", "us.netliq", "cr.euse", "cr.enew"],
+  ["cr.eburn"],
+  ["cr.eprice", "cr.esupply"],
+  ["cr.ecap"],
+]
+links = ["us.netliq>us.real", "us.real>cr.eprice", "us.usd>cr.eprice", "us.netliq>cr.eprice", "cr.euse>cr.eprice", "cr.euse>cr.eburn", "cr.eburn>cr.esupply", "cr.enew>cr.esupply", "cr.eprice>cr.ecap", "cr.esupply>cr.ecap"]
+not_drawn = []
+kept_off = ["Dollar coins as an input. They are never used."]
+
+[map.lights]
+q1 = ["cr.eprice", "us.real", "us.usd", "us.netliq", "cr.euse", "cr.ecap"]
+q2 = ["cr.eprice", "us.real", "us.usd", "us.netliq", "cr.euse"]
+q3 = ["cr.eprice", "cr.ecap"]
+q4 = ["cr.eprice", "us.real", "us.usd", "us.netliq", "cr.euse"]
+q5 = ["cr.eprice", "cr.euse", "us.netliq", "us.real", "us.usd"]
+q6 = ["cr.eprice", "cr.euse", "cr.enew", "cr.eburn", "cr.esupply", "cr.ecap", "us.usd", "us.real"]
+q7 = ["cr.ecap", "cr.eprice"]
+q8 = ["cr.ecap", "cr.eprice", "cr.euse", "us.netliq", "us.real", "us.usd"]

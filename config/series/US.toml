@@ -22,6 +22,7 @@ adapter = "bea_gdp"
 revision_class = "benchmark"
 vintage_mode = "archive"
 vintage_source = "philfed_rtdsm:ROUTPUT"
+license = "local_only"
 note = "Needs BEA_API_KEY. Missing when no key is set."
 
 [[series]]
@@ -43,6 +44,7 @@ adapter = "bls"
 revision_class = "benchmark"
 vintage_mode = "archive"
 vintage_source = "philfed_rtdsm:EMPLOY"
+license = "local_only"
 note = "Level; 3-month average change computed in the rule."
 
 [[series]]
@@ -64,6 +66,7 @@ adapter = "bls"
 revision_class = "routine"
 vintage_mode = "archive"
 vintage_source = "philfed_rtdsm:RUC"
+license = "local_only"
 note = ""
 
 [[series]]
@@ -108,6 +111,7 @@ adapter = "bls"
 revision_class = "routine"
 vintage_mode = "archive"
 vintage_source = "philfed_rtdsm:PCPIX"
+license = "local_only"
 note = "SA index. y/y and 3-month annualized computed in the rule."
 
 [[series]]

@@ -83,26 +83,28 @@ def test_object_page():
 
 
 def test_first_screen(browser_page):
+    # 01_UIUX_SPEC.md section 2: first screen is headline, map and card; the eight tiles follow.
     page, errors = browser_page
     assert not errors, errors
-    boxes = page.locator(".eight-row").evaluate_all("els => els.map(e => e.getBoundingClientRect().bottom)")
-    assert len(boxes) == 8 and max(boxes) <= 800, boxes
+    assert page.locator(".map-band .headline").count() == 1
+    assert page.locator(".map-frame .node").count() >= 7
+    rail = page.locator(".rail").bounding_box()
+    assert rail and rail["y"] < 800, rail
+    assert page.locator(".eight-row").count() == 8
     page.set_viewport_size({"width": 420, "height": 900})
     page.wait_for_timeout(150)
     head = page.locator(".obj-header").bounding_box()
-    visible = page.locator(".eight-row").evaluate_all(
-        "els => els.filter(e => e.getBoundingClientRect().top < 900).length")
-    assert head and head["y"] < 900 and visible >= 5, (head, visible)
+    assert head and head["y"] < 2400
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
     page.set_viewport_size({"width": 1280, "height": 800})
 
 
 def test_word_budget(browser_page):
+    # Replaced by card-part length limits (LAPIS_UIUX_RETURN 03 section 6).
     page, _ = browser_page
-    text = page.locator(".object-page").inner_text()
-    words = len(text.split())
-    assert words <= 805, words  # 700 plus 15% tolerance in 03_EXPERIENCE_SPEC.md
-    assert words <= 700, f"visible words {words} above the 700 budget"
+    paras = page.locator(".rail p").all_inner_texts()
+    assert paras and len(paras[0].split()) <= 32, paras[:2]
+    assert len(paras[1].split()) <= 38, paras[:2]
 
 
 def test_states():

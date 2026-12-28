@@ -20,3 +20,33 @@ planned_legs = [
   "Earnings and valuation (missing: terms)",
   "Credit spreads (missing: terms)",
 ]
+
+engines = [
+  { name = "Time and revisions", does = "The five parent readings on one time axis. No total is made." },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "What US companies face"
+anchor = "us.profits"
+loop = "Companies' own hiring and building are part of the growth that feeds their profits."
+columns = [
+  ["us.infl", "us.output", "us.real", "us.policy"],
+  ["us.wages", "us.y10"],
+  ["us.loans", "us.usd"],
+  ["us.profits"],
+  ["us.shares"],
+]
+links = ["us.output>us.infl", "us.output>us.policy", "us.output>us.profits", "us.wages>us.profits", "us.infl>us.policy", "us.real>us.y10", "us.y10>us.loans", "us.loans>us.profits", "us.real>us.shares", "us.profits>us.shares", "us.usd>us.profits", "us.y10>us.usd"]
+not_drawn = []
+kept_off = ["Any fair price, ratio or total score."]
+
+[map.lights]
+q1 = ["us.profits", "us.output", "us.wages", "us.loans", "us.usd", "us.shares"]
+q2 = ["us.profits", "us.output", "us.wages", "us.loans", "us.usd"]
+q3 = ["us.profits", "us.shares"]
+q4 = ["us.profits", "us.output", "us.wages", "us.loans", "us.usd"]
+q5 = ["us.loans", "us.output", "us.profits", "us.real", "us.usd", "us.wages", "us.y10"]
+q6 = ["us.profits", "us.loans", "us.shares", "us.output", "us.real", "us.y10", "us.usd"]
+q7 = ["us.profits", "us.shares"]
+q8 = ["us.loans", "us.output", "us.profits", "us.real", "us.shares", "us.usd", "us.wages", "us.y10"]

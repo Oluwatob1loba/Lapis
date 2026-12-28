@@ -17,3 +17,28 @@ planned_legs = [
   "CPI yearly rate method, December 2025",
   "Policy rate reset, September 2026",
 ]
+
+engines = [
+  { name = "Timeline", does = "Six breaks on one line. Pick one to see each affected chart before and after, and what may not be compared." },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "When Nigeria's numbers changed meaning"
+anchor = ""
+loop = ""
+columns = [
+]
+links = []
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = []
+q2 = []
+q3 = []
+q4 = []
+q5 = []
+q6 = []
+q7 = []
+q8 = []

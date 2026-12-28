@@ -8,6 +8,7 @@
   import Board from "./components/Board.svelte";
   import PlaceHome from "./components/PlaceHome.svelte";
   import NotBuilt from "./components/NotBuilt.svelte";
+  import MapSection from "./components/map/MapSection.svelte";
   import ObjectPage from "./components/object/ObjectPage.svelte";
   import MethodPage from "./components/MethodPage.svelte";
   import RulesPage from "./components/RulesPage.svelte";
@@ -28,6 +29,7 @@
   let loading = $state(true);
   let series = $state(null);
   let seq = 0;
+  let onceScroll = null;
 
   let menuOpen = $state(false);
   let refOpen = $state(false);
@@ -40,6 +42,7 @@
   let pins = $state([]);
 
   let crumbs = $derived(breadcrumb(route));
+  let holdNode = $derived(route.query?.startsWith("node=") ? route.query.slice(5) : null);
   let showHelp = $derived(!helpClosed && (route.kind === "board" || route.kind === "object"));
   let annotate = $derived(data?.glossary ? makeAnnotator(data.glossary.terms) : (s) => String(s ?? ""));
   let generatedAt = $derived(
@@ -70,6 +73,7 @@
 
   async function loadRoute(res) {
     const my = ++seq;
+    if (onceScroll) { window.removeEventListener("scroll", onceScroll); onceScroll = null; }
     route = res;
     data = null;
     series = null;
@@ -88,17 +92,19 @@
       } else if (res.kind === "home") {
         out = await api.loadHome();
       } else if (res.kind === "object") {
-        const liveMap = await api.loadLive();
+        const [liveMap, library] = await Promise.all([api.loadLive(), api.loadLibrary()]);
         let entry = liveMap[res.id] || null;
         if (!entry) {
           const idx = await api.loadNotBuilt();
           entry = idx.index.find((o) => o.id === res.id) || null;
         }
-        out = { entry };
+        out = { entry, library };
         if (entry && entry.state === "live") {
           const first = await api.loadObjectFirstScreen(res.id);
           out = { ...out, glossary: first.glossary, obj: first.obj };
-          api.loadObjectDetail(res.id).then((det) => {
+          // Detail payload (compare tabs and auctions) loads after the first screen,
+          // so the first load stays under 300 KB on every route.
+          const detail = () => api.loadObjectDetail(res.id).then((det) => {
             if (my === seq && data?.obj) {
               data = {
                 ...data,
@@ -106,6 +112,9 @@
               };
             }
           }).catch(() => {});
+          setTimeout(detail, 1500);
+          onceScroll = () => { detail(); window.removeEventListener("scroll", onceScroll); };
+          window.addEventListener("scroll", onceScroll, { passive: true });
         }
       } else if (res.kind === "reference") {
         if (res.ref === "rules") out = await api.loadRules();
@@ -244,8 +253,11 @@
         </button>
       </div>
       {#if data.entry.state === "live" && data.obj}
-        <ObjectPage obj={data.obj} seriesMap={{}} />
+        <ObjectPage obj={data.obj} seriesMap={{}} library={data.library} {holdNode} />
       {:else}
+        {#if data.library?.pages?.[data.entry.id]}
+          <MapSection map={data.library.pages[data.entry.id]} library={data.library} {holdNode} />
+        {/if}
         <NotBuilt obj={data.entry} />
       {/if}
     {:else}

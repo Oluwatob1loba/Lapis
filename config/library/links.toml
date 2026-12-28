@@ -1,0 +1,2387 @@
+# Shared line library for all 27 maps. Built from maps.json, example values removed.
+# edge_id and claim_ref point to the one register in config/graph/edges.yaml and claims/.
+version = 3
+
+[[link]]
+id = "us.policy>us.spending"
+from_node = "us.policy"
+to_node = "us.spending"
+sign = -1
+kind = "hypothesis"
+why = "Dearer loans make waiting more rewarding than spending."
+wrong_if = "Spending grows faster in most years after a rate rise."
+can_fool_you = "The Fed raises rates when spending is already fast."
+lag = "6 to 18 months"
+basis = "spec 04 s2, split"
+status = "in_spec"
+
+[[link]]
+id = "us.policy>us.invest"
+from_node = "us.policy"
+to_node = "us.invest"
+sign = -1
+kind = "hypothesis"
+why = "Projects that paid at a lower rate no longer do."
+wrong_if = "Building rises in most years after a rate rise."
+can_fool_you = "Tax changes and new technology move investment too."
+lag = "6 to 18 months"
+basis = "spec 04 s2, split"
+status = "in_spec"
+
+[[link]]
+id = "us.spending>us.output"
+from_node = "us.spending"
+to_node = "us.output"
+sign = 1
+kind = "identity"
+why = "Output is spending by households, firms and government, plus trade."
+wrong_if = "Cannot be wrong as a sum."
+lag = "0"
+basis = "spec 04 s2"
+status = "in_spec"
+
+[[link]]
+id = "us.invest>us.output"
+from_node = "us.invest"
+to_node = "us.output"
+sign = 1
+kind = "identity"
+why = "Investment is one part of the same sum."
+wrong_if = "Cannot be wrong as a sum."
+lag = "0"
+basis = "spec 04 s2"
+status = "in_spec"
+
+[[link]]
+id = "us.trade>us.output"
+from_node = "us.trade"
+to_node = "us.output"
+sign = 1
+kind = "identity"
+why = "Exports minus imports is the last part of the sum."
+wrong_if = "Cannot be wrong as a sum."
+lag = "0"
+basis = "spec 04 s2"
+status = "in_spec"
+
+[[link]]
+id = "us.output>us.payrolls"
+from_node = "us.output"
+to_node = "us.payrolls"
+sign = 1
+kind = "hypothesis"
+why = "Firms add staff when orders outrun the hands they have."
+wrong_if = "Hiring slows in most quarters after output speeds up."
+can_fool_you = "Output per hour can rise instead of hiring."
+lag = "1 to 2 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.payrolls>us.slack"
+from_node = "us.payrolls"
+to_node = "us.slack"
+sign = -1
+kind = "hypothesis"
+why = "New jobs take people off the unemployment count."
+wrong_if = "Unemployment rises in most spells of faster hiring."
+can_fool_you = "More people can start looking at the same time, which lifts the rate."
+lag = "0"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.claims>us.slack"
+from_node = "us.claims"
+to_node = "us.slack"
+sign = 1
+kind = "hypothesis"
+why = "People who lose jobs file first and are counted as unemployed next."
+wrong_if = "Unemployment falls in most spells of rising claims."
+can_fool_you = "Many who lose work never file."
+lag = "1 to 2 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.payrolls>us.spending"
+from_node = "us.payrolls"
+to_node = "us.spending"
+sign = 1
+kind = "hypothesis"
+why = "More pay packets fund more spending."
+wrong_if = "Spending slows in most spells of faster hiring."
+can_fool_you = "Savings and credit can carry spending for a while."
+lag = "0 to 3 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.slack>us.wages"
+from_node = "us.slack"
+to_node = "us.wages"
+sign = -1
+kind = "hypothesis"
+why = "When few people are looking, firms bid up pay."
+wrong_if = "Pay slows in most spells of falling unemployment."
+can_fool_you = "This link has been loose for long stretches."
+lag = "2 to 4 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.output>us.infl"
+from_node = "us.output"
+to_node = "us.infl"
+sign = 1
+kind = "hypothesis"
+why = "Activity above its trend raises demand and pay, which reaches prices with a delay."
+wrong_if = "Core inflation is the same or lower six months after most fast-growth spells."
+can_fool_you = "Oil, shipping and harvest shocks move prices with no change in demand."
+lag = "6 months"
+basis = "card E09"
+status = "in_spec"
+edge_id = "E09"
+claim_ref = "E09"
+
+[[link]]
+id = "us.output>us.policy"
+from_node = "us.output"
+to_node = "us.policy"
+sign = 1
+kind = "hypothesis"
+why = "The Fed is charged with both jobs and stable prices, so fast growth gives it room to raise rates."
+wrong_if = "The Fed cuts through most fast-growth spells."
+can_fool_you = "The Fed also reacts to stress in markets."
+lag = "not claimed"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.output>us.profits"
+from_node = "us.output"
+to_node = "us.profits"
+sign = 1
+kind = "hypothesis"
+why = "More sales spread fixed costs over more units."
+wrong_if = "Profits fall in most years of faster growth."
+can_fool_you = "Pay and interest can rise faster than sales."
+lag = "0 to 2 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.wages>us.services"
+from_node = "us.wages"
+to_node = "us.services"
+sign = 1
+kind = "hypothesis"
+why = "Services are mostly labour, so pay passes into their prices."
+wrong_if = "Service prices slow in most spells of faster pay growth."
+can_fool_you = "Output per hour can absorb the cost."
+lag = "6 months"
+basis = "spec 04 s3"
+status = "in_spec"
+
+[[link]]
+id = "us.wages>us.profits"
+from_node = "us.wages"
+to_node = "us.profits"
+sign = -1
+kind = "hypothesis"
+why = "Pay is the largest cost for most firms."
+wrong_if = "Profits rise in most spells of faster pay growth."
+can_fool_you = "Workers spend their pay, which also lifts sales."
+lag = "0 to 2 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.services>us.infl"
+from_node = "us.services"
+to_node = "us.infl"
+sign = 1
+kind = "identity"
+why = "Services are part of the core basket."
+wrong_if = "Cannot be wrong. It is a weight times a price."
+lag = "0"
+basis = "spec 04 s3"
+status = "in_spec"
+
+[[link]]
+id = "us.goods>us.infl"
+from_node = "us.goods"
+to_node = "us.infl"
+sign = 1
+kind = "identity"
+why = "Goods are part of the core basket."
+wrong_if = "Cannot be wrong. It is a weight times a price."
+lag = "0"
+basis = "spec 04 s3"
+status = "in_spec"
+
+[[link]]
+id = "us.shelter>us.infl"
+from_node = "us.shelter"
+to_node = "us.infl"
+sign = 1
+kind = "identity"
+why = "Housing is the largest single part of the core basket."
+wrong_if = "Cannot be wrong. It is a weight times a price."
+lag = "0"
+basis = "spec 04 s3"
+status = "in_spec"
+
+[[link]]
+id = "us.imports>us.goods"
+from_node = "us.imports"
+to_node = "us.goods"
+sign = 1
+kind = "hypothesis"
+why = "Many goods on US shelves are made abroad."
+wrong_if = "Goods prices fall in most spells of rising import prices."
+can_fool_you = "Shops can take the cost out of their margin."
+lag = "3 to 9 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "gl.oil>us.energy"
+from_node = "gl.oil"
+to_node = "us.energy"
+sign = 1
+kind = "hypothesis"
+why = "Petrol is refined oil. The pump follows the barrel."
+wrong_if = "Pump prices fall in most months when oil rises."
+can_fool_you = "Refinery outages and taxes."
+lag = "0 to 2 months"
+basis = "spec 04 s3"
+status = "in_spec"
+
+[[link]]
+id = "us.infl>us.policy"
+from_node = "us.infl"
+to_node = "us.policy"
+sign = 1
+kind = "hypothesis"
+why = "When prices rise too fast, the Fed raises the cost of borrowing to slow spending."
+wrong_if = "Rates fall in most spells of rising core inflation."
+can_fool_you = "The Fed looks ahead, so it can move first."
+lag = "not claimed"
+basis = "spec 04 s4"
+status = "in_spec"
+
+[[link]]
+id = "us.infl>us.be"
+from_node = "us.infl"
+to_node = "us.be"
+sign = 1
+kind = "hypothesis"
+why = "Inflation that lasts pulls expected inflation up with it."
+wrong_if = "The inflation part falls, or moves less than 5 basis points, in most such episodes."
+can_fool_you = "Oil prices, and a risk charge inside the inflation part."
+lag = "6 months"
+basis = "card E11"
+status = "in_spec"
+edge_id = "E11"
+claim_ref = "E11"
+
+[[link]]
+id = "us.infl>us.realgap"
+from_node = "us.infl"
+to_node = "us.realgap"
+sign = -1
+kind = "identity"
+why = "The real rate is the policy rate minus inflation."
+wrong_if = "Cannot be wrong. It is a subtraction."
+lag = "0"
+basis = "card E01"
+status = "in_spec"
+edge_id = "E01"
+
+[[link]]
+id = "us.policy>us.realgap"
+from_node = "us.policy"
+to_node = "us.realgap"
+sign = 1
+kind = "identity"
+why = "The real rate is the policy rate minus inflation."
+wrong_if = "Cannot be wrong. It is a subtraction."
+lag = "0"
+basis = "card E01"
+status = "in_spec"
+edge_id = "E01"
+
+[[link]]
+id = "us.policy>us.y2"
+from_node = "us.policy"
+to_node = "us.y2"
+sign = 1
+kind = "hypothesis"
+why = "The 2-year prices the expected Fed rate, so a lasting move shifts it too."
+wrong_if = "The 2-year moves the other way, or less than 25 basis points, for a 100 point Fed move."
+can_fool_you = "Fed speeches can move the 2-year before the Fed acts."
+lag = "3 months"
+basis = "card E07"
+status = "in_spec"
+edge_id = "E07"
+claim_ref = "E07"
+
+[[link]]
+id = "us.policy>us.path"
+from_node = "us.policy"
+to_node = "us.path"
+sign = 1
+kind = "hypothesis"
+why = "Today's rate is the first link in the chain of expected short rates."
+wrong_if = "The expected path falls in most spells when the Fed raises."
+can_fool_you = "A rise seen as a mistake can lower the later part of the path."
+lag = "0"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.policy>us.rrp"
+from_node = "us.policy"
+to_node = "us.rrp"
+sign = 1
+kind = "hypothesis"
+why = "The Fed raises what it pays for parked cash along with its main rate."
+wrong_if = "Parked cash falls in most spells of rising rates."
+can_fool_you = "The amount of short bills on offer matters more in some years."
+lag = "not claimed"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.assets>us.reserves"
+from_node = "us.assets"
+to_node = "us.reserves"
+sign = 1
+kind = "identity"
+why = "The Fed pays for assets by crediting banks. Other things equal, reserves rise one for one."
+wrong_if = "Cannot be wrong, other things equal."
+lag = "0"
+basis = "spec 04 s5"
+status = "in_spec"
+
+[[link]]
+id = "us.fedhold>us.assets"
+from_node = "us.fedhold"
+to_node = "us.assets"
+sign = 1
+kind = "identity"
+why = "Government bonds are part of what the Fed owns."
+wrong_if = "Cannot be wrong as a sum."
+lag = "0"
+basis = "spec 04 s5"
+status = "in_spec"
+
+[[link]]
+id = "us.mbs>us.assets"
+from_node = "us.mbs"
+to_node = "us.assets"
+sign = 1
+kind = "identity"
+why = "Housing bonds are part of what the Fed owns."
+wrong_if = "Cannot be wrong as a sum."
+lag = "0"
+basis = "spec 04 s5"
+status = "in_spec"
+
+[[link]]
+id = "us.tga>us.reserves"
+from_node = "us.tga"
+to_node = "us.reserves"
+sign = -1
+kind = "identity"
+why = "Tax paid to the Treasury leaves the banks. Other things equal, reserves fall one for one."
+wrong_if = "Cannot be wrong, other things equal."
+lag = "0"
+basis = "spec 04 s5"
+status = "in_spec"
+
+[[link]]
+id = "us.rrp>us.reserves"
+from_node = "us.rrp"
+to_node = "us.reserves"
+sign = -1
+kind = "identity"
+why = "Cash parked at the Fed is not in the banks."
+wrong_if = "Cannot be wrong, other things equal."
+lag = "0"
+basis = "spec 04 s5"
+status = "in_spec"
+
+[[link]]
+id = "us.assets>us.netliq"
+from_node = "us.assets"
+to_node = "us.netliq"
+sign = 1
+kind = "identity"
+why = "Net liquidity is assets minus the two cash balances."
+wrong_if = "Cannot be wrong. It is a definition."
+lag = "0"
+basis = "card E02"
+status = "in_spec"
+edge_id = "E02"
+
+[[link]]
+id = "us.tga>us.netliq"
+from_node = "us.tga"
+to_node = "us.netliq"
+sign = -1
+kind = "identity"
+why = "Net liquidity is assets minus the two cash balances."
+wrong_if = "Cannot be wrong. It is a definition."
+lag = "0"
+basis = "card E02"
+status = "in_spec"
+edge_id = "E02"
+
+[[link]]
+id = "us.rrp>us.netliq"
+from_node = "us.rrp"
+to_node = "us.netliq"
+sign = -1
+kind = "identity"
+why = "Net liquidity is assets minus the two cash balances."
+wrong_if = "Cannot be wrong. It is a definition."
+lag = "0"
+basis = "card E02"
+status = "in_spec"
+edge_id = "E02"
+
+[[link]]
+id = "us.netliq>us.real"
+from_node = "us.netliq"
+to_node = "us.real"
+sign = -1
+kind = "hypothesis"
+why = "More cash between banks and investors lowers the pay they ask for."
+wrong_if = "The real part rises, or moves less than 5 basis points, in most such episodes."
+can_fool_you = "Treasury cash moves for tax reasons, not policy."
+lag = "3 months"
+basis = "card E10"
+status = "in_spec"
+edge_id = "E10"
+claim_ref = "E10"
+
+[[link]]
+id = "us.fedhold>us.tp"
+from_node = "us.fedhold"
+to_node = "us.tp"
+sign = -1
+kind = "hypothesis"
+why = "Fed holdings leave fewer long bonds for everyone else, which lowers the extra pay they ask for."
+wrong_if = "The premium rises in most spells of Fed purchases."
+can_fool_you = "Purchases are announced early, so prices move before holdings do."
+lag = "not claimed"
+basis = "spec 04 s5"
+status = "in_spec"
+reading = [["Federal Reserve note, 2017", "https://www.federalreserve.gov/econres/notes/feds-notes/effect-of-the-federal-reserves-securities-holdings-on-longer-term-interest-rates-20170420.htm"]]
+
+[[link]]
+id = "us.foreign>us.tp"
+from_node = "us.foreign"
+to_node = "us.tp"
+sign = -1
+kind = "hypothesis"
+why = "Steady takers from abroad absorb part of the supply."
+wrong_if = "The premium falls in most spells when foreign holdings drop."
+can_fool_you = "The total also moves with bond prices."
+lag = "not claimed"
+basis = "spec 04 s1"
+status = "in_spec"
+
+[[link]]
+id = "us.supply>us.tp"
+from_node = "us.supply"
+to_node = "us.tp"
+sign = 1
+kind = "hypothesis"
+why = "More long bonds to hold means more risk to carry, so investors ask for more pay."
+wrong_if = "The premium falls in most spells of rising long-bond supply."
+can_fool_you = "Supply often rises in recessions, when fear pulls yields down."
+lag = "not claimed"
+basis = "spec 04 s1"
+status = "in_spec"
+reading = [["Budget office working paper, October 2026", "https://www.cbo.gov/system/files/2026-10/62759-Treasury-Duration-Supply.pdf"]]
+
+[[link]]
+id = "us.y2>us.y10"
+from_node = "us.y2"
+to_node = "us.y10"
+sign = 1
+kind = "hypothesis"
+why = "A move in the 2-year changes the first part of the 10-year's expected path."
+wrong_if = "The 10-year falls, or moves by more, in most such episodes."
+can_fool_you = "A term premium shock moves the 10-year alone."
+lag = "3 months"
+basis = "card E08"
+status = "in_spec"
+edge_id = "E08"
+claim_ref = "E08"
+
+[[link]]
+id = "us.path>us.y10"
+from_node = "us.path"
+to_node = "us.y10"
+sign = 1
+kind = "identity"
+why = "Expected path plus term premium gives the yield, inside the model."
+wrong_if = "Cannot be wrong as a sum. The split is an estimate."
+lag = "0"
+basis = "spec 04 s1"
+status = "in_spec"
+
+[[link]]
+id = "us.tp>us.y10"
+from_node = "us.tp"
+to_node = "us.y10"
+sign = 1
+kind = "identity"
+why = "Expected path plus term premium gives the yield, inside the model."
+wrong_if = "Cannot be wrong as a sum. The split is an estimate."
+lag = "0"
+basis = "spec 04 s1"
+status = "in_spec"
+
+[[link]]
+id = "us.be>us.y10"
+from_node = "us.be"
+to_node = "us.y10"
+sign = 1
+kind = "identity"
+why = "Real part plus inflation part gives the yield."
+wrong_if = "Cannot be wrong. It is a definition."
+lag = "0"
+basis = "card E03"
+status = "in_spec"
+edge_id = "E03"
+
+[[link]]
+id = "us.real>us.y10"
+from_node = "us.real"
+to_node = "us.y10"
+sign = 1
+kind = "identity"
+why = "Real part plus inflation part gives the yield."
+wrong_if = "Cannot be wrong. It is a definition."
+lag = "0"
+basis = "card E03"
+status = "in_spec"
+edge_id = "E03"
+
+[[link]]
+id = "us.y2>us.curve"
+from_node = "us.y2"
+to_node = "us.curve"
+sign = -1
+kind = "identity"
+why = "The gap is the 10-year minus the 2-year."
+wrong_if = "Cannot be wrong. It is a subtraction."
+lag = "0"
+basis = "card E04"
+status = "in_spec"
+edge_id = "E04"
+
+[[link]]
+id = "us.y10>us.curve"
+from_node = "us.y10"
+to_node = "us.curve"
+sign = 1
+kind = "identity"
+why = "The gap is the 10-year minus the 2-year."
+wrong_if = "Cannot be wrong. It is a subtraction."
+lag = "0"
+basis = "card E04"
+status = "in_spec"
+edge_id = "E04"
+
+[[link]]
+id = "us.curve>us.rec"
+from_node = "us.curve"
+to_node = "us.rec"
+sign = -1
+kind = "hypothesis"
+why = "A gap below zero points to tight policy and slower expected growth."
+wrong_if = "No recession starts within 24 months of an inversion."
+can_fool_you = "The delay varies widely, and there are very few cases."
+lag = "up to 24 months"
+basis = "card E12"
+status = "in_spec"
+edge_id = "E12"
+claim_ref = "E12"
+
+[[link]]
+id = "us.y10>us.loans"
+from_node = "us.y10"
+to_node = "us.loans"
+sign = 1
+kind = "hypothesis"
+why = "Lenders price long loans from the safe 10-year yield, plus extra for risk."
+wrong_if = "Loan rates fall in most spells when the 10-year rises."
+can_fool_you = "The extra charge for risk can shrink at the same time."
+lag = "0 to 1 month"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.loans>us.invest"
+from_node = "us.loans"
+to_node = "us.invest"
+sign = -1
+kind = "hypothesis"
+why = "A dearer loan removes projects that only just paid."
+wrong_if = "Building rises in most spells of rising loan rates."
+can_fool_you = "Firms with cash do not need the loan."
+lag = "2 to 6 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.loans>us.profits"
+from_node = "us.loans"
+to_node = "us.profits"
+sign = -1
+kind = "hypothesis"
+why = "Interest is a cost paid before profit."
+wrong_if = "Profits rise in most spells of rising loan rates."
+can_fool_you = "Much company debt is fixed for years."
+lag = "1 to 3 years"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.real>us.shares"
+from_node = "us.real"
+to_node = "us.shares"
+sign = -1
+kind = "hypothesis"
+why = "A higher safe real yield makes future profits worth less today."
+wrong_if = "Share values rise against profits in most spells of rising real yields."
+can_fool_you = "Yields often rise when growth is fast, which also lifts profits."
+lag = "0"
+basis = "spec 04 s7"
+status = "in_spec"
+
+[[link]]
+id = "us.profits>us.shares"
+from_node = "us.profits"
+to_node = "us.shares"
+sign = 1
+kind = "hypothesis"
+why = "A share is a claim on profits."
+wrong_if = "Share values fall in most years of rising profits."
+can_fool_you = "Prices move on expected profits, before the count."
+lag = "not claimed"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.usd>us.profits"
+from_node = "us.usd"
+to_node = "us.profits"
+sign = -1
+kind = "hypothesis"
+why = "Sales made abroad turn into fewer dollars."
+wrong_if = "Profits rise in most spells of a rising dollar."
+can_fool_you = "Imported parts cost less at the same time."
+lag = "0 to 2 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.y10>us.usd"
+from_node = "us.y10"
+to_node = "us.usd"
+sign = 1
+kind = "hypothesis"
+why = "Higher US yields draw savings into dollars."
+wrong_if = "The dollar falls in most spells when US yields rise against others."
+can_fool_you = "Fear lifts the dollar even as US yields fall."
+lag = "0"
+basis = "proposed"
+status = "proposed"
+reading = [["Federal Reserve paper 1194, 2017", "https://federalreserve.gov/econresdata/ifdp/2017/files/ifdp1194.pdf"]]
+
+[[link]]
+id = "us.abroad>us.usd"
+from_node = "us.abroad"
+to_node = "us.usd"
+sign = -1
+kind = "hypothesis"
+why = "If other countries pay more, the reason to hold dollars shrinks."
+wrong_if = "The dollar rises in most spells of rising yields abroad."
+can_fool_you = "Both sides often move together."
+lag = "0"
+basis = "spec 04 s6"
+status = "in_spec"
+
+[[link]]
+id = "us.usd>us.imports"
+from_node = "us.usd"
+to_node = "us.imports"
+sign = -1
+kind = "hypothesis"
+why = "The same foreign price costs fewer dollars."
+wrong_if = "Import prices rise in most spells of a rising dollar."
+can_fool_you = "Many foreign sellers price in dollars and do not adjust."
+lag = "3 to 12 months"
+basis = "spec 04 s6"
+status = "in_spec"
+
+[[link]]
+id = "us.usd>us.trade"
+from_node = "us.usd"
+to_node = "us.trade"
+sign = -1
+kind = "hypothesis"
+why = "US goods cost foreigners more, and foreign goods cost Americans less."
+wrong_if = "The balance improves in most years after the dollar rises."
+can_fool_you = "A slow US economy brings in less at the same time."
+lag = "1 to 2 years"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.trade>us.ca"
+from_node = "us.trade"
+to_node = "us.ca"
+sign = 1
+kind = "identity"
+why = "Trade is the largest part of the current account."
+wrong_if = "Cannot be wrong as a sum."
+lag = "0"
+basis = "spec 04 s6"
+status = "in_spec"
+
+[[link]]
+id = "us.saving>us.ca"
+from_node = "us.saving"
+to_node = "us.ca"
+sign = 1
+kind = "identity"
+why = "The current account equals saving minus investment."
+wrong_if = "Cannot be wrong. It is a definition."
+lag = "0"
+basis = "spec 04 s6"
+status = "in_spec"
+
+[[link]]
+id = "us.invest>us.ca"
+from_node = "us.invest"
+to_node = "us.ca"
+sign = -1
+kind = "identity"
+why = "The current account equals saving minus investment."
+wrong_if = "Cannot be wrong. It is a definition."
+lag = "0"
+basis = "spec 04 s6"
+status = "in_spec"
+
+[[link]]
+id = "us.ca>us.foreign"
+from_node = "us.ca"
+to_node = "us.foreign"
+sign = -1
+kind = "hypothesis"
+why = "A deficit sends dollars abroad, and part of them return as bond holdings."
+wrong_if = "Foreign holdings fall in most years of a wide deficit."
+can_fool_you = "The money can return as shares, factories or loans instead."
+lag = "not claimed"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.rate>cn.bank"
+from_node = "cn.rate"
+to_node = "cn.bank"
+sign = -1
+kind = "hypothesis"
+why = "Lower rates make a loan easier to carry."
+wrong_if = "Lending falls in most spells after a cut."
+can_fool_you = "If no one wants to borrow, a cut does little."
+lag = "3 to 9 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.rrr>cn.bank"
+from_node = "cn.rrr"
+to_node = "cn.bank"
+sign = -1
+kind = "hypothesis"
+why = "A lower lock-up share frees deposits to be lent."
+wrong_if = "Lending falls in most spells after a cut in the share."
+can_fool_you = "Banks may park the freed cash in bonds."
+lag = "3 to 9 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.rate>cn.stance"
+from_node = "cn.rate"
+to_node = "cn.stance"
+sign = -1
+kind = "identity"
+why = "The stance counts tools that moved toward easing. A cut adds one."
+wrong_if = "Cannot be wrong. It is a count."
+lag = "0"
+basis = "spec 05 A7"
+status = "in_spec"
+
+[[link]]
+id = "cn.rrr>cn.stance"
+from_node = "cn.rrr"
+to_node = "cn.stance"
+sign = -1
+kind = "identity"
+why = "The stance counts tools that moved toward easing. A cut adds one."
+wrong_if = "Cannot be wrong. It is a count."
+lag = "0"
+basis = "spec 05 A7"
+status = "in_spec"
+
+[[link]]
+id = "cn.cpi>cn.rate"
+from_node = "cn.cpi"
+to_node = "cn.rate"
+sign = 1
+kind = "hypothesis"
+why = "Rising prices take away room to cut."
+wrong_if = "Rates fall in most spells of rising consumer prices."
+can_fool_you = "The central bank also watches the yuan and bank margins."
+lag = "not claimed"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.bank>cn.flow"
+from_node = "cn.bank"
+to_node = "cn.flow"
+sign = 1
+kind = "identity"
+why = "Bank loans are the largest part of new credit."
+wrong_if = "Cannot be wrong as a sum."
+lag = "0"
+basis = "spec 05 A6"
+status = "in_spec"
+
+[[link]]
+id = "cn.bonds>cn.flow"
+from_node = "cn.bonds"
+to_node = "cn.flow"
+sign = 1
+kind = "identity"
+why = "Government bonds are part of new credit."
+wrong_if = "Cannot be wrong as a sum."
+lag = "0"
+basis = "spec 05 A6"
+status = "in_spec"
+
+[[link]]
+id = "cn.shadow>cn.flow"
+from_node = "cn.shadow"
+to_node = "cn.flow"
+sign = 1
+kind = "identity"
+why = "Lending outside banks is part of new credit."
+wrong_if = "Cannot be wrong as a sum."
+lag = "0"
+basis = "spec 05 A6"
+status = "in_spec"
+
+[[link]]
+id = "cn.flow>cn.impulse"
+from_node = "cn.flow"
+to_node = "cn.impulse"
+sign = 1
+kind = "identity"
+why = "The impulse is this year's new credit minus last year's, over output."
+wrong_if = "Cannot be wrong. It is a formula."
+lag = "0"
+basis = "spec 05 A3"
+status = "in_spec"
+
+[[link]]
+id = "cn.impulse>cn.invest"
+from_node = "cn.impulse"
+to_node = "cn.invest"
+sign = 1
+kind = "hypothesis"
+why = "New credit funds building before it funds anything else."
+wrong_if = "Building slows in most spells of a rising impulse."
+can_fool_you = "Credit can refinance old debt and build nothing."
+lag = "not claimed"
+basis = "spec 05 A4, split"
+status = "in_spec"
+
+[[link]]
+id = "cn.impulse>cn.gdp"
+from_node = "cn.impulse"
+to_node = "cn.gdp"
+sign = 1
+kind = "hypothesis"
+why = "Spending funded by new credit is counted in output."
+wrong_if = "Growth slows in most spells of a rising impulse."
+can_fool_you = "Official output is smooth, so the link can look faint."
+lag = "not claimed"
+basis = "spec 05 A4"
+status = "in_spec"
+
+[[link]]
+id = "cn.bonds>cn.fiscal"
+from_node = "cn.bonds"
+to_node = "cn.fiscal"
+sign = 1
+kind = "hypothesis"
+why = "Government borrows in order to spend."
+wrong_if = "Spending falls in most spells of rising bond sales."
+can_fool_you = "New bonds can repay old debts."
+lag = "1 to 4 quarters"
+basis = "spec 05 A6"
+status = "in_spec"
+
+[[link]]
+id = "cn.land>cn.fiscal"
+from_node = "cn.land"
+to_node = "cn.fiscal"
+sign = 1
+kind = "hypothesis"
+why = "Land income has funded a large part of city spending."
+wrong_if = "City spending rises in most spells of falling land income."
+can_fool_you = "Central transfers can fill the hole."
+lag = "1 to 4 quarters"
+basis = "spec 05 A7"
+status = "in_spec"
+
+[[link]]
+id = "cn.fiscal>cn.invest"
+from_node = "cn.fiscal"
+to_node = "cn.invest"
+sign = 1
+kind = "hypothesis"
+why = "Roads, rail and power are paid for by the budget."
+wrong_if = "Building slows in most spells of rising government spending."
+can_fool_you = "Money can go to wages and debt instead."
+lag = "1 to 3 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.sales>cn.land"
+from_node = "cn.sales"
+to_node = "cn.land"
+sign = 1
+kind = "hypothesis"
+why = "Developers bid for land when homes sell."
+wrong_if = "Land income rises in most spells of falling home sales."
+can_fool_you = "State-owned firms can bid to support the price."
+lag = "2 to 4 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.sales>cn.starts"
+from_node = "cn.sales"
+to_node = "cn.starts"
+sign = 1
+kind = "hypothesis"
+why = "Deposits from sales pay for the next building."
+wrong_if = "Starts rise in most spells of falling sales."
+can_fool_you = "Unsold stock can delay the answer for years."
+lag = "2 to 6 quarters"
+basis = "spec 05 A9"
+status = "in_spec"
+
+[[link]]
+id = "cn.sales>cn.unsold"
+from_node = "cn.sales"
+to_node = "cn.unsold"
+sign = -1
+kind = "hypothesis"
+why = "Every sale takes one home off the pile."
+wrong_if = "The pile grows in most spells of rising sales."
+can_fool_you = "New homes finishing at the same time add to it."
+lag = "0 to 2 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.unsold>cn.homes"
+from_node = "cn.unsold"
+to_node = "cn.homes"
+sign = -1
+kind = "hypothesis"
+why = "A large pile means sellers compete for the same few families."
+wrong_if = "Prices rise in most spells of a growing pile."
+can_fool_you = "Cities differ. The total hides empty and crowded places."
+lag = "2 to 6 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.unsold>cn.starts"
+from_node = "cn.unsold"
+to_node = "cn.starts"
+sign = -1
+kind = "hypothesis"
+why = "Builders wait for the pile to clear."
+wrong_if = "Starts rise in most spells of a growing pile."
+can_fool_you = "Local targets can push building anyway."
+lag = "2 to 6 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.rate>cn.sales"
+from_node = "cn.rate"
+to_node = "cn.sales"
+sign = -1
+kind = "hypothesis"
+why = "A lower mortgage rate makes the monthly payment smaller."
+wrong_if = "Sales fall in most spells after a cut."
+can_fool_you = "Fear of unfinished homes can outweigh the payment."
+lag = "3 to 12 months"
+basis = "spec 05 A9"
+status = "in_spec"
+
+[[link]]
+id = "cn.homes>cn.retail"
+from_node = "cn.homes"
+to_node = "cn.retail"
+sign = 1
+kind = "hypothesis"
+why = "Families whose main asset loses value spend less."
+wrong_if = "Shop sales speed up in most spells of falling home prices."
+can_fool_you = "Trade-in subsidies can lift sales for a season."
+lag = "not claimed"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.starts>cn.invest"
+from_node = "cn.starts"
+to_node = "cn.invest"
+sign = 1
+kind = "hypothesis"
+why = "A started home is counted as building for years."
+wrong_if = "Building rises in most spells of falling starts."
+can_fool_you = "Work on old projects can continue."
+lag = "0 to 2 years"
+basis = "spec 05 A4, split"
+status = "in_spec"
+
+[[link]]
+id = "cn.invest>cn.gdp"
+from_node = "cn.invest"
+to_node = "cn.gdp"
+sign = 1
+kind = "identity"
+why = "Building is one part of output."
+wrong_if = "Cannot be wrong as a sum."
+lag = "0"
+basis = "spec 05 A4"
+status = "in_spec"
+
+[[link]]
+id = "cn.retail>cn.gdp"
+from_node = "cn.retail"
+to_node = "cn.gdp"
+sign = 1
+kind = "hypothesis"
+why = "Household spending is part of output. Shop sales stand in for it."
+wrong_if = "Output slows in most years of faster shop sales."
+can_fool_you = "Services are missing from shop sales."
+lag = "0"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.factory>cn.gdp"
+from_node = "cn.factory"
+to_node = "cn.gdp"
+sign = 1
+kind = "identity"
+why = "Industry is one sector of output."
+wrong_if = "Cannot be wrong as a sum."
+lag = "0"
+basis = "spec 05 A4"
+status = "in_spec"
+
+[[link]]
+id = "cn.exports>cn.factory"
+from_node = "cn.exports"
+to_node = "cn.factory"
+sign = 1
+kind = "hypothesis"
+why = "Foreign orders keep machines running."
+wrong_if = "Factory output slows in most spells of rising exports."
+can_fool_you = "Firms can ship from stock."
+lag = "0 to 3 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.pmi>cn.factory"
+from_node = "cn.pmi"
+to_node = "cn.factory"
+sign = 1
+kind = "hypothesis"
+why = "Managers report orders before output is counted."
+wrong_if = "Output slows in most spells after the survey rises."
+can_fool_you = "It counts firms, not size."
+lag = "0 to 3 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.foreign>cn.exports"
+from_node = "cn.foreign"
+to_node = "cn.exports"
+sign = 1
+kind = "hypothesis"
+why = "Exports are other countries' purchases."
+wrong_if = "Exports fall in most spells of rising demand abroad."
+can_fool_you = "Tariffs and early orders move the timing."
+lag = "0 to 3 months"
+basis = "spec 05 A8"
+status = "in_spec"
+
+[[link]]
+id = "cn.yuan>cn.exports"
+from_node = "cn.yuan"
+to_node = "cn.exports"
+sign = 1
+kind = "hypothesis"
+why = "When a dollar costs more yuan, Chinese goods cost foreigners less."
+wrong_if = "Exports fall in most years after the yuan falls."
+can_fool_you = "Imported parts cost more at the same time."
+lag = "2 to 6 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.exports>cn.balance"
+from_node = "cn.exports"
+to_node = "cn.balance"
+sign = 1
+kind = "identity"
+why = "The surplus is exports minus imports."
+wrong_if = "Cannot be wrong. It is a subtraction."
+lag = "0"
+basis = "spec 05 A8"
+status = "in_spec"
+
+[[link]]
+id = "cn.imports>cn.balance"
+from_node = "cn.imports"
+to_node = "cn.balance"
+sign = -1
+kind = "identity"
+why = "The surplus is exports minus imports."
+wrong_if = "Cannot be wrong. It is a subtraction."
+lag = "0"
+basis = "spec 05 A8"
+status = "in_spec"
+
+[[link]]
+id = "gl.oil>cn.imports"
+from_node = "gl.oil"
+to_node = "cn.imports"
+sign = 1
+kind = "hypothesis"
+why = "China brings in most of the oil it uses."
+wrong_if = "The import bill falls in most spells of rising oil prices."
+can_fool_you = "China can run down its own tanks."
+lag = "0 to 2 months"
+basis = "spec 05 A8"
+status = "in_spec"
+
+[[link]]
+id = "cn.balance>cn.fx"
+from_node = "cn.balance"
+to_node = "cn.fx"
+sign = 1
+kind = "hypothesis"
+why = "Exporters bring dollars home, and some reach the central bank."
+wrong_if = "Reserves fall in most years of a wide surplus."
+can_fool_you = "Firms can keep the dollars abroad."
+lag = "not claimed"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.balance>cn.yuan"
+from_node = "cn.balance"
+to_node = "cn.yuan"
+sign = -1
+kind = "hypothesis"
+why = "More dollars coming in than going out makes a dollar cost fewer yuan."
+wrong_if = "A dollar costs more yuan in most years of a wide surplus."
+can_fool_you = "Savers moving money out can cancel it."
+lag = "not claimed"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.usd>cn.yuan"
+from_node = "us.usd"
+to_node = "cn.yuan"
+sign = 1
+kind = "hypothesis"
+why = "When the dollar rises against all, it tends to cost more yuan too."
+wrong_if = "A dollar costs fewer yuan in most spells of a rising dollar."
+can_fool_you = "The official midpoint slows the move."
+lag = "0"
+basis = "spec 05 A8"
+status = "in_spec"
+
+[[link]]
+id = "cn.gap>cn.yuan"
+from_node = "cn.gap"
+to_node = "cn.yuan"
+sign = 1
+kind = "hypothesis"
+why = "Better pay in dollars draws savings out of yuan."
+wrong_if = "A dollar costs fewer yuan in most spells of a widening gap."
+can_fool_you = "Rules on moving money out blunt it."
+lag = "0 to 6 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "gl.oil>cn.ppi"
+from_node = "gl.oil"
+to_node = "cn.ppi"
+sign = 1
+kind = "hypothesis"
+why = "Oil is inside plastics, fuel and power."
+wrong_if = "Factory prices fall in most spells of rising oil prices."
+can_fool_you = "Demand for steel can move them the other way."
+lag = "0 to 3 months"
+basis = "spec 05 A5"
+status = "in_spec"
+
+[[link]]
+id = "cn.metals>cn.ppi"
+from_node = "cn.metals"
+to_node = "cn.ppi"
+sign = 1
+kind = "hypothesis"
+why = "Metal is most of a basic factory's cost."
+wrong_if = "Factory prices fall in most spells of rising metal prices."
+can_fool_you = "China itself moves the metal price."
+lag = "0 to 3 months"
+basis = "spec 05 A5"
+status = "in_spec"
+
+[[link]]
+id = "cn.starts>cn.metals"
+from_node = "cn.starts"
+to_node = "cn.metals"
+sign = 1
+kind = "hypothesis"
+why = "Homes and towers need steel, copper and glass."
+wrong_if = "Metal prices rise in most spells of falling starts."
+can_fool_you = "Power grids and exports use metal too."
+lag = "0 to 4 quarters"
+basis = "spec 05 A4, split"
+status = "in_spec"
+
+[[link]]
+id = "cn.ppi>cn.xprice"
+from_node = "cn.ppi"
+to_node = "cn.xprice"
+sign = 1
+kind = "hypothesis"
+why = "Costs at the gate are passed to foreign customers."
+wrong_if = "Export prices fall in most spells of rising factory prices."
+can_fool_you = "Firms can take the cost out of profit."
+lag = "1 to 6 months"
+basis = "spec 05 A5"
+status = "in_spec"
+
+[[link]]
+id = "cn.food>cn.cpi"
+from_node = "cn.food"
+to_node = "cn.cpi"
+sign = 1
+kind = "identity"
+why = "Food is part of the basket."
+wrong_if = "Cannot be wrong. It is a weight times a price."
+lag = "0"
+basis = "spec 05 A5"
+status = "in_spec"
+
+[[link]]
+id = "cn.retail>cn.cpi"
+from_node = "cn.retail"
+to_node = "cn.cpi"
+sign = 1
+kind = "hypothesis"
+why = "Shops can raise prices when families are spending."
+wrong_if = "Prices slow in most spells of faster shop sales."
+can_fool_you = "Supply gluts can hold prices down."
+lag = "2 to 4 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.ppi>cn.cpi"
+from_node = "cn.ppi"
+to_node = "cn.cpi"
+sign = 1
+kind = "hypothesis"
+why = "What factories charge ends up on shelves."
+wrong_if = "Consumer prices slow in most spells of rising factory prices."
+can_fool_you = "In China the two have often moved apart."
+lag = "2 to 4 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.rate>cn.y10"
+from_node = "cn.rate"
+to_node = "cn.y10"
+sign = 1
+kind = "hypothesis"
+why = "A long loan is a chain of short ones, in China too."
+wrong_if = "The 10-year rises in most spells after a cut."
+can_fool_you = "Savers short of choices can push yields down alone."
+lag = "0 to 6 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.cpi>cn.y10"
+from_node = "cn.cpi"
+to_node = "cn.y10"
+sign = 1
+kind = "hypothesis"
+why = "Lenders ask for more when money will purchase less."
+wrong_if = "The 10-year falls in most spells of rising prices."
+can_fool_you = "Controlled deposit rates blunt it."
+lag = "0 to 6 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.bonds>cn.y10"
+from_node = "cn.bonds"
+to_node = "cn.y10"
+sign = 1
+kind = "hypothesis"
+why = "More bonds need more takers."
+wrong_if = "The 10-year falls in most spells of rising bond sales."
+can_fool_you = "State banks take most of them."
+lag = "0 to 6 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cn.y10>cn.gap"
+from_node = "cn.y10"
+to_node = "cn.gap"
+sign = -1
+kind = "identity"
+why = "The gap is the US yield minus China's."
+wrong_if = "Cannot be wrong. It is a subtraction."
+lag = "0"
+basis = "spec 05 A10"
+status = "in_spec"
+
+[[link]]
+id = "us.y10>cn.gap"
+from_node = "us.y10"
+to_node = "cn.gap"
+sign = 1
+kind = "identity"
+why = "The gap is the US yield minus China's."
+wrong_if = "Cannot be wrong. It is a subtraction."
+lag = "0"
+basis = "spec 05 A10"
+status = "in_spec"
+
+[[link]]
+id = "cn.gdp>gl.demand"
+from_node = "cn.gdp"
+to_node = "gl.demand"
+sign = 1
+kind = "hypothesis"
+why = "China is one of the two largest users of oil."
+wrong_if = "World use falls in most years of faster growth in China."
+can_fool_you = "Electric cars loosen the tie each year."
+lag = "0 to 2 quarters"
+basis = "spec 06 s2"
+status = "in_spec"
+
+[[link]]
+id = "ng.oilgdp>ng.gdp"
+from_node = "ng.oilgdp"
+to_node = "ng.gdp"
+sign = 1
+kind = "identity"
+why = "Oil is one part of output."
+wrong_if = "Cannot be wrong as a sum."
+lag = "0"
+basis = "spec 05 B4"
+status = "in_spec"
+
+[[link]]
+id = "ng.nonoil>ng.gdp"
+from_node = "ng.nonoil"
+to_node = "ng.gdp"
+sign = 1
+kind = "identity"
+why = "Everything else is the other part."
+wrong_if = "Cannot be wrong as a sum."
+lag = "0"
+basis = "spec 05 B4"
+status = "in_spec"
+
+[[link]]
+id = "ng.volume>ng.oilgdp"
+from_node = "ng.volume"
+to_node = "ng.oilgdp"
+sign = 1
+kind = "hypothesis"
+why = "Output counts barrels after removing price."
+wrong_if = "Oil output falls in most quarters of rising barrels."
+can_fool_you = "Gas and services to wells are counted too."
+lag = "0"
+basis = "spec 05 B4"
+status = "in_spec"
+
+[[link]]
+id = "ng.credit>ng.nonoil"
+from_node = "ng.credit"
+to_node = "ng.nonoil"
+sign = 1
+kind = "hypothesis"
+why = "Shops and farms need working money before they can sell."
+wrong_if = "Growth slows in most spells of faster lending."
+can_fool_you = "Loans in dollars swell when the naira falls."
+lag = "1 to 4 quarters"
+basis = "spec 05 B4"
+status = "in_spec"
+
+[[link]]
+id = "ng.food>ng.nonoil"
+from_node = "ng.food"
+to_node = "ng.nonoil"
+sign = -1
+kind = "hypothesis"
+why = "When food takes more of a family's money, less is left for everything else."
+wrong_if = "Growth speeds up in most spells of rising food prices."
+can_fool_you = "Farmers earn more at the same time."
+lag = "0 to 2 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "ng.naira>ng.nonoil"
+from_node = "ng.naira"
+to_node = "ng.nonoil"
+sign = -1
+kind = "hypothesis"
+why = "Imported parts and fuel cost more naira."
+wrong_if = "Growth speeds up in most spells after the naira falls."
+can_fool_you = "Some local makers gain when imports get dearer."
+lag = "1 to 4 quarters"
+basis = "spec 05 B4"
+status = "in_spec"
+
+[[link]]
+id = "ng.nonoil>ng.pmi"
+from_node = "ng.nonoil"
+to_node = "ng.pmi"
+sign = 1
+kind = "hypothesis"
+why = "The survey asks firms about the same activity."
+wrong_if = "The survey falls in most quarters of faster growth."
+can_fool_you = "The survey covers formal firms more."
+lag = "0"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "ng.floor>ng.credit"
+from_node = "ng.floor"
+to_node = "ng.credit"
+sign = -1
+kind = "hypothesis"
+why = "A high safe rate makes lending to a shop less worthwhile."
+wrong_if = "Lending rises in most spells of a rising floor."
+can_fool_you = "Loans in dollars swell when the naira falls."
+lag = "1 to 3 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "ng.crr>ng.credit"
+from_node = "ng.crr"
+to_node = "ng.credit"
+sign = -1
+kind = "hypothesis"
+why = "Locked deposits cannot be lent."
+wrong_if = "Lending rises in most spells after the rule is tightened."
+can_fool_you = "Banks with spare cash feel it less."
+lag = "0 to 2 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "ng.mpr>ng.floor"
+from_node = "ng.mpr"
+to_node = "ng.floor"
+sign = 1
+kind = "identity"
+why = "The floor is the policy rate minus a fixed gap."
+wrong_if = "Cannot be wrong while the gap is unchanged."
+lag = "0"
+basis = "spec 05 B6"
+status = "in_spec"
+
+[[link]]
+id = "ng.headline>ng.mpr"
+from_node = "ng.headline"
+to_node = "ng.mpr"
+sign = 1
+kind = "hypothesis"
+why = "The central bank raises its rate to slow prices."
+wrong_if = "The rate falls in most spells of rising inflation."
+can_fool_you = "It also watches the naira and debt costs."
+lag = "not claimed"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "ng.floor>ng.bills"
+from_node = "ng.floor"
+to_node = "ng.bills"
+sign = 1
+kind = "hypothesis"
+why = "Banks compare a bill with the floor."
+wrong_if = "Bill rates fall in most spells of a rising floor."
+can_fool_you = "Pension funds cannot use the floor and still need bills."
+lag = "0 to 2 months"
+basis = "spec 05 B6"
+status = "in_spec"
+
+[[link]]
+id = "ng.bills>ng.bonds"
+from_node = "ng.bills"
+to_node = "ng.bonds"
+sign = 1
+kind = "hypothesis"
+why = "A long loan competes with rolling short ones."
+wrong_if = "Bond rates fall in most spells of rising bill rates."
+can_fool_you = "Expected inflation can move bonds alone."
+lag = "0 to 3 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "ng.issue>ng.bonds"
+from_node = "ng.issue"
+to_node = "ng.bonds"
+sign = 1
+kind = "hypothesis"
+why = "More bonds need more takers, and the last taker sets the rate."
+wrong_if = "Bond rates fall in most spells of larger sales."
+can_fool_you = "Pension money grows and has few other homes."
+lag = "0 to 3 months"
+basis = "spec 05 B9"
+status = "in_spec"
+
+[[link]]
+id = "ng.headline>ng.bonds"
+from_node = "ng.headline"
+to_node = "ng.bonds"
+sign = 1
+kind = "hypothesis"
+why = "Lenders want inflation covered."
+wrong_if = "Bond rates fall in most spells of rising inflation."
+can_fool_you = "Banks with idle cash accept less."
+lag = "0 to 6 months"
+basis = "spec 05 B9"
+status = "in_spec"
+
+[[link]]
+id = "ng.floor>ng.port"
+from_node = "ng.floor"
+to_node = "ng.port"
+sign = 1
+kind = "hypothesis"
+why = "High pay draws foreign money into bills."
+wrong_if = "Inflows fall in most spells of a rising floor."
+can_fool_you = "Doubt about getting out matters more than pay."
+lag = "0 to 3 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.y10>ng.port"
+from_node = "us.y10"
+to_node = "ng.port"
+sign = -1
+kind = "hypothesis"
+why = "When safe US bonds pay more, there is less reason to come to Lagos."
+wrong_if = "Inflows rise in most spells of rising US yields."
+can_fool_you = "Reforms at home can outweigh it."
+lag = "0 to 3 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "gl.oil>ng.oilusd"
+from_node = "gl.oil"
+to_node = "ng.oilusd"
+sign = 1
+kind = "identity"
+why = "Oil income is price times barrels."
+wrong_if = "Cannot be wrong as a product. Sales agreed early shift the timing."
+lag = "0"
+basis = "spec 05 B8, 06 s2"
+status = "in_spec"
+
+[[link]]
+id = "ng.volume>ng.oilusd"
+from_node = "ng.volume"
+to_node = "ng.oilusd"
+sign = 1
+kind = "identity"
+why = "Oil income is price times barrels."
+wrong_if = "Cannot be wrong as a product. Sales agreed early shift the timing."
+lag = "0"
+basis = "spec 05 B8"
+status = "in_spec"
+
+[[link]]
+id = "ng.oilusd>ng.fx"
+from_node = "ng.oilusd"
+to_node = "ng.fx"
+sign = 1
+kind = "hypothesis"
+why = "Oil dollars reach the central bank through tax and sales."
+wrong_if = "Reserves fall in most spells of rising oil income."
+can_fool_you = "Debt payments and fuel swaps can take the dollars first."
+lag = "1 to 3 months"
+basis = "spec 05 B7"
+status = "in_spec"
+
+[[link]]
+id = "ng.port>ng.fx"
+from_node = "ng.port"
+to_node = "ng.fx"
+sign = 1
+kind = "hypothesis"
+why = "The central bank takes in some of the dollars that arrive."
+wrong_if = "Reserves fall in most spells of rising inflows."
+can_fool_you = "The dollars can stay with banks."
+lag = "0 to 3 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "ng.remit>ng.naira"
+from_node = "ng.remit"
+to_node = "ng.naira"
+sign = -1
+kind = "hypothesis"
+why = "Dollars sent home and swapped add to supply, so a dollar costs less."
+wrong_if = "A dollar costs more in most spells of rising transfers."
+can_fool_you = "Transfers can stay outside the official market."
+lag = "0 to 3 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "ng.fx>ng.naira"
+from_node = "ng.fx"
+to_node = "ng.naira"
+sign = -1
+kind = "hypothesis"
+why = "With more reserves the central bank can supply more dollars."
+wrong_if = "A dollar costs more in most spells of rising reserves."
+can_fool_you = "The bank may choose to keep them."
+lag = "0 to 3 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.usd>ng.naira"
+from_node = "us.usd"
+to_node = "ng.naira"
+sign = 1
+kind = "hypothesis"
+why = "When the dollar rises against all, it tends to cost more naira too."
+wrong_if = "A dollar costs fewer naira in most spells of a rising dollar."
+can_fool_you = "Local supply of dollars often matters more."
+lag = "0 to 3 months"
+basis = "spec 05 B7"
+status = "in_spec"
+
+[[link]]
+id = "ng.naira>ng.importbill"
+from_node = "ng.naira"
+to_node = "ng.importbill"
+sign = 1
+kind = "hypothesis"
+why = "Goods priced in dollars take more naira."
+wrong_if = "The bill falls in most spells after the naira falls."
+can_fool_you = "People bring in less when prices jump."
+lag = "0 to 3 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "ng.naira>ng.fuel"
+from_node = "ng.naira"
+to_node = "ng.fuel"
+sign = 1
+kind = "hypothesis"
+why = "Fuel is priced in dollars."
+wrong_if = "Pump prices fall in most spells after the naira falls."
+can_fool_you = "Local refining and price rules delay it."
+lag = "0 to 2 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "gl.oil>ng.fuel"
+from_node = "gl.oil"
+to_node = "ng.fuel"
+sign = 1
+kind = "hypothesis"
+why = "Petrol is refined oil."
+wrong_if = "Pump prices fall in most spells of rising oil prices."
+can_fool_you = "Local refining and price rules delay it."
+lag = "0 to 2 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "ng.naira>ng.core"
+from_node = "ng.naira"
+to_node = "ng.core"
+sign = 1
+kind = "hypothesis"
+why = "Imported parts and goods cost more naira."
+wrong_if = "Core prices slow in most spells after the naira falls."
+can_fool_you = "Shops can shrink margins first."
+lag = "1 to 12 months"
+basis = "spec 05 B5"
+status = "in_spec"
+
+[[link]]
+id = "ng.fuel>ng.food"
+from_node = "ng.fuel"
+to_node = "ng.food"
+sign = 1
+kind = "hypothesis"
+why = "Food moves by road, and farms run pumps on diesel."
+wrong_if = "Food prices slow in most spells of rising pump prices."
+can_fool_you = "A large harvest can cancel it."
+lag = "0 to 3 months"
+basis = "spec 05 B5, split"
+status = "in_spec"
+
+[[link]]
+id = "ng.fuel>ng.core"
+from_node = "ng.fuel"
+to_node = "ng.core"
+sign = 1
+kind = "hypothesis"
+why = "Transport and generators are inside most prices."
+wrong_if = "Core prices slow in most spells of rising pump prices."
+can_fool_you = "Shops can shrink margins first."
+lag = "1 to 6 months"
+basis = "spec 05 B5, split"
+status = "in_spec"
+
+[[link]]
+id = "ng.harvest>ng.food"
+from_node = "ng.harvest"
+to_node = "ng.food"
+sign = -1
+kind = "hypothesis"
+why = "More food reaching market lowers its price."
+wrong_if = "Food prices rise in most seasons of a larger harvest."
+can_fool_you = "Unsafe roads can keep food from market."
+lag = "0 to 6 months"
+basis = "spec 05 B5"
+status = "in_spec"
+
+[[link]]
+id = "ng.core>ng.headline"
+from_node = "ng.core"
+to_node = "ng.headline"
+sign = 1
+kind = "identity"
+why = "Core items are part of the full basket."
+wrong_if = "Cannot be wrong. It is a weight times a price."
+lag = "0"
+basis = "spec 05 B5"
+status = "in_spec"
+
+[[link]]
+id = "ng.food>ng.headline"
+from_node = "ng.food"
+to_node = "ng.headline"
+sign = 1
+kind = "identity"
+why = "Food is the largest part of the basket."
+wrong_if = "Cannot be wrong. It is a weight times a price."
+lag = "0"
+basis = "spec 05 B5"
+status = "in_spec"
+
+[[link]]
+id = "ng.oilusd>ng.revenue"
+from_node = "ng.oilusd"
+to_node = "ng.revenue"
+sign = 1
+kind = "hypothesis"
+why = "Oil taxes and royalties flow into the shared pot."
+wrong_if = "Shared revenue falls in most spells of rising oil income."
+can_fool_you = "Costs and old debts are taken out first."
+lag = "1 to 3 months"
+basis = "spec 05 B8"
+status = "in_spec"
+
+[[link]]
+id = "ng.naira>ng.revenue"
+from_node = "ng.naira"
+to_node = "ng.revenue"
+sign = 1
+kind = "hypothesis"
+why = "Each oil dollar turns into more naira."
+wrong_if = "Shared revenue falls in most spells after the naira falls."
+can_fool_you = "More naira is not more purchasing power."
+lag = "1 to 3 months"
+basis = "spec 05 B8"
+status = "in_spec"
+
+[[link]]
+id = "ng.vat>ng.revenue"
+from_node = "ng.vat"
+to_node = "ng.revenue"
+sign = 1
+kind = "identity"
+why = "Sales tax is one part of the pot."
+wrong_if = "Cannot be wrong as a sum."
+lag = "0"
+basis = "spec 05 B8"
+status = "in_spec"
+
+[[link]]
+id = "ng.headline>ng.vat"
+from_node = "ng.headline"
+to_node = "ng.vat"
+sign = 1
+kind = "hypothesis"
+why = "The tax is a share of spending, so it grows with prices."
+wrong_if = "Collections fall in most spells of rising inflation."
+can_fool_you = "Better collection also lifts it."
+lag = "0 to 2 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "ng.revenue>ng.issue"
+from_node = "ng.revenue"
+to_node = "ng.issue"
+sign = -1
+kind = "hypothesis"
+why = "What is not covered by income is borrowed."
+wrong_if = "Borrowing rises in most spells of rising revenue."
+can_fool_you = "Spending can grow faster than income."
+lag = "1 to 4 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "ng.issue>ng.debt"
+from_node = "ng.issue"
+to_node = "ng.debt"
+sign = 1
+kind = "identity"
+why = "New borrowing adds to what is owed."
+wrong_if = "Cannot be wrong, after repayments."
+lag = "0"
+basis = "spec 05 B8"
+status = "in_spec"
+
+[[link]]
+id = "ng.naira>ng.debt"
+from_node = "ng.naira"
+to_node = "ng.debt"
+sign = 1
+kind = "identity"
+why = "Dollar debt counted in naira grows when a dollar costs more."
+wrong_if = "Cannot be wrong for the dollar part."
+lag = "0"
+basis = "spec 05 B8"
+status = "in_spec"
+
+[[link]]
+id = "ng.debt>ng.service"
+from_node = "ng.debt"
+to_node = "ng.service"
+sign = 1
+kind = "hypothesis"
+why = "More debt means more interest to pay."
+wrong_if = "Payments fall in most years of rising debt."
+can_fool_you = "Longer loans can delay repayments."
+lag = "1 to 4 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "ng.bonds>ng.service"
+from_node = "ng.bonds"
+to_node = "ng.service"
+sign = 1
+kind = "hypothesis"
+why = "New debt is sold at the new rate."
+wrong_if = "Payments fall in most years of rising rates."
+can_fool_you = "Old debt keeps its old rate."
+lag = "1 to 5 years"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.y10>ng.service"
+from_node = "us.y10"
+to_node = "ng.service"
+sign = 1
+kind = "hypothesis"
+why = "New dollar borrowing starts from the US yield, then adds Nigeria's own risk."
+wrong_if = "Payments fall in most years of rising US yields."
+can_fool_you = "Only new and floating debt feels it."
+lag = "1 to 5 years"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "gl.activity>gl.demand"
+from_node = "gl.activity"
+to_node = "gl.demand"
+sign = 1
+kind = "hypothesis"
+why = "Moving and making things burns fuel."
+wrong_if = "World use falls in most years of faster activity."
+can_fool_you = "Better engines and electric cars cut the tie."
+lag = "0"
+basis = "spec 06 s2"
+status = "in_spec"
+
+[[link]]
+id = "gl.supply>gl.stocks"
+from_node = "gl.supply"
+to_node = "gl.stocks"
+sign = 1
+kind = "identity"
+why = "Stocks change by supply minus use, plus what is not measured."
+wrong_if = "Cannot be wrong as a sum. The unmeasured part can be large."
+lag = "0"
+basis = "spec 06 s2"
+status = "in_spec"
+
+[[link]]
+id = "gl.demand>gl.stocks"
+from_node = "gl.demand"
+to_node = "gl.stocks"
+sign = -1
+kind = "identity"
+why = "Stocks change by supply minus use, plus what is not measured."
+wrong_if = "Cannot be wrong as a sum. The unmeasured part can be large."
+lag = "0"
+basis = "spec 06 s2"
+status = "in_spec"
+
+[[link]]
+id = "gl.stocks>gl.oil"
+from_node = "gl.stocks"
+to_node = "gl.oil"
+sign = -1
+kind = "hypothesis"
+why = "Fuller tanks mean less fear of running short."
+wrong_if = "The price rises in most spells of filling tanks."
+can_fool_you = "Traders fill tanks when they expect higher prices."
+lag = "0 to 3 months"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "gl.supply>gl.oil"
+from_node = "gl.supply"
+to_node = "gl.oil"
+sign = -1
+kind = "hypothesis"
+why = "Fewer barrels for the same drivers."
+wrong_if = "The price falls in most spells of lost supply."
+can_fool_you = "Spare capacity elsewhere can fill the hole."
+lag = "0"
+basis = "spec 06 s2"
+status = "in_spec"
+
+[[link]]
+id = "gl.demand>gl.oil"
+from_node = "gl.demand"
+to_node = "gl.oil"
+sign = 1
+kind = "hypothesis"
+why = "More drivers for the same barrels."
+wrong_if = "The price falls in most spells of rising use."
+can_fool_you = "Supply may have grown just as fast."
+lag = "0 to 3 months"
+basis = "spec 06 s2"
+status = "in_spec"
+
+[[link]]
+id = "gl.spare>gl.oil"
+from_node = "gl.spare"
+to_node = "gl.oil"
+sign = -1
+kind = "hypothesis"
+why = "With spare barrels ready, an outage worries people less."
+wrong_if = "The price rises in most spells of growing spare capacity."
+can_fool_you = "Spare barrels behind a blocked strait do not count."
+lag = "0"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.usd>gl.oil"
+from_node = "us.usd"
+to_node = "gl.oil"
+sign = -1
+kind = "hypothesis"
+why = "Oil is priced in dollars, so a higher dollar makes it dearer elsewhere."
+wrong_if = "Oil rises in most spells of a rising dollar."
+can_fool_you = "Supply shocks lift both at once."
+lag = "0 to 3 months"
+basis = "spec 04 s6"
+status = "in_spec"
+
+[[link]]
+id = "gl.ocean>gl.crop"
+from_node = "gl.ocean"
+to_node = "gl.crop"
+sign = -1
+kind = "hypothesis"
+why = "A warm Pacific has often come with less rain in West Africa."
+wrong_if = "The harvest grows in most seasons after a warm spell."
+can_fool_you = "Tree disease and farm care can matter more."
+lag = "6 to 18 months"
+basis = "spec 06 s3"
+status = "in_spec"
+
+[[link]]
+id = "gl.crop>gl.cstock"
+from_node = "gl.crop"
+to_node = "gl.cstock"
+sign = 1
+kind = "hypothesis"
+why = "Beans not ground this season go into store."
+wrong_if = "Stores shrink in most seasons of a larger harvest."
+can_fool_you = "Grinding can rise at the same time."
+lag = "0 to 4 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "gl.crop>gl.cocoa"
+from_node = "gl.crop"
+to_node = "gl.cocoa"
+sign = -1
+kind = "hypothesis"
+why = "More beans for the same factories."
+wrong_if = "The price rises in most seasons of a larger harvest."
+can_fool_you = "Traders price the harvest before it is counted."
+lag = "0 to 4 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "gl.cstock>gl.cocoa"
+from_node = "gl.cstock"
+to_node = "gl.cocoa"
+sign = -1
+kind = "hypothesis"
+why = "Full stores mean factories need not outbid each other."
+wrong_if = "The price rises in most spells of filling stores."
+can_fool_you = "Old beans may not be usable."
+lag = "0 to 4 quarters"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "us.usd>gl.cocoa"
+from_node = "us.usd"
+to_node = "gl.cocoa"
+sign = -1
+kind = "hypothesis"
+why = "Cocoa is priced in dollars and pounds, so a higher dollar makes it dearer elsewhere."
+wrong_if = "Cocoa rises in most spells of a rising dollar."
+can_fool_you = "Harvest news swamps it."
+lag = "0 to 3 months"
+basis = "spec 04 s6"
+status = "in_spec"
+
+[[link]]
+id = "gl.cocoa>gl.farm"
+from_node = "gl.cocoa"
+to_node = "gl.farm"
+sign = 1
+kind = "hypothesis"
+why = "The state sets next season's farm price from this season's sales."
+wrong_if = "The farm price falls in most seasons after a rise."
+can_fool_you = "Beans are sold a year ahead, so farmers wait."
+lag = "next season"
+basis = "spec 06 s3"
+status = "in_spec"
+
+[[link]]
+id = "gl.cocoa>gl.grind"
+from_node = "gl.cocoa"
+to_node = "gl.grind"
+sign = -1
+kind = "hypothesis"
+why = "Dear beans push makers to smaller bars and other fats."
+wrong_if = "Grinding rises in most years after a price rise."
+can_fool_you = "Contracts delay the answer."
+lag = "2 to 6 quarters"
+basis = "spec 06 s3"
+status = "in_spec"
+
+[[link]]
+id = "us.real>cr.bprice"
+from_node = "us.real"
+to_node = "cr.bprice"
+sign = -1
+kind = "hypothesis"
+why = "When safe money pays more after inflation, a coin that pays nothing costs more to hold."
+wrong_if = "The price rises in most spells of rising real yields."
+can_fool_you = "This correlation has changed sign before."
+lag = "not claimed"
+basis = "spec 06 s7"
+status = "in_spec"
+
+[[link]]
+id = "us.usd>cr.bprice"
+from_node = "us.usd"
+to_node = "cr.bprice"
+sign = -1
+kind = "hypothesis"
+why = "A higher dollar often comes with less spare cash around the world."
+wrong_if = "The price rises in most spells of a rising dollar."
+can_fool_you = "This correlation has changed sign before."
+lag = "not claimed"
+basis = "spec 06 s7"
+status = "in_spec"
+
+[[link]]
+id = "us.netliq>cr.bprice"
+from_node = "us.netliq"
+to_node = "cr.bprice"
+sign = 1
+kind = "hypothesis"
+why = "More cash between banks and investors leaves more for things that pay no income."
+wrong_if = "The price falls in most spells of rising net liquidity."
+can_fool_you = "Often claimed. Not tested here."
+lag = "not claimed"
+basis = "spec 06 s7"
+status = "in_spec"
+
+[[link]]
+id = "cr.buse>cr.bprice"
+from_node = "cr.buse"
+to_node = "cr.bprice"
+sign = 1
+kind = "hypothesis"
+why = "More people who need coins to send must first get them."
+wrong_if = "The price falls in most spells of rising use."
+can_fool_you = "A price jump can itself draw people in."
+lag = "not claimed"
+basis = "spec 06 s7"
+status = "in_spec"
+
+[[link]]
+id = "cr.bnew>cr.bsupply"
+from_node = "cr.bnew"
+to_node = "cr.bsupply"
+sign = 1
+kind = "identity"
+why = "New coins add to the total."
+wrong_if = "Cannot be wrong. It is a count."
+lag = "0"
+basis = "spec 06 s5"
+status = "in_spec"
+
+[[link]]
+id = "cr.bnew>cr.bprice"
+from_node = "cr.bnew"
+to_node = "cr.bprice"
+sign = -1
+kind = "hypothesis"
+why = "Fewer new coins means fewer that must find a holder each day."
+wrong_if = "The price falls in most years after the pace halves."
+can_fool_you = "Everyone knows the date years ahead. Very few cases."
+lag = "not claimed"
+basis = "proposed"
+status = "proposed"
+
+[[link]]
+id = "cr.bprice>cr.bcap"
+from_node = "cr.bprice"
+to_node = "cr.bcap"
+sign = 1
+kind = "identity"
+why = "Market value is price times coins."
+wrong_if = "Cannot be wrong. It is a product."
+lag = "0"
+basis = "spec 06 s7"
+status = "in_spec"
+
+[[link]]
+id = "cr.bsupply>cr.bcap"
+from_node = "cr.bsupply"
+to_node = "cr.bcap"
+sign = 1
+kind = "identity"
+why = "Market value is price times coins."
+wrong_if = "Cannot be wrong. It is a product."
+lag = "0"
+basis = "spec 06 s7"
+status = "in_spec"
+
+[[link]]
+id = "us.real>cr.eprice"
+from_node = "us.real"
+to_node = "cr.eprice"
+sign = -1
+kind = "hypothesis"
+why = "When safe money pays more after inflation, risky holdings must offer more."
+wrong_if = "The price rises in most spells of rising real yields."
+can_fool_you = "This correlation has changed sign before."
+lag = "not claimed"
+basis = "spec 06 s7"
+status = "in_spec"
+
+[[link]]
+id = "us.usd>cr.eprice"
+from_node = "us.usd"
+to_node = "cr.eprice"
+sign = -1
+kind = "hypothesis"
+why = "A higher dollar often comes with less spare cash around the world."
+wrong_if = "The price rises in most spells of a rising dollar."
+can_fool_you = "This correlation has changed sign before."
+lag = "not claimed"
+basis = "spec 06 s7"
+status = "in_spec"
+
+[[link]]
+id = "us.netliq>cr.eprice"
+from_node = "us.netliq"
+to_node = "cr.eprice"
+sign = 1
+kind = "hypothesis"
+why = "More cash between banks and investors leaves more for risky holdings."
+wrong_if = "The price falls in most spells of rising net liquidity."
+can_fool_you = "Often claimed. Not tested here."
+lag = "not claimed"
+basis = "spec 06 s7"
+status = "in_spec"
+
+[[link]]
+id = "cr.euse>cr.eprice"
+from_node = "cr.euse"
+to_node = "cr.eprice"
+sign = 1
+kind = "hypothesis"
+why = "Users need ether to pay for each action."
+wrong_if = "The price falls in most spells of rising use."
+can_fool_you = "A price jump can itself draw people in."
+lag = "not claimed"
+basis = "spec 06 s7"
+status = "in_spec"
+
+[[link]]
+id = "cr.euse>cr.eburn"
+from_node = "cr.euse"
+to_node = "cr.eburn"
+sign = 1
+kind = "identity"
+why = "Part of each fee is destroyed, by rule."
+wrong_if = "Cannot be wrong while the rule stands."
+lag = "0"
+basis = "spec 06 s6"
+status = "in_spec"
+
+[[link]]
+id = "cr.eburn>cr.esupply"
+from_node = "cr.eburn"
+to_node = "cr.esupply"
+sign = -1
+kind = "identity"
+why = "Destroyed coins leave the total."
+wrong_if = "Cannot be wrong. It is a count."
+lag = "0"
+basis = "spec 06 s6"
+status = "in_spec"
+
+[[link]]
+id = "cr.enew>cr.esupply"
+from_node = "cr.enew"
+to_node = "cr.esupply"
+sign = 1
+kind = "identity"
+why = "New coins add to the total."
+wrong_if = "Cannot be wrong. It is a count."
+lag = "0"
+basis = "spec 06 s6"
+status = "in_spec"
+
+[[link]]
+id = "cr.eprice>cr.ecap"
+from_node = "cr.eprice"
+to_node = "cr.ecap"
+sign = 1
+kind = "identity"
+why = "Market value is price times coins."
+wrong_if = "Cannot be wrong. It is a product."
+lag = "0"
+basis = "spec 06 s7"
+status = "in_spec"
+
+[[link]]
+id = "cr.esupply>cr.ecap"
+from_node = "cr.esupply"
+to_node = "cr.ecap"
+sign = 1
+kind = "identity"
+why = "Market value is price times coins."
+wrong_if = "Cannot be wrong. It is a product."
+lag = "0"
+basis = "spec 06 s7"
+status = "in_spec"
+
+[[link]]
+id = "cn.factory>cn.power"
+from_node = "cn.factory"
+to_node = "cn.power"
+sign = 1
+kind = "hypothesis"
+why = "Factories are the largest users of electricity in China."
+wrong_if = "Power use falls in most spells of faster factory output."
+can_fool_you = "Air conditioning in a warm month lifts the meter with no extra output."
+lag = "0"
+basis = "spec 05 A4"
+status = "in_spec"

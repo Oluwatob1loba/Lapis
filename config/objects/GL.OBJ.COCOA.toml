@@ -21,3 +21,35 @@ planned_legs = [
   "Balance and stocks (ICCO)",
   "Rain in the cocoa belt",
 ]
+
+engines = [
+  { name = "Split", does = "World price as farm price plus everything after the farm, for Ghana and Cote d'Ivoire." },
+  { name = "Time and revisions", does = "World price by month, farm price as steps by season, and the ocean reading." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "Cocoa"
+anchor = "gl.cocoa"
+loop = "A higher farm price brings new trees, and more beans, after several years."
+columns = [
+  ["gl.ocean", "us.usd"],
+  ["gl.crop"],
+  ["gl.cstock"],
+  ["gl.cocoa"],
+  ["gl.farm", "gl.grind"],
+]
+links = ["gl.ocean>gl.crop", "gl.crop>gl.cstock", "gl.crop>gl.cocoa", "gl.cstock>gl.cocoa", "us.usd>gl.cocoa", "gl.cocoa>gl.farm", "gl.cocoa>gl.grind"]
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = ["gl.cocoa", "gl.crop", "gl.cstock", "us.usd", "gl.farm", "gl.grind"]
+q2 = ["gl.cocoa", "gl.crop", "gl.cstock", "us.usd"]
+q3 = ["gl.cocoa", "gl.farm", "gl.grind"]
+q4 = ["gl.cocoa", "gl.crop", "gl.cstock", "us.usd"]
+q5 = ["gl.cocoa", "gl.crop", "gl.cstock", "gl.ocean", "us.usd"]
+q6 = ["gl.cocoa", "gl.ocean", "gl.crop", "gl.cstock", "gl.farm", "gl.grind", "us.usd"]
+q7 = ["gl.cocoa", "gl.farm", "gl.grind"]
+q8 = ["gl.cocoa", "gl.crop", "gl.cstock", "gl.farm", "gl.grind", "gl.ocean", "us.usd"]

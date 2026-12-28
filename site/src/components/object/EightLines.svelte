@@ -1,9 +1,15 @@
 <script>
   // Eight answers as a definition list. Each question is an h2 so a reader can jump by heading.
-  let { lines = [], onJump } = $props();
-  function jump(id) {
-    if (onJump) { onJump(id); return; }
-    const el = document.getElementById(id);
+  let { lines = [], onJump, lights = {}, onTileLight = null } = $props();
+  let picked = $state(null);
+  function jump(line) {
+    if (onTileLight) {
+      const ids = lights[line.id] || [];
+      picked = picked === line.id ? null : line.id;
+      onTileLight(picked ? ids : null);
+    }
+    if (onJump) { onJump(line.block); return; }
+    const el = document.getElementById(line.block);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 </script>
@@ -14,7 +20,8 @@
     <div class="eight-row">
       <dt><h2>{line.question}</h2></dt>
       <dd>
-        <button type="button" class="eight-answer" onclick={() => jump(line.block)}>
+        <button type="button" class="eight-answer" aria-pressed={picked === line.id}
+                onclick={() => jump(line)}>
           {line.text}
         </button>
       </dd>

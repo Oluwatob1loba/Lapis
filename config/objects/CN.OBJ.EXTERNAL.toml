@@ -21,3 +21,34 @@ planned_legs = [
   "External debt",
   "US Treasuries held through China",
 ]
+
+engines = [
+  { name = "Split", does = "Exports minus imports gives the surplus." },
+  { name = "Time and revisions", does = "Trade, reserves and the yuan. The yuan axis says which way is a higher dollar." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "China trade and the yuan"
+anchor = "cn.balance"
+loop = "A falling yuan lifts exports later, which supports the yuan."
+columns = [
+  ["us.usd", "gl.oil", "cn.gap", "cn.foreign"],
+  ["cn.imports", "cn.exports"],
+  ["cn.balance"],
+  ["cn.yuan", "cn.fx"],
+]
+links = ["cn.foreign>cn.exports", "cn.exports>cn.balance", "cn.imports>cn.balance", "gl.oil>cn.imports", "cn.balance>cn.fx", "cn.balance>cn.yuan", "us.usd>cn.yuan", "cn.gap>cn.yuan", "us.usd>gl.oil"]
+not_drawn = ["cn.yuan>cn.exports"]
+kept_off = ["A later effect of the yuan on exports. It is a loop, so it is written below the map."]
+
+[map.lights]
+q1 = ["cn.balance", "cn.exports", "cn.imports", "cn.fx", "cn.yuan"]
+q2 = ["cn.balance", "cn.exports", "cn.imports"]
+q3 = ["cn.balance", "cn.fx", "cn.yuan"]
+q4 = ["cn.balance", "cn.exports", "cn.imports"]
+q5 = ["cn.balance", "cn.exports", "cn.foreign", "cn.imports", "gl.oil", "us.usd"]
+q6 = ["cn.balance", "gl.oil", "cn.gap", "cn.foreign", "cn.imports", "cn.exports", "cn.yuan", "cn.fx", "us.usd"]
+q7 = ["cn.balance", "cn.fx", "cn.yuan"]
+q8 = ["cn.balance", "cn.exports", "cn.foreign", "cn.fx", "cn.imports", "cn.yuan", "gl.oil", "us.usd"]

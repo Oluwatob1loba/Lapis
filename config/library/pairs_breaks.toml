@@ -1,0 +1,18 @@
+version = 3
+pairs = [
+  ["cn.factory", "Industrial production", "Electricity generation"],
+  ["cn.gdp", "Output growth", "San Francisco Fed activity tracker"],
+  ["None", "Services production", "Survey of service firms"],
+  ["cn.retail", "Shop sales", "Household loans after consumer prices"],
+  ["cn.exports", "Exports", "Imports from China as the US reports them"],
+  ["cn.homes", "Home prices, 70 cities", "BIS real home prices"],
+  ["cn.flow", "Total credit growth", "BIS total credit"],
+]
+breaks = [
+  ["NG-B1", "May 2023, day open", "Fuel subsidy removed", "Prices, public money", "Mark it. Lines continue."],
+  ["NG-B2", "14 June 2023", "Currency windows merged", "Naira, reserves, trade in naira", "Split the line."],
+  ["NG-B3", "January 2025 data", "New price basket, 2024 = 100", "Prices", "Split the line."],
+  ["NG-B4", "2025, day open", "Output rebased to 2019", "Growth", "Split, unless the agency recalculates the past."],
+  ["NG-B5", "December 2025 data", "New way to compute the yearly rate", "Yearly price rates", "No change is computed across it. Use the index."],
+  ["NG-B6", "22 September 2026", "Policy rate reset", "Policy", "Follow the floor, not the headline rate."],
+]

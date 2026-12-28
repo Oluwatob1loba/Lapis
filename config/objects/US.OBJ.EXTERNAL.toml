@@ -17,3 +17,35 @@ planned_legs = [
   "FX forwards and basis (missing: no free source)",
   "Ten-year yield gap (missing until a foreign curve is held)",
 ]
+
+engines = [
+  { name = "Split", does = "The dollar index by advanced and emerging currencies. Exports minus imports." },
+  { name = "Time and revisions", does = "Index, trade balance and foreign holdings, each on its own dates." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "The dollar and US trade"
+anchor = "us.usd"
+loop = "Lower import prices slow US inflation, which can lower US yields and the dollar."
+columns = [
+  ["us.saving", "us.invest", "us.y10", "us.abroad"],
+  ["us.usd"],
+  ["gl.oil", "us.trade", "gl.cocoa", "cn.yuan", "us.imports", "ng.naira"],
+  ["us.ca", "us.goods"],
+  ["us.foreign", "us.infl"],
+]
+links = ["us.goods>us.infl", "us.imports>us.goods", "us.y10>us.usd", "us.abroad>us.usd", "us.usd>us.imports", "us.usd>us.trade", "us.trade>us.ca", "us.saving>us.ca", "us.invest>us.ca", "us.ca>us.foreign", "us.usd>cn.yuan", "us.usd>ng.naira", "us.usd>gl.oil", "us.usd>gl.cocoa"]
+not_drawn = []
+kept_off = ["A higher dollar as the cause of the deficit, or the reverse."]
+
+[map.lights]
+q1 = ["us.usd", "us.y10", "us.abroad", "us.imports", "us.trade", "cn.yuan", "ng.naira", "gl.oil", "gl.cocoa"]
+q2 = ["us.usd", "us.y10", "us.abroad"]
+q3 = ["us.usd", "us.imports", "us.trade", "cn.yuan", "ng.naira", "gl.oil", "gl.cocoa"]
+q4 = ["us.usd", "us.y10", "us.abroad"]
+q5 = ["us.abroad", "us.usd", "us.y10"]
+q6 = ["us.usd", "us.saving", "us.abroad", "gl.oil", "us.trade", "gl.cocoa", "cn.yuan", "ng.naira", "us.y10"]
+q7 = ["cn.yuan", "gl.cocoa", "gl.oil", "ng.naira", "us.ca", "us.foreign", "us.goods", "us.imports", "us.infl", "us.trade", "us.usd"]
+q8 = ["cn.yuan", "gl.cocoa", "gl.oil", "ng.naira", "us.abroad", "us.ca", "us.foreign", "us.goods", "us.imports", "us.infl", "us.trade", "us.usd", "us.y10"]

@@ -16,3 +16,35 @@ planned_legs = [
   "PPI month on month",
   "GDP deflator (derived, estimate)",
 ]
+
+engines = [
+  { name = "Split", does = "Consumer against factory prices, and food against core." },
+  { name = "Time and revisions", does = "Price indexes on each base. Lines stop at a base change." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "China prices"
+anchor = "cn.ppi"
+loop = "Falling prices make debts heavier, which makes families and firms spend less."
+columns = [
+  ["cn.starts", "gl.oil", "cn.homes"],
+  ["cn.metals", "cn.food", "cn.retail"],
+  ["cn.ppi", "cn.cpi"],
+  ["cn.xprice", "cn.rate"],
+  ["cn.y10"],
+]
+links = ["cn.cpi>cn.rate", "cn.homes>cn.retail", "gl.oil>cn.ppi", "cn.metals>cn.ppi", "cn.starts>cn.metals", "cn.ppi>cn.xprice", "cn.food>cn.cpi", "cn.retail>cn.cpi", "cn.ppi>cn.cpi", "cn.rate>cn.y10", "cn.cpi>cn.y10"]
+not_drawn = []
+kept_off = ["Money growth to consumer prices. Often claimed. Not tested here."]
+
+[map.lights]
+q1 = ["cn.ppi", "gl.oil", "cn.metals", "cn.xprice", "cn.cpi"]
+q2 = ["cn.ppi", "gl.oil", "cn.metals"]
+q3 = ["cn.ppi", "cn.xprice", "cn.cpi"]
+q4 = ["cn.ppi", "gl.oil", "cn.metals"]
+q5 = ["cn.metals", "cn.ppi", "cn.starts", "gl.oil"]
+q6 = ["cn.ppi", "cn.starts", "gl.oil", "cn.homes", "cn.metals", "cn.food", "cn.retail", "cn.cpi", "cn.xprice", "cn.rate", "cn.y10"]
+q7 = ["cn.cpi", "cn.ppi", "cn.rate", "cn.xprice", "cn.y10"]
+q8 = ["cn.cpi", "cn.metals", "cn.ppi", "cn.rate", "cn.starts", "cn.xprice", "cn.y10", "gl.oil"]

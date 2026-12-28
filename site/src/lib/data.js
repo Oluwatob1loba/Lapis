@@ -41,6 +41,10 @@ export async function loadLive() {
   return get("objects/live.json");
 }
 
+export async function loadLibrary() {
+  return get("library.json");
+}
+
 export async function loadObjectFirstScreen(id) {
   const [glossary, obj] = await Promise.all([
     get("glossary.json"),

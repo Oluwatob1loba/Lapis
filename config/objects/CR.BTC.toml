@@ -24,3 +24,33 @@ planned_legs = [
   "90-day correlations with real 10-year yield, broad dollar, net liquidity",
   "Dated events list",
 ]
+
+engines = [
+  { name = "What-if lab", does = "Move price and coins. Market value follows. A second dial shows how new coins per day change at a halving." },
+  { name = "Time and revisions", does = "Price, addresses and fees, with the correlation to US readings and its range." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "Bitcoin"
+anchor = "cr.bprice"
+loop = "A rising price draws in new users, whose demand lifts the price."
+columns = [
+  ["us.netliq", "us.real", "cr.buse", "us.usd", "cr.bnew"],
+  ["cr.bprice", "cr.bsupply"],
+  ["cr.bcap"],
+]
+links = ["us.netliq>us.real", "us.real>cr.bprice", "us.usd>cr.bprice", "us.netliq>cr.bprice", "cr.buse>cr.bprice", "cr.bnew>cr.bsupply", "cr.bnew>cr.bprice", "cr.bprice>cr.bcap", "cr.bsupply>cr.bcap"]
+not_drawn = []
+kept_off = ["Dollar coins as an input. They are never used."]
+
+[map.lights]
+q1 = ["cr.bprice", "us.real", "us.usd", "us.netliq", "cr.buse", "cr.bnew", "cr.bcap"]
+q2 = ["cr.bprice", "us.real", "us.usd", "us.netliq", "cr.buse", "cr.bnew"]
+q3 = ["cr.bprice", "cr.bcap"]
+q4 = ["cr.bprice", "us.real", "us.usd", "us.netliq", "cr.buse", "cr.bnew"]
+q5 = ["cr.bnew", "cr.bprice", "cr.buse", "us.netliq", "us.real", "us.usd"]
+q6 = ["cr.bprice", "cr.buse", "cr.bnew", "cr.bsupply", "cr.bcap", "us.real", "us.usd"]
+q7 = ["cr.bcap", "cr.bprice"]
+q8 = ["cr.bcap", "cr.bnew", "cr.bprice", "cr.buse", "us.netliq", "us.real", "us.usd"]

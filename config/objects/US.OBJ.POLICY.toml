@@ -20,3 +20,35 @@ planned_legs = [
   "Policy meeting dates",
   "Bank lending standards (missing)",
 ]
+
+engines = [
+  { name = "What-if lab", does = "Move the policy rate and core inflation. The real gap follows. Move Fed assets and the two cash balances. Net liquidity follows." },
+  { name = "Time and revisions", does = "Policy rate, real gap and the priced path over ten years, with meeting dates marked." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "US policy and cash"
+anchor = "us.policy"
+loop = "Higher rates slow growth and prices, which the Fed then answers."
+columns = [
+  ["us.infl", "us.output", "us.tga", "us.assets"],
+  ["us.policy", "us.rrp"],
+  ["us.realgap", "us.netliq", "us.y2", "us.reserves"],
+  ["us.real", "us.y10"],
+  ["us.loans", "us.usd"],
+]
+links = ["us.output>us.infl", "us.output>us.policy", "us.infl>us.policy", "us.infl>us.realgap", "us.policy>us.realgap", "us.policy>us.y2", "us.policy>us.rrp", "us.assets>us.reserves", "us.tga>us.reserves", "us.rrp>us.reserves", "us.assets>us.netliq", "us.tga>us.netliq", "us.rrp>us.netliq", "us.netliq>us.real", "us.y2>us.y10", "us.real>us.y10", "us.y10>us.loans", "us.y10>us.usd"]
+not_drawn = []
+kept_off = ["Net liquidity to share prices. Often claimed. Not tested here."]
+
+[map.lights]
+q1 = ["us.policy", "us.output", "us.infl", "us.realgap", "us.y2", "us.rrp"]
+q2 = ["us.policy", "us.output", "us.infl"]
+q3 = ["us.policy", "us.realgap", "us.y2", "us.rrp"]
+q4 = ["us.policy", "us.output", "us.infl"]
+q5 = ["us.infl", "us.output", "us.policy"]
+q6 = ["us.policy", "us.realgap", "us.loans", "us.output", "us.y2", "us.real", "us.y10", "us.usd"]
+q7 = ["us.loans", "us.netliq", "us.policy", "us.real", "us.realgap", "us.reserves", "us.rrp", "us.usd", "us.y10", "us.y2"]
+q8 = ["us.infl", "us.loans", "us.netliq", "us.output", "us.policy", "us.real", "us.realgap", "us.reserves", "us.rrp", "us.usd", "us.y10", "us.y2"]

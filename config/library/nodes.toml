@@ -1,0 +1,1020 @@
+# Shared box library for all 27 maps. Built from maps.json, example values removed.
+# One box is one entry with six fields plus an optional stored leg.
+version = 3
+source = "LAPIS_UIUX_RETURN/maps.json"
+
+[[node]]
+id = "us.output"
+label = "Output growth"
+home = "#/us/growth"
+what = "How fast the US economy produces goods and services after inflation, at a yearly pace."
+principle = "One person's spending is another person's income. When spending grows, firms produce more, pay more, and the income is spent again."
+sure = "Revised several times. First figures can move by more than a point."
+leg = "US.S1.GDP_REAL"
+
+[[node]]
+id = "us.payrolls"
+label = "Hiring"
+home = "#/us/growth"
+what = "How many jobs firms add each month, averaged over three months."
+principle = "Firms hire when they expect to sell more than their present staff can make. Wages then fund the next round of spending."
+sure = "A survey, revised twice and then once a year."
+leg = "US.S1.PAYROLLS"
+
+[[node]]
+id = "us.slack"
+label = "Unemployment"
+home = "#/us/growth"
+what = "The share of people who want work and do not have it."
+principle = "Idle workers mean the economy can grow without bidding up pay. Few idle workers mean firms must outbid each other."
+sure = "A household survey. Small monthly moves are noise."
+leg = "US.S1.UNRATE"
+
+[[node]]
+id = "us.claims"
+label = "Jobless claims"
+home = "#/us/growth"
+what = "How many people ask for unemployment support for the first time each week."
+principle = "People file soon after they lose a job, so this count moves before the slower monthly surveys."
+sure = "Weekly and quick, but holidays distort it."
+leg = "US.S2.CLAIMS"
+
+[[node]]
+id = "us.spending"
+label = "Household spending"
+home = "#/us/growth"
+what = "What US households spend after inflation. It is the largest part of output."
+principle = "Households spend out of pay, savings and borrowing. Change any of the three and spending follows."
+sure = "Monthly, revised."
+leg = "US.S1.GDP_CONSUMPTION"
+
+[[node]]
+id = "us.invest"
+label = "Company and home building"
+home = "#/us/growth"
+what = "What firms and builders spend on equipment, software, offices and homes."
+principle = "A project goes ahead when its expected return beats the cost of borrowing. Dearer loans remove projects from the list."
+sure = "Quarterly, and it swings more than spending does."
+leg = "US.S1.GDP_INVESTMENT"
+
+[[node]]
+id = "us.wages"
+label = "Pay growth"
+home = "#/us/inflation"
+what = "How fast average hourly pay rises."
+principle = "Pay is income for workers and a cost for firms. When it outruns output per hour, firms earn less or charge more."
+sure = "The mix of jobs can move the average with no one getting a rise."
+leg = "US.S3.EARNINGS"
+
+[[node]]
+id = "us.services"
+label = "Service prices"
+home = "#/us/inflation"
+what = "Prices of things people do for you: care, repairs, travel, eating out."
+principle = "Services are mostly labour. Their prices lean on pay more than on oil or shipping."
+sure = "Official, monthly. Some items are measured with a delay."
+leg = "US.S3.CPI_CORE_SERVICES"
+
+[[node]]
+id = "us.goods"
+label = "Goods prices"
+home = "#/us/inflation"
+what = "Prices of things you can carry home, without food and energy."
+principle = "Goods cross borders. Shipping, factory costs abroad and the dollar all reach the shelf."
+sure = "Official, monthly."
+leg = "US.S3.CPI_CORE_GOODS"
+
+[[node]]
+id = "us.shelter"
+label = "Housing costs"
+home = "#/us/inflation"
+what = "Rents, and the rent owners would pay for their own homes."
+principle = "Leases reset once a year, so today's figure mixes rents agreed over many months. It turns late."
+sure = "Follows new rents with a long delay."
+leg = "US.S3.CPI_SHELTER"
+
+[[node]]
+id = "us.energy"
+label = "Energy prices"
+home = "#/us/inflation"
+what = "What US households pay for petrol, power and heating."
+principle = "Fuel is refined oil plus tax and transport, so the pump follows the barrel within weeks."
+sure = "Exact, and jumpy."
+leg = "US.S3.CPI_ENERGY"
+
+[[node]]
+id = "us.infl"
+label = "Core inflation"
+home = "#/us/inflation"
+what = "How fast prices rise once food and energy are left out."
+principle = "A lender is repaid in future money. If that money will purchase less, the lender asks for more of it."
+sure = "Official. The two versions, CPI and PCE, can sit half a point apart."
+leg = "US.S3.CPI_CORE"
+
+[[node]]
+id = "us.policy"
+label = "Fed policy rate"
+home = "#/us/policy"
+what = "What banks charge each other overnight. The Federal Reserve steers it."
+principle = "Nobody lends for longer at a rate that loses to rolling overnight loans, so this rate anchors all the others."
+sure = "Published daily. Exact."
+leg = "US.S4.EFFR"
+
+[[node]]
+id = "us.realgap"
+label = "Real policy rate"
+home = "#/us/policy"
+what = "The policy rate minus inflation over the past year."
+principle = "Borrowers repay in money that has lost value. What a loan truly costs is the rate after inflation."
+sure = "Depends on which inflation measure is subtracted."
+
+[[node]]
+id = "us.netliq"
+label = "Net liquidity"
+home = "#/us/policy"
+what = "Fed assets minus two cash balances that sit outside the banking system."
+principle = "Cash parked at the Fed cannot be lent or spent. What is left over is a rough count of cash in circulation between banks and investors."
+sure = "A desk convention, not an official figure."
+leg = "US.S4.NET_LIQ"
+
+[[node]]
+id = "us.assets"
+label = "Fed total assets"
+home = "#/us/balance-sheet"
+what = "Everything the Federal Reserve owns."
+principle = "The Fed pays for a bond by creating bank reserves. Its two sides grow and shrink together."
+sure = "An accounting statement, every week."
+leg = "US.S4.FED_ASSETS_H41"
+
+[[node]]
+id = "us.fedhold"
+label = "Fed bond holdings"
+home = "#/us/balance-sheet"
+what = "US government bonds owned by the central bank."
+principle = "Bonds the Fed holds are bonds nobody else has to hold. Private investors carry less long-term risk, so they ask for less extra pay."
+sure = "Weekly official count."
+leg = "US.S6.H41_TREASURIES"
+
+[[node]]
+id = "us.mbs"
+label = "Fed housing bonds"
+home = "#/us/balance-sheet"
+what = "Bonds backed by US home loans that the Fed owns."
+principle = "These loans repay as families move or refinance, so the pile shrinks by itself when it is not topped up."
+sure = "Weekly official count."
+leg = "US.S6.H41_MBS"
+
+[[node]]
+id = "us.reserves"
+label = "Bank reserves"
+home = "#/us/balance-sheet"
+what = "Cash that banks keep in accounts at the Fed."
+principle = "Banks settle with each other in reserves. When they run short, overnight rates jump."
+sure = "Weekly official count."
+leg = "US.S6.H41_RESERVES"
+
+[[node]]
+id = "us.tga"
+label = "Treasury cash"
+home = "#/us/balance-sheet"
+what = "The US government's own account at the Fed."
+principle = "When you pay tax, money leaves your bank and lands here. When the government spends, it comes back."
+sure = "Daily and weekly. Tax dates make it swing."
+leg = "US.S6.H41_TGA"
+
+[[node]]
+id = "us.rrp"
+label = "Cash parked overnight"
+home = "#/us/balance-sheet"
+what = "Money that funds leave at the Fed overnight for a set rate."
+principle = "A fund with nowhere better to put cash leaves it with the Fed. That cash is out of the banking system for the night."
+sure = "Two versions exist. The desk names which one it uses."
+leg = "US.S6.H41_ON_RRP"
+
+[[node]]
+id = "us.y2"
+label = "2-year yield"
+home = "#/us/rates"
+what = "What the US pays to borrow for two years."
+principle = "Two years of lending should pay about the same as rolling overnight loans for two years. So this is mostly a guess at the Fed."
+sure = "Market price, never revised."
+leg = "US.S6.UST_2Y"
+
+[[node]]
+id = "us.path"
+label = "Expected Fed path"
+home = "#/us/rates"
+what = "The average overnight rate investors seem to expect over ten years."
+principle = "A long loan is a chain of short loans. This is the average of the chain, before extra pay for waiting."
+sure = "A model estimate. The whole history can shift."
+leg = "US.S6.FWD_1Y1Y"
+
+[[node]]
+id = "us.tp"
+label = "Term premium"
+home = "#/us/rates"
+what = "The extra return investors ask for to lend for ten years rather than roll short loans."
+principle = "Your money is locked at a fixed rate while the world changes. Taking that risk has a price."
+sure = "A model estimate. Another model gives another number."
+leg = "US.S6.TERM_PREM_10Y"
+
+[[node]]
+id = "us.be"
+label = "Inflation part"
+home = "#/us/rates"
+what = "The inflation rate at which ordinary and inflation-proof bonds pay the same."
+principle = "Two bonds, one lender, one difference: inflation protection. The gap between them is what that protection is worth."
+sure = "An exact subtraction, but it also holds a risk charge."
+leg = "US.S6.BREAKEVEN_10Y"
+
+[[node]]
+id = "us.real"
+label = "Real part"
+home = "#/us/rates"
+what = "What lenders earn after inflation, read from inflation-proof US bonds."
+principle = "People care what money can purchase, not the number on it. This is the true price of moving spending from later to now."
+sure = "Market price, never revised."
+leg = "US.S6.UST_10Y_REAL"
+
+[[node]]
+id = "us.y10"
+label = "10-year yield"
+home = "#/us/rates"
+what = "What the US government pays to borrow for ten years."
+principle = "One number, two honest ways to cut it: expected path plus term premium, or real part plus inflation part."
+sure = "Market price, never revised."
+leg = "US.S6.UST_10Y"
+
+[[node]]
+id = "us.curve"
+label = "Curve gap"
+home = "#/us/rates"
+what = "The 10-year yield minus the 2-year yield."
+principle = "If investors expect cuts later, long rates sit below short ones. The slope pictures expectations plus the term premium."
+sure = "Exact subtraction. What it says about the future is debated."
+leg = "US.S6.SPREAD_2S10S"
+
+[[node]]
+id = "us.rec"
+label = "Recession"
+home = "#/us/rates"
+what = "A broad, lasting fall in activity. A committee sets the US dates afterwards."
+principle = "An inverted curve often means policy is tight and slower growth is expected. The curve may only be the messenger."
+sure = "Very few cases in the data window."
+
+[[node]]
+id = "us.supply"
+label = "Government borrowing"
+home = "#/us/rates"
+what = "How many new bonds the US Treasury sells."
+principle = "More of a thing for sale, with the same number of takers, means a lower price. For a bond, a lower price is a higher yield."
+sure = "Auction results are exact. The total is not on the desk yet."
+
+[[node]]
+id = "us.foreign"
+label = "Foreign holdings"
+home = "#/us/external"
+what = "US government bonds owned by other countries' central banks, funds and savers."
+principle = "Steady takers from abroad absorb part of the supply, which lets the US borrow for less."
+sure = "About two months late, and counted by where bonds are kept."
+leg = "US.S6.TIC_TOTAL"
+
+[[node]]
+id = "us.usd"
+label = "The dollar"
+home = "#/us/external"
+what = "The dollar against a broad group of currencies."
+principle = "Savings move toward better pay for the same risk. Higher US yields pull money into dollars. Fear does too, even when yields fall."
+sure = "Fed index, not revised. Several drivers act at once."
+leg = "US.S5.DOLLAR_BROAD_H10"
+
+[[node]]
+id = "us.abroad"
+label = "Interest rates abroad"
+home = "#/us/external"
+what = "What other large economies pay to borrow for ten years."
+principle = "A currency is a choice between places to keep savings. What matters is the gap in pay, not one country's rate."
+sure = "Missing. No foreign yield curve is held yet."
+
+[[node]]
+id = "us.imports"
+label = "Import prices"
+home = "#/us/external"
+what = "What the US pays for goods from abroad."
+principle = "A higher dollar purchases more of a foreign currency, so the same foreign price costs fewer dollars."
+sure = "Not on the desk yet."
+leg = "US.S5.TRADE_IMPORTS"
+
+[[node]]
+id = "us.trade"
+label = "Trade balance"
+home = "#/us/external"
+what = "What the US sells abroad minus what it brings in."
+principle = "A country that spends more than it makes must bring in the difference."
+sure = "Monthly, revised."
+
+[[node]]
+id = "us.ca"
+label = "Current account"
+home = "#/us/external"
+what = "Trade plus income and transfers across the border."
+principle = "Every dollar spent abroad comes back as a sale, a loan or the sale of an asset. A deficit is matched by money coming in."
+sure = "Quarterly and late."
+leg = "US.S5.CURRENT_ACCOUNT"
+
+[[node]]
+id = "us.saving"
+label = "National saving"
+home = "#/us/external"
+what = "What households, firms and government together do not spend."
+principle = "Investment must be funded by someone's saving. If home saving falls short, foreign saving fills the gap."
+sure = "A national accounts figure, revised."
+
+[[node]]
+id = "us.loans"
+label = "Home and company loans"
+home = "#/us/equity-backdrop"
+what = "What families pay on mortgages and companies pay on long debt."
+principle = "A lender can always take the safe US bond instead. Every riskier loan has to pay that yield plus something extra."
+sure = "Missing. No free source with clear reuse terms."
+
+[[node]]
+id = "us.profits"
+label = "Company profits"
+home = "#/us/equity-backdrop"
+what = "What US companies earn before tax, all together."
+principle = "Profit is sales minus costs. Sales follow spending; costs follow pay, interest and materials."
+sure = "Quarterly, late and revised."
+leg = "US.S7.CORP_PROFITS"
+
+[[node]]
+id = "us.shares"
+label = "Share values"
+home = "#/us/equity-backdrop"
+what = "What investors pay for a claim on companies' future profits. Shown as a missing part."
+principle = "Money due later is worth less today when safe money pays more. The further away the profit, the larger the effect."
+sure = "Missing. Index prices are licensed."
+
+[[node]]
+id = "cn.gdp"
+label = "China's output"
+home = "#/cn/growth"
+what = "How fast China's economy grows after inflation, by the official count."
+principle = "Output can be led by building and factories or by household spending. Which one leads tells you who gets the income."
+sure = "Official and very smooth. Read it beside the others."
+
+[[node]]
+id = "cn.factory"
+label = "Factory output"
+home = "#/cn/growth"
+what = "How much Chinese factories, mines and power plants produce, against a year ago."
+principle = "Factories make things for home and for abroad. They can keep running on foreign orders when homes spend less."
+sure = "Official, monthly. January and February are joined."
+
+[[node]]
+id = "cn.retail"
+label = "Shop sales"
+home = "#/cn/growth"
+what = "What Chinese households and offices spend in shops, before removing inflation."
+principle = "Families spend less when they feel poorer or less sure of work. For many, the home is most of what they own."
+sure = "Official. Not adjusted for prices."
+
+[[node]]
+id = "cn.invest"
+label = "Building and equipment"
+home = "#/cn/growth"
+what = "What China spends on homes, roads, factories and machines."
+principle = "Building needs land, loans and expected customers. Lose one and the crane stops."
+sure = "Only the year-to-date growth rate is usable."
+
+[[node]]
+id = "cn.exports"
+label = "Exports"
+home = "#/cn/external"
+what = "What China sells to the rest of the world."
+principle = "A factory with too few customers at home looks for them abroad, often by lowering prices."
+sure = "Official. Dollar and yuan growth differ."
+
+[[node]]
+id = "cn.imports"
+label = "Imports"
+home = "#/cn/external"
+what = "What China brings in, much of it energy, metals, chips and food."
+principle = "A country that builds and makes needs raw material first. Imports of metal and oil show what is planned."
+sure = "Official, monthly."
+
+[[node]]
+id = "cn.foreign"
+label = "Demand from abroad"
+home = "#/cn/external"
+what = "How much the rest of the world is spending on goods."
+principle = "Someone else's shopping is China's order book."
+sure = "No single figure. Partner data stand in, and the page says so."
+
+[[node]]
+id = "cn.pmi"
+label = "Factory survey"
+home = "#/cn/growth"
+what = "The share of firms saying business improved. Fifty means no change."
+principle = "Managers see orders before output shows up in a count, so the survey tends to move first."
+sure = "Counts how many firms, not how much."
+
+[[node]]
+id = "cn.power"
+label = "Electricity made"
+home = "#/cn/cross-check"
+what = "How much electricity China generates."
+principle = "Machines need power, so the meter is a second witness to output. A shift to services uses less of it."
+sure = "Official and physical. Weather moves it."
+
+[[node]]
+id = "cn.cpi"
+label = "Consumer prices"
+home = "#/cn/prices"
+what = "What Chinese households pay, against a year ago."
+principle = "Prices rise when people try to spend more than shops can supply. They fall when shops compete for too few customers."
+sure = "Official. Food swings it."
+
+[[node]]
+id = "cn.food"
+label = "Food and pork"
+home = "#/cn/prices"
+what = "Food prices in China. Pork is the item that swings most."
+principle = "Farmers raise more pigs when pork is dear. Months later all of them reach market together and the price falls."
+sure = "Official, monthly."
+
+[[node]]
+id = "cn.ppi"
+label = "Factory prices"
+home = "#/cn/prices"
+what = "What Chinese factories charge at the gate."
+principle = "Raw material is most of a basic factory's cost, so gate prices follow oil and metal quickly."
+sure = "Official. Swings far more than consumer prices."
+
+[[node]]
+id = "cn.xprice"
+label = "Export prices"
+home = "#/cn/prices"
+what = "What the world pays for Chinese goods."
+principle = "When factories compete for the same foreign customers, lower costs at home are passed on abroad."
+sure = "Not on the desk yet."
+
+[[node]]
+id = "cn.metals"
+label = "Metal prices"
+home = "#/cn/prices"
+what = "What steel, copper and other metals cost on world markets."
+principle = "China uses a very large part of the world's metal, so its building cycle moves the world price."
+sure = "Not on the desk yet."
+
+[[node]]
+id = "cn.flow"
+label = "New credit"
+home = "#/cn/credit"
+what = "All new lending to firms, households and government in a year."
+principle = "A loan creates a deposit. New credit is new spending power that did not exist the day before."
+sure = "Official. The definition was widened several times."
+
+[[node]]
+id = "cn.bank"
+label = "Bank loans"
+home = "#/cn/credit"
+what = "New lending by banks, the largest part of credit."
+principle = "Banks need willing borrowers as well as low rates. When families prefer to repay, cutting rates does little."
+sure = "Official, monthly."
+
+[[node]]
+id = "cn.bonds"
+label = "Government bonds sold"
+home = "#/cn/credit"
+what = "New borrowing by central and local government in the bond market."
+principle = "When households and firms hold back, government can borrow and spend in their place."
+sure = "Official, monthly."
+
+[[node]]
+id = "cn.shadow"
+label = "Lending outside banks"
+home = "#/cn/credit"
+what = "Trust loans and other credit that does not sit on bank books."
+principle = "When banks are told to lend less, borrowers look for side doors at a higher price."
+sure = "Official, but the edges of the count have moved."
+
+[[node]]
+id = "cn.impulse"
+label = "Credit impulse"
+home = "#/cn/credit"
+what = "Whether new credit is speeding up or slowing down, as a share of output."
+principle = "Spending is funded by new credit, so growth in spending follows the change in new credit, not the pile of debt."
+sure = "Worked out by the desk. Written rule."
+
+[[node]]
+id = "cn.rate"
+label = "China policy rates"
+home = "#/cn/policy"
+what = "What China's central bank charges banks, and the loan rates that follow."
+principle = "Banks price a loan from what their own money costs. Lower the first and the second follows, if someone wants the loan."
+sure = "The main rate changed on 2 November 2026. No comparison across it."
+
+[[node]]
+id = "cn.rrr"
+label = "Reserve rule"
+home = "#/cn/policy"
+what = "The share of deposits Chinese banks must lock away."
+principle = "Locked cash cannot be lent. Lower the share and the same deposits can support more loans."
+sure = "Official notices. Moves in steps."
+
+[[node]]
+id = "cn.fiscal"
+label = "Government spending"
+home = "#/cn/policy"
+what = "What China's general and land-related budgets spend."
+principle = "Government spending is direct demand. It needs no one to be willing to borrow for it."
+sure = "Official. Local vehicles sit outside it."
+
+[[node]]
+id = "cn.land"
+label = "Land sale income"
+home = "#/cn/policy"
+what = "What local governments earn by selling land to developers."
+principle = "Developers pay for land when they expect to sell homes. When homes do not sell, the city's income goes too."
+sure = "Official, monthly."
+
+[[node]]
+id = "cn.stance"
+label = "Easing count, China"
+home = "#/cn/policy"
+what = "How many of China's tools moved toward easier money in six months, minus those that tightened."
+principle = "China uses several tools at once. Counting them is fairer than choosing one."
+sure = "A written count, not a view."
+
+[[node]]
+id = "cn.yuan"
+label = "Yuan per dollar"
+home = "#/cn/external"
+what = "What a dollar costs in yuan. The daily range is set around an official midpoint."
+principle = "Exporters bring dollars in and swap them. Savers who want out do the opposite. The central bank smooths the gap."
+sure = "Market rate inside a managed band."
+
+[[node]]
+id = "cn.balance"
+label = "Trade surplus"
+home = "#/cn/external"
+what = "What China sells abroad minus what it brings in."
+principle = "A country that makes more than it spends must sell the rest abroad."
+sure = "Official, in dollars."
+
+[[node]]
+id = "cn.fx"
+label = "Foreign reserves"
+home = "#/cn/external"
+what = "Foreign money and gold held by China's central bank."
+principle = "To hold the currency down, a central bank takes in dollars and hands out its own money. The dollars pile up as reserves."
+sure = "Market prices move it as well as purchases."
+
+[[node]]
+id = "cn.homes"
+label = "Home prices"
+home = "#/cn/property"
+what = "The share of 70 cities where new home prices rose this month."
+principle = "A home is a place to live and a savings account. When prices fall, families wait, and waiting lowers prices again."
+sure = "Official indexes move slowly."
+
+[[node]]
+id = "cn.sales"
+label = "Homes sold"
+home = "#/cn/property"
+what = "Floor space of new homes sold in China."
+principle = "Many homes are sold before they are built. The deposit pays for the building, so fewer sales means less cash to build."
+sure = "Official, monthly."
+
+[[node]]
+id = "cn.starts"
+label = "Homes started"
+home = "#/cn/property"
+what = "Floor space of new homes where building began."
+principle = "Builders start when old stock clears and cash comes in. Starts set demand for steel and cement for years."
+sure = "Official, monthly."
+
+[[node]]
+id = "cn.unsold"
+label = "Unsold homes"
+home = "#/cn/property"
+what = "Finished homes waiting for a family."
+principle = "Stock has to clear before new building pays. Until then each new home competes with an empty one."
+sure = "Official. Counts finished homes only."
+
+[[node]]
+id = "cn.y10"
+label = "China 10-year yield"
+home = "#/cn/market"
+what = "What China's government pays to borrow for ten years."
+principle = "Money cannot leave freely, so this rate answers to home savings and home policy more than to the US."
+sure = "Missing. The owner's terms are not read."
+
+[[node]]
+id = "cn.gap"
+label = "Gap to US yields"
+home = "#/cn/market"
+what = "The US 10-year yield minus China's."
+principle = "A wider gap makes dollars a better-paid place to wait, which leans on the yuan."
+sure = "Missing until China's yield can be shown."
+
+[[node]]
+id = "ng.gdp"
+label = "Nigeria's output"
+home = "#/ng/growth"
+what = "How fast Nigeria's economy grows after inflation."
+principle = "Most output comes from services and farming, not oil. Oil matters more for dollars and for the budget."
+sure = "Provisional. New base, fewer than 8 quarters."
+
+[[node]]
+id = "ng.nonoil"
+label = "Non-oil output"
+home = "#/ng/growth"
+what = "Growth in everything except oil and gas."
+principle = "This is where most people work. It needs power, credit, fuel and imported parts."
+sure = "Provisional."
+
+[[node]]
+id = "ng.oilgdp"
+label = "Oil output"
+home = "#/ng/growth"
+what = "The part of output that comes from oil and gas."
+principle = "Output counts barrels, not price. A price jump with flat production adds nothing here."
+sure = "Provisional."
+
+[[node]]
+id = "ng.pmi"
+label = "Business survey"
+home = "#/ng/growth"
+what = "The share of Nigerian firms saying activity improved. Fifty means no change."
+principle = "Managers see orders and costs before a quarterly count can."
+sure = "Counts how many firms, not how much."
+
+[[node]]
+id = "ng.credit"
+label = "Bank credit"
+home = "#/ng/policy"
+what = "Loans from Nigerian banks to firms and households."
+principle = "A bank that earns a high safe rate from government has little reason to lend to a shop."
+sure = "Route to the history not tested yet."
+
+[[node]]
+id = "ng.headline"
+label = "Headline inflation"
+home = "#/ng/prices"
+what = "How fast household prices rise in Nigeria, all items."
+principle = "When a country brings in fuel, wheat and parts, the exchange rate is inside almost every price."
+sure = "Provisional. The new index began in January 2025."
+
+[[node]]
+id = "ng.core"
+label = "Core inflation, Nigeria"
+home = "#/ng/prices"
+what = "The same, without farm produce and energy."
+principle = "Transport and rent carry a shock from fuel and the naira into prices that seem unrelated."
+sure = "Provisional."
+
+[[node]]
+id = "ng.food"
+label = "Food prices"
+home = "#/ng/prices"
+what = "How fast food prices rise in Nigeria."
+principle = "Food must be grown, kept safe and moved by road. A shock to any one of the three reaches the market stall."
+sure = "Provisional, and not adjusted for the season."
+
+[[node]]
+id = "ng.harvest"
+label = "Harvest and safety on farms"
+home = "#/ng/prices"
+what = "How much food reaches markets."
+principle = "A dry season or unsafe roads cut supply while families still have to eat, so price does the rationing."
+sure = "Missing. No free monthly figure found."
+
+[[node]]
+id = "ng.fuel"
+label = "Pump prices"
+home = "#/ng/prices"
+what = "What petrol and diesel cost at the pump in Nigeria."
+principle = "Since the subsidy ended, the pump follows the world oil price and the naira."
+sure = "Official averages."
+
+[[node]]
+id = "ng.floor"
+label = "Policy floor"
+home = "#/ng/policy"
+what = "What Nigerian banks earn by leaving cash at the central bank."
+principle = "No bank lends below what it can earn for no risk. The floor is therefore the rate that binds."
+sure = "Provisional. The method was reset on 22 September 2026."
+
+[[node]]
+id = "ng.mpr"
+label = "Policy rate, Nigeria"
+home = "#/ng/policy"
+what = "The central bank's headline rate."
+principle = "It is a signal. The floor and the reserve rule do the work."
+sure = "Exact, but not comparable across 22 September 2026."
+
+[[node]]
+id = "ng.crr"
+label = "Cash reserve rule"
+home = "#/ng/policy"
+what = "The share of deposits Nigerian banks must lock at the central bank."
+principle = "Locked cash earns nothing and cannot be lent. Banks recover the cost with dearer loans."
+sure = "Official notices."
+
+[[node]]
+id = "ng.bills"
+label = "Treasury bill rate"
+home = "#/ng/market"
+what = "What Nigeria's government pays to borrow for up to a year."
+principle = "A bank compares a bill with the floor. The bill must pay at least as much to find a taker."
+sure = "Auction results, about twice a month."
+
+[[node]]
+id = "ng.bonds"
+label = "Government bond rate"
+home = "#/ng/market"
+what = "What Nigeria's government pays to borrow for five years or more."
+principle = "Lenders want inflation covered, plus pay for risk and waiting. Long rates hold all three."
+sure = "Auction results, monthly."
+
+[[node]]
+id = "ng.issue"
+label = "Government borrowing, Nigeria"
+home = "#/ng/market"
+what = "How much new debt the federal government sells at auction."
+principle = "More bonds need more takers, and the last taker sets the rate for all."
+sure = "Auction results."
+
+[[node]]
+id = "ng.naira"
+label = "Naira per dollar"
+home = "#/ng/external"
+what = "What a dollar costs in naira at the official rate."
+principle = "A currency is a price like any other. A dollar costs more naira when more people want dollars than bring them in."
+sure = "Official rate only. The street rate is missing."
+
+[[node]]
+id = "ng.fx"
+label = "Foreign reserves, Nigeria"
+home = "#/ng/external"
+what = "Dollars held by Nigeria's central bank."
+principle = "Reserves are the savings used when dollars stop coming in. They let the bank supply dollars and slow a fall."
+sure = "May include borrowed dollars."
+
+[[node]]
+id = "ng.oilusd"
+label = "Oil dollars"
+home = "#/ng/external"
+what = "Dollars Nigeria earns from selling oil and gas."
+principle = "Price times barrels. Nigeria sets neither the price nor, on many days, the barrels."
+sure = "Press figures until the primary file is read."
+
+[[node]]
+id = "ng.port"
+label = "Foreign investors' money"
+home = "#/ng/external"
+what = "Money that comes in for Nigerian bills, bonds and shares."
+principle = "It comes for high pay and leaves on doubt. The same door works both ways."
+sure = "Late, quarterly."
+
+[[node]]
+id = "ng.remit"
+label = "Money sent home"
+home = "#/ng/external"
+what = "Dollars sent by Nigerians abroad."
+principle = "Families abroad send more when home needs it, so this flow is steadier than investors' money."
+sure = "Monthly table not tested yet."
+
+[[node]]
+id = "ng.importbill"
+label = "Import bill"
+home = "#/ng/external"
+what = "What Nigeria pays for goods from abroad."
+principle = "Fuel, food and machines are priced in dollars. The bill in naira grows when either the price or the dollar does."
+sure = "Quarterly."
+
+[[node]]
+id = "ng.volume"
+label = "Oil barrels"
+home = "#/ng/fiscal"
+what = "How much oil Nigeria produces each day."
+principle = "Theft, old pipes and little new drilling cap the count even when the price is high."
+sure = "Several sources disagree."
+
+[[node]]
+id = "ng.revenue"
+label = "Shared revenue"
+home = "#/ng/fiscal"
+what = "Money that comes into the pot shared by federal, state and local government."
+principle = "Oil income arrives in dollars. A fall in the naira turns the same dollars into more naira, which is not more purchasing power."
+sure = "Monthly statements, entered by hand twice."
+
+[[node]]
+id = "ng.vat"
+label = "Tax on sales"
+home = "#/ng/fiscal"
+what = "Value added tax collected in Nigeria."
+principle = "It is a share of what people spend, so it rises with prices even if they purchase no more."
+sure = "Monthly statements."
+
+[[node]]
+id = "ng.debt"
+label = "Public debt"
+home = "#/ng/fiscal"
+what = "What Nigeria's governments owe, at home and abroad."
+principle = "Debt grows by the gap between spending and income, and by revaluing what is owed in dollars."
+sure = "Late. Latest seen: December 2025."
+
+[[node]]
+id = "ng.service"
+label = "Debt payments"
+home = "#/ng/fiscal"
+what = "What government pays in interest and repayments."
+principle = "Interest is paid before anything else. Each naira here is one less for roads or pay."
+sure = "Shown only when both sides cover the same body."
+
+[[node]]
+id = "gl.oil"
+label = "Oil price"
+home = "#/global/oil"
+what = "What a barrel of Brent crude costs in dollars."
+principle = "People cannot stop driving or heating overnight, so a small shortage needs a large price move to clear."
+sure = "Exact, daily."
+
+[[node]]
+id = "gl.supply"
+label = "World oil supply"
+home = "#/global/oil"
+what = "How many barrels the world produces each day."
+principle = "A well costs a fortune to drill and little to run. Producers keep pumping through low prices and respond late to high ones."
+sure = "An estimate, revised for years."
+
+[[node]]
+id = "gl.demand"
+label = "World oil use"
+home = "#/global/oil"
+what = "How many barrels the world burns each day."
+principle = "Oil moves people and goods. Use follows world activity more than it follows price."
+sure = "An estimate, revised for years."
+
+[[node]]
+id = "gl.stocks"
+label = "Oil in tanks"
+home = "#/global/oil"
+what = "Oil held in storage, against the usual level for the week."
+principle = "Storage is the shock absorber. When it is low, the next surprise lands on price."
+sure = "US weekly counts are solid. World counts are partial."
+
+[[node]]
+id = "gl.spare"
+label = "Spare oil capacity"
+home = "#/global/oil"
+what = "Extra barrels that could be turned on within weeks."
+principle = "It is insurance. With little spare, any outage moves the price at once."
+sure = "An estimate."
+
+[[node]]
+id = "gl.activity"
+label = "World activity"
+home = "#/global/oil"
+what = "How fast the world economy is making and moving things."
+principle = "Trucks, ships and factories burn fuel to do work."
+sure = "No single figure. The page names what stands in."
+
+[[node]]
+id = "gl.cocoa"
+label = "Cocoa price"
+home = "#/global/cocoa"
+what = "What a kilo of cocoa beans costs on the world market."
+principle = "A new tree takes years to bear. Supply cannot answer a high price quickly, so the price has to do all the work."
+sure = "Monthly average, solid."
+
+[[node]]
+id = "gl.ocean"
+label = "Pacific warmth"
+home = "#/global/cocoa"
+what = "How warm the tropical Pacific is against its usual level."
+principle = "Warm water shifts where rain falls around the world, including West Africa."
+sure = "Official index. It describes the ocean, not the crop."
+
+[[node]]
+id = "gl.crop"
+label = "West African harvest"
+home = "#/global/cocoa"
+what = "How much cocoa Ghana and Cote d'Ivoire harvest."
+principle = "Two countries grow more than half the world's cocoa. Their weather and tree disease are the world's supply risk."
+sure = "Missing in time. Free figures come a year late."
+
+[[node]]
+id = "gl.farm"
+label = "Farm price"
+home = "#/global/cocoa"
+what = "What farmers are paid, set by the state each season."
+principle = "A fixed price shields farmers from falls and hides rises from them. What they plant and tend follows their price, not the world's."
+sure = "Official notices, by season."
+
+[[node]]
+id = "gl.grind"
+label = "Cocoa ground"
+home = "#/global/cocoa"
+what = "How many beans factories turn into butter and powder."
+principle = "Grinding is where demand becomes real. When beans are dear, makers shrink bars and change recipes."
+sure = "Missing. The trade bodies' terms do not allow storing it."
+
+[[node]]
+id = "gl.cstock"
+label = "Cocoa in stores"
+home = "#/global/cocoa"
+what = "Beans kept in warehouses."
+principle = "When stores run low, factories outbid each other for what is left."
+sure = "Missing. The figures are sold, not free."
+
+[[node]]
+id = "cr.bprice"
+label = "Bitcoin price"
+home = "#/global/btc"
+what = "What one bitcoin costs in dollars."
+principle = "It pays no income, so its price rests on what the next holder will pay. That makes belief and spare cash matter more."
+sure = "Exact on each exchange."
+
+[[node]]
+id = "cr.buse"
+label = "Bitcoin network use"
+home = "#/global/btc"
+what = "How many addresses are active and what senders pay in fees."
+principle = "Space in each block is limited. When many want in, they bid with fees."
+sure = "Exact counts. One person can hold many addresses."
+
+[[node]]
+id = "cr.bnew"
+label = "New bitcoin"
+home = "#/global/btc"
+what = "Coins created each day for the computers that secure the network."
+principle = "The code halves this about every four years. No price, however high, can bring more."
+sure = "Exact."
+
+[[node]]
+id = "cr.bsupply"
+label = "Bitcoin supply"
+home = "#/global/btc"
+what = "All bitcoin created so far. The code caps it at 21 million."
+principle = "Supply is set in advance, so any change in demand shows up only in price."
+sure = "Exact. Lost coins are still counted."
+
+[[node]]
+id = "cr.bcap"
+label = "Bitcoin market value"
+home = "#/global/btc"
+what = "Price times all coins."
+principle = "It is the last trade applied to every coin. Not all of them could be sold at that price."
+sure = "Exact sum."
+
+[[node]]
+id = "cr.eprice"
+label = "Ether price"
+home = "#/global/eth"
+what = "What one ether costs in dollars."
+principle = "Ether is needed to use the network, and some holders lock it to earn a share of fees. Use and belief both count."
+sure = "Exact on each exchange."
+
+[[node]]
+id = "cr.euse"
+label = "Ethereum network use"
+home = "#/global/eth"
+what = "How many addresses are active and what users pay in fees."
+principle = "Every action costs a fee in ether. More actions means more bidding for the same space."
+sure = "Exact counts. Low-cost side networks move some use out of view."
+
+[[node]]
+id = "cr.eburn"
+label = "Ether destroyed"
+home = "#/global/eth"
+what = "The part of each fee that is removed for ever."
+principle = "Use shrinks supply. In a busy week more ether can vanish than is created."
+sure = "Exact."
+
+[[node]]
+id = "cr.enew"
+label = "New ether"
+home = "#/global/eth"
+what = "Coins created for those who lock ether to secure the network."
+principle = "The more ether is locked, the more is paid out, but each locked coin earns less."
+sure = "Exact. Not comparable before 15 September 2022."
+
+[[node]]
+id = "cr.esupply"
+label = "Ether supply"
+home = "#/global/eth"
+what = "All ether in existence. There is no cap."
+principle = "Supply grows by new coins and shrinks by destroyed ones. Neither side is fixed."
+sure = "Exact."
+
+[[node]]
+id = "cr.ecap"
+label = "Ether market value"
+home = "#/global/eth"
+what = "Price times all coins."
+principle = "It is the last trade applied to every coin. Not all of them could be sold at that price."
+sure = "Exact sum."

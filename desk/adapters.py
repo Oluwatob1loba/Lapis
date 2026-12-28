@@ -6,6 +6,7 @@ Ephemeral sources (FRED convenience) are fetched into memory only and never snap
 """
 from __future__ import annotations
 
+import calendar
 import csv
 import io
 import json
@@ -15,7 +16,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 import zipfile
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import httpx
 
@@ -731,6 +732,43 @@ def fetch_dol_claims() -> tuple[list[tuple[str, None, float, str, None]], bytes]
     return parse_dol_claims_pdf(r.content), r.content
 
 
+DOL_HISTORY_URL = "https://oui.doleta.gov/unemploy/wkclaims/report.asp"
+
+
+def parse_dol_claims_history(content: bytes, min_rows: int = 3000) -> list[tuple[str, str, float, str, None, str]]:
+    """National seasonally adjusted initial claims history from the DOL query form (S-14).
+
+    Returns (obs_date, published_at, thousands, 'ok', None, 'assumed'). published_at is the
+    week ended plus the documented 5-day lag, an assumption, not a calendar release date.
+    """
+    root = ET.fromstring(content)
+    if root.tag != "r539cyNational":
+        raise RuntimeError(f"OPEN-R01: unexpected DOL history root {root.tag!r}")
+    rows = []
+    for w in root.findall("week"):
+        d = (w.findtext("weekEnded") or "").strip()
+        sa = (w.findtext("InitialClaims/SA") or "").replace(",", "").strip()
+        if not d or not sa or not sa[0].isdigit():
+            continue
+        ended = datetime.strptime(d, "%m/%d/%Y").date()
+        rows.append((ended.isoformat(), (ended + timedelta(days=5)).isoformat(),
+                     float(sa) / 1000.0, "ok", None, "assumed"))
+    if len(rows) < min_rows:
+        raise RuntimeError(f"OPEN-R01: expected a long DOL history, got {len(rows)} rows")
+    return sorted(set(rows), key=lambda r: (r[0], r[1]))
+
+
+def fetch_dol_claims_history(start_year: int = 1967, end_year: int = 2026) -> list[dict]:
+    form = {"level": "us", "strtdate": str(start_year), "enddate": str(end_year),
+            "filetype": "xml", "final_yr": str(end_year + 1)}
+    with _client() as c:
+        r = c.post(DOL_HISTORY_URL, data=form, timeout=120)
+        r.raise_for_status()
+    rows = parse_dol_claims_history(r.content)
+    return [{"endpoint": "dol_claims_history_xml", "url": DOL_HISTORY_URL, "content": r.content,
+             "ctype": "application/xml", "status": 200, "rows": rows}]
+
+
 def _plain_html(html: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
 
@@ -830,3 +868,139 @@ def fetch_tic() -> tuple[dict[str, list[tuple[str, None, float, str, None]]], li
     ]
     return out, chunks
 
+
+
+# ---------------- Philadelphia Fed RTDSM vintage files (step 12, local only) ----------------
+
+RTDSM_BASE = "https://www.philadelphiafed.org"
+RTDSM_FILES = {
+    "US.S1.PAYROLLS": ("employMvMd.xlsx", "EMPLOY", "monthly", "monthly", "level"),
+    "US.S1.UNRATE": ("rucQvMd.xlsx", "RUC", "quarterly", "monthly", "level"),
+    "US.S3.CPI_CORE": ("pcpixMvMd.xlsx", "PCPIX", "monthly", "monthly", "level"),
+    "US.S1.GDP_REAL": ("ROUTPUTQvQd.xlsx", "ROUTPUT", "quarterly", "quarterly", "qoq_saar"),
+}
+RTDSM_START = "2010-01-01"
+RTDSM_VINTAGE_START = "2010-01-01"
+
+
+def _clean_xlsx(content: bytes) -> bytes:
+    """Strip malformed core.xml dates that openpyxl rejects in RTDSM workbooks."""
+    import io
+    import zipfile
+    z = zipfile.ZipFile(io.BytesIO(content))
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as w:
+        for name in z.namelist():
+            b = z.read(name)
+            if name == "docProps/core.xml":
+                b = re.sub(rb"<dcterms:(?:created|modified)[^>]*>.*?</dcterms:(?:created|modified)>", b"", b)
+            w.writestr(name, b)
+    return out.getvalue()
+
+
+def _rtdsm_vintage_date(code: str, kind: str) -> str | None:
+    m = re.fullmatch(r"[A-Z]+(\d{2})(?:M(\d{1,2})|Q([1-4]))", code)
+    if not m:
+        return None
+    year = 2000 + int(m.group(1))
+    if m.group(2):
+        month = int(m.group(2))
+        last = calendar.monthrange(year, month)[1]
+        return f"{year:04d}-{month:02d}-{last:02d}"
+    q = int(m.group(3))
+    mid = (q - 1) * 3 + 2
+    return f"{year:04d}-{mid:02d}-15"
+
+
+def _rtdsm_obs_date(label: str, kind: str) -> str | None:
+    if kind == "monthly":
+        m = re.fullmatch(r"(\d{4}):(\d{1,2})", label)
+        if not m:
+            return None
+        return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-01"
+    m = re.fullmatch(r"(\d{4}):Q([1-4])", label)
+    if not m:
+        return None
+    month = (int(m.group(2)) - 1) * 3 + 1
+    return f"{int(m.group(1)):04d}-{month:02d}-01"
+
+
+def parse_rtdsm(content: bytes, series_id: str) -> list[tuple[str, str, float, str, None, str]]:
+    """Change-only vintage rows: (obs_date, published_at, value, status, footnote, basis)."""
+    import openpyxl
+    filename, code, vkind, okind, transform = RTDSM_FILES[series_id]
+    wb = openpyxl.load_workbook(io.BytesIO(_clean_xlsx(content)), read_only=True, data_only=True)
+    ws = wb[wb.sheetnames[0]]
+    it = ws.iter_rows(values_only=True)
+    header = next(it)
+    vintages = []
+    for col, code_name in enumerate(header[1:], start=1):
+        if not isinstance(code_name, str) or not code_name.startswith(code):
+            continue
+        pub = _rtdsm_vintage_date(code_name.strip(), vkind)
+        if pub and pub >= RTDSM_VINTAGE_START:
+            vintages.append((col, pub))
+    vintages.sort(key=lambda x: x[1])
+    if not vintages:
+        raise RuntimeError(f"RTDSM: no vintages found in {filename} for {series_id}")
+    rows = []
+    if transform != "qoq_saar":
+        for raw in it:
+            label = raw[0]
+            if not isinstance(label, str):
+                continue
+            obs = _rtdsm_obs_date(label.strip(), okind)
+            if not obs or obs < RTDSM_START:
+                continue
+            prev = None
+            for col, pub in vintages:
+                v = raw[col] if col < len(raw) else None
+                if not isinstance(v, (int, float)) or isinstance(v, bool):
+                    continue
+                value = float(v)
+                if prev is None or abs(value - prev) > 1e-9:
+                    rows.append((obs, pub, value, "ok", None, "assumed"))
+                    prev = value
+    else:
+        # Re-read levels by vintage and convert each to q/q SAAR using the prior quarter.
+        levels = {}
+        for raw in ws.iter_rows(min_row=2, values_only=True):
+            label = raw[0]
+            if not isinstance(label, str):
+                continue
+            obs = _rtdsm_obs_date(label.strip(), okind)
+            if not obs or obs < "2009-01-01":
+                continue
+            levels[obs] = raw
+        quarters = sorted(levels)
+        for col, pub in vintages:
+            prev = None
+            for obs in quarters:
+                if obs < RTDSM_START:
+                    continue
+                idx = quarters.index(obs) - 1
+                prior = quarters[idx] if idx >= 0 else None
+                a = levels[obs][col] if col < len(levels[obs]) else None
+                b = levels[prior][col] if prior and col < len(levels[prior]) else None
+                if not isinstance(a, (int, float)) or not isinstance(b, (int, float)) or b <= 0:
+                    continue
+                value = ((float(a) / float(b)) ** 4 - 1.0) * 100.0
+                if prev is None or abs(value - prev) > 1e-6:
+                    rows.append((obs, pub, value, "ok", None, "assumed"))
+                    prev = value
+    wb.close()
+    return sorted(set(rows), key=lambda r: (r[0], r[1]))
+
+
+def fetch_rtdsm(series_id: str) -> list[dict]:
+    filename = RTDSM_FILES[series_id][0]
+    url = f"{RTDSM_BASE}/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/{filename}"
+    with _client() as c:
+        r = c.get(url, timeout=120)
+        r.raise_for_status()
+    rows = parse_rtdsm(r.content, series_id)
+    if not rows:
+        raise RuntimeError(f"RTDSM returned no change-only rows for {series_id}")
+    return [{"endpoint": f"rtdsm_{filename}", "url": url, "content": r.content,
+             "ctype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+             "status": 200, "rows": rows}]

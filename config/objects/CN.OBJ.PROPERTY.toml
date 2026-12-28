@@ -15,3 +15,35 @@ planned_legs = [
   "Real residential prices (BIS)",
   "Developer distress (missing: no free source)",
 ]
+
+engines = [
+  { name = "Time and revisions", does = "Share of 70 cities where prices fell, sales, starts and unsold space." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "China property"
+anchor = "cn.sales"
+loop = "Falling prices make families wait, and waiting lowers sales and prices again."
+columns = [
+  ["cn.rate"],
+  ["cn.sales"],
+  ["cn.unsold", "cn.land"],
+  ["cn.homes", "cn.starts", "cn.fiscal"],
+  ["cn.retail", "cn.metals", "cn.invest"],
+  ["cn.gdp"],
+]
+links = ["cn.land>cn.fiscal", "cn.fiscal>cn.invest", "cn.sales>cn.land", "cn.sales>cn.starts", "cn.sales>cn.unsold", "cn.unsold>cn.homes", "cn.unsold>cn.starts", "cn.rate>cn.sales", "cn.homes>cn.retail", "cn.starts>cn.invest", "cn.invest>cn.gdp", "cn.retail>cn.gdp", "cn.starts>cn.metals"]
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = ["cn.sales", "cn.rate", "cn.land", "cn.starts", "cn.unsold"]
+q2 = ["cn.sales", "cn.rate"]
+q3 = ["cn.sales", "cn.land", "cn.starts", "cn.unsold"]
+q4 = ["cn.sales", "cn.rate"]
+q5 = ["cn.rate", "cn.sales"]
+q6 = ["cn.sales", "cn.rate", "cn.unsold", "cn.land", "cn.homes", "cn.starts", "cn.fiscal", "cn.retail", "cn.metals", "cn.invest", "cn.gdp"]
+q7 = ["cn.fiscal", "cn.gdp", "cn.homes", "cn.invest", "cn.land", "cn.metals", "cn.retail", "cn.sales", "cn.starts", "cn.unsold"]
+q8 = ["cn.fiscal", "cn.gdp", "cn.homes", "cn.invest", "cn.land", "cn.metals", "cn.rate", "cn.retail", "cn.sales", "cn.starts", "cn.unsold"]

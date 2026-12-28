@@ -21,3 +21,35 @@ planned_legs = [
   "Rail freight (missing: no route found)",
   "Activity tracker",
 ]
+
+engines = [
+  { name = "Split", does = "Factories, services, building and trade side by side in their own units. No sum is made where the units do not add." },
+  { name = "Time and revisions", does = "January and February are one point. A base change breaks the line." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "China growth"
+anchor = "cn.gdp"
+loop = "Slower growth brings easier policy, which brings more credit."
+columns = [
+  ["cn.homes", "cn.impulse", "cn.fiscal", "cn.pmi", "cn.foreign"],
+  ["cn.retail", "cn.starts", "cn.exports"],
+  ["cn.invest", "cn.factory"],
+  ["cn.gdp", "cn.power"],
+  ["gl.demand", "cn.metals"],
+]
+links = ["cn.impulse>cn.invest", "cn.impulse>cn.gdp", "cn.fiscal>cn.invest", "cn.homes>cn.retail", "cn.starts>cn.invest", "cn.invest>cn.gdp", "cn.retail>cn.gdp", "cn.factory>cn.gdp", "cn.exports>cn.factory", "cn.pmi>cn.factory", "cn.foreign>cn.exports", "cn.starts>cn.metals", "cn.gdp>gl.demand", "cn.factory>cn.power"]
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = ["cn.gdp", "cn.impulse", "cn.invest", "cn.retail", "cn.factory", "gl.demand"]
+q2 = ["cn.gdp", "cn.impulse", "cn.invest", "cn.retail", "cn.factory"]
+q3 = ["cn.gdp", "gl.demand"]
+q4 = ["cn.gdp", "cn.impulse", "cn.invest", "cn.retail", "cn.factory"]
+q5 = ["cn.exports", "cn.factory", "cn.fiscal", "cn.foreign", "cn.gdp", "cn.homes", "cn.impulse", "cn.invest", "cn.pmi", "cn.retail", "cn.starts"]
+q6 = ["cn.gdp", "cn.homes", "cn.impulse", "cn.fiscal", "cn.pmi", "cn.foreign", "cn.retail", "cn.starts", "cn.exports", "cn.invest", "cn.factory", "cn.power", "gl.demand", "cn.metals"]
+q7 = ["cn.gdp", "gl.demand"]
+q8 = ["cn.exports", "cn.factory", "cn.fiscal", "cn.foreign", "cn.gdp", "cn.homes", "cn.impulse", "cn.invest", "cn.pmi", "cn.retail", "cn.starts", "gl.demand"]

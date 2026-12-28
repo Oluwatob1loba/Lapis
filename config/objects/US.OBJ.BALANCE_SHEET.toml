@@ -19,3 +19,35 @@ planned_legs = [
   "Currency in circulation",
   "Net liquidity",
 ]
+
+engines = [
+  { name = "What-if lab", does = "Shrink Fed assets, fill the Treasury account, drain parked cash. Reserves and net liquidity follow, other things equal." },
+  { name = "Split", does = "Owned against owed, two bars of equal length." },
+  { name = "Time and revisions", does = "Each item in dollars and as a change over 13 weeks." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "What the Fed owns and owes"
+anchor = "us.assets"
+loop = "The Fed sizes its purchases by what yields and growth are doing."
+columns = [
+  ["us.tga", "us.rrp", "us.mbs", "us.fedhold"],
+  ["us.assets"],
+  ["us.netliq", "us.reserves", "us.tp"],
+  ["us.real", "us.y10"],
+]
+links = ["us.assets>us.reserves", "us.fedhold>us.assets", "us.mbs>us.assets", "us.tga>us.reserves", "us.rrp>us.reserves", "us.assets>us.netliq", "us.tga>us.netliq", "us.rrp>us.netliq", "us.netliq>us.real", "us.fedhold>us.tp", "us.tp>us.y10", "us.real>us.y10"]
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = ["us.assets", "us.fedhold", "us.mbs", "us.reserves", "us.netliq"]
+q2 = ["us.assets", "us.fedhold", "us.mbs"]
+q3 = ["us.assets", "us.reserves", "us.netliq"]
+q4 = ["us.assets", "us.fedhold", "us.mbs"]
+q5 = ["us.assets", "us.fedhold", "us.mbs"]
+q6 = ["us.assets", "us.real", "us.y10"]
+q7 = ["us.assets", "us.netliq", "us.real", "us.reserves", "us.y10"]
+q8 = ["us.assets", "us.fedhold", "us.mbs", "us.netliq", "us.real", "us.reserves", "us.y10"]

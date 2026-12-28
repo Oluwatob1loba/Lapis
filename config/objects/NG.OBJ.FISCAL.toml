@@ -17,3 +17,37 @@ planned_legs = [
   "Debt service",
   "Federal deficit",
 ]
+
+engines = [
+  { name = "What-if lab", does = "Move naira per dollar. Foreign debt counted in naira follows. Move debt payments and revenue. The share of revenue spent on debt follows." },
+  { name = "Split", does = "Shared revenue as statutory, sales tax, transfer levy and other, as the statement lists them." },
+  { name = "Time and revisions", does = "Shared revenue in naira and in dollars." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "Nigeria's public money"
+anchor = "ng.revenue"
+loop = "Debt payments leave less to spend, so more is borrowed."
+columns = [
+  ["gl.oil", "ng.naira", "ng.volume", "ng.headline"],
+  ["ng.oilusd", "ng.vat"],
+  ["ng.revenue"],
+  ["ng.issue"],
+  ["ng.debt", "ng.bonds"],
+  ["ng.service"],
+]
+links = ["ng.issue>ng.bonds", "ng.headline>ng.bonds", "gl.oil>ng.oilusd", "ng.volume>ng.oilusd", "ng.oilusd>ng.revenue", "ng.naira>ng.revenue", "ng.vat>ng.revenue", "ng.headline>ng.vat", "ng.revenue>ng.issue", "ng.issue>ng.debt", "ng.naira>ng.debt", "ng.debt>ng.service", "ng.bonds>ng.service"]
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = ["ng.revenue", "ng.oilusd", "ng.naira", "ng.vat", "ng.issue"]
+q2 = ["ng.revenue", "ng.oilusd", "ng.naira", "ng.vat"]
+q3 = ["ng.revenue", "ng.issue"]
+q4 = ["ng.revenue", "ng.oilusd", "ng.naira", "ng.vat"]
+q5 = ["gl.oil", "ng.headline", "ng.naira", "ng.oilusd", "ng.revenue", "ng.vat", "ng.volume"]
+q6 = ["ng.revenue", "gl.oil", "ng.naira", "ng.volume", "ng.headline", "ng.oilusd", "ng.vat", "ng.issue", "ng.debt", "ng.bonds", "ng.service"]
+q7 = ["ng.bonds", "ng.debt", "ng.issue", "ng.revenue", "ng.service"]
+q8 = ["gl.oil", "ng.bonds", "ng.debt", "ng.headline", "ng.issue", "ng.naira", "ng.oilusd", "ng.revenue", "ng.service", "ng.vat", "ng.volume"]

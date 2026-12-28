@@ -1,5 +1,6 @@
 <script>
-  // One shared page for all 27 objects. Blocks 0 to 10 in the order set by 03_EXPERIENCE_SPEC.md.
+  // One shared page for all 27 objects. Map and side card first, then the eight questions and blocks.
+  import MapSection from "../map/MapSection.svelte";
   import ObjectHeader from "./ObjectHeader.svelte";
   import EightLines from "./EightLines.svelte";
   import VectorStrip from "./VectorStrip.svelte";
@@ -13,18 +14,24 @@
   import LegTable from "./LegTable.svelte";
   import RulePanel from "./RulePanel.svelte";
 
-  let { obj, seriesMap = {} } = $props();
+  let { obj, seriesMap = {}, library = null, holdNode = null } = $props();
   let openBlocks = $state({});
+  let tileLights = $state(null);
   let toggle = (id) => (openBlocks[id] = !openBlocks[id]);
   function jump(id) {
     openBlocks[id] = true;
     requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
+  let headline = $derived(obj.eight_lines?.[1]?.text || "");
 </script>
+
+{#if library && obj.map}
+  <MapSection map={obj.map} {library} {headline} asOf={obj.as_of} {holdNode} lit={tileLights} />
+{/if}
 
 <div class="object-page">
   <ObjectHeader {obj} />
-  <EightLines lines={obj.eight_lines} onJump={jump} />
+  <EightLines lines={obj.eight_lines} lights={obj.lights || {}} onJump={jump} onTileLight={(ids) => (tileLights = ids)} />
   <VectorStrip dimensions={obj.dimensions} />
   <MainChart chart={obj.main_chart} />
   <CrossSection cross={obj.cross_section} compare_tabs={obj.compare_tabs} />

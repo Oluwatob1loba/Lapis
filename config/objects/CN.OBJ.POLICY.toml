@@ -18,3 +18,35 @@ planned_legs = [
   "General budget",
   "Central budget and central debt",
 ]
+
+engines = [
+  { name = "Time and revisions", does = "Each tool's moves on one line per tool. The closed policy rate and the new one are separate lines." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "China policy and budget"
+anchor = "cn.stance"
+loop = "Policy answers growth and prices, and growth and prices answer policy."
+columns = [
+  ["cn.bonds", "cn.cpi"],
+  ["cn.rate", "cn.rrr"],
+  ["cn.sales", "cn.stance", "cn.bank"],
+  ["cn.land", "cn.flow"],
+  ["cn.fiscal", "cn.impulse"],
+  ["cn.invest", "cn.gdp"],
+]
+links = ["cn.rate>cn.bank", "cn.rrr>cn.bank", "cn.rate>cn.stance", "cn.rrr>cn.stance", "cn.cpi>cn.rate", "cn.bank>cn.flow", "cn.bonds>cn.flow", "cn.flow>cn.impulse", "cn.impulse>cn.invest", "cn.impulse>cn.gdp", "cn.bonds>cn.fiscal", "cn.land>cn.fiscal", "cn.fiscal>cn.invest", "cn.sales>cn.land", "cn.rate>cn.sales", "cn.invest>cn.gdp"]
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = ["cn.stance", "cn.rate", "cn.rrr"]
+q2 = ["cn.stance", "cn.rate", "cn.rrr"]
+q3 = ["cn.stance"]
+q4 = ["cn.stance", "cn.rate", "cn.rrr"]
+q5 = ["cn.cpi", "cn.rate", "cn.rrr", "cn.stance"]
+q6 = ["cn.stance", "cn.bonds", "cn.cpi", "cn.rate", "cn.rrr", "cn.sales", "cn.bank", "cn.land", "cn.flow", "cn.fiscal", "cn.impulse", "cn.invest", "cn.gdp"]
+q7 = ["cn.stance"]
+q8 = ["cn.cpi", "cn.rate", "cn.rrr", "cn.stance"]

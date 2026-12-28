@@ -9,7 +9,7 @@ import sqlite3
 import statistics
 from datetime import date, timedelta
 
-from .config import canonical, period_end, series_by_id, utcnow
+from .config import TODAY, canonical, period_end, series_by_id, utcnow
 from .derive import pct_rank
 
 RULE_VERSION = "1.0"
@@ -95,10 +95,10 @@ def series_staleness(book: "Book", series_id: str, last_obs_date: str, as_of: st
     cfg = reg.get(series_id, {})
     freq = cfg.get("freq") or "D"
     if series_id not in cache:
-        cache[series_id] = release_history(book.rows.get(series_id, []), freq)
+        cache[series_id] = release_history(book.source_rows(series_id), freq)
     own = staleness_row(series_id, last_obs_date, as_of, freq, cfg, cache[series_id])
     own["freq"] = freq
-    bases = [r[3] for r in book.rows.get(series_id, []) if r[0] == last_obs_date and len(r) > 3 and r[3]]
+    bases = [r[3] for r in book.source_rows(series_id) if r[0] == last_obs_date and len(r) > 3 and r[3]]
     if bases:
         own["published_basis"] = bases[-1]
     parents = cfg.get("parents") or []
@@ -126,23 +126,43 @@ def series_staleness(book: "Book", series_id: str, last_obs_date: str, as_of: st
 
 
 class Book:
-    """All observations by series: list of (obs_date, published_at, value[, published_basis])."""
+    """All observations by series: list of (obs_date, published_at, value[, published_basis]).
 
-    def __init__(self, conn: sqlite3.Connection):
+    vintage=True switches archive series (those with a vintage_source) to their change-only
+    origin='rtdsm' rows only. A raw row carries the latest revised value on an old assumed
+    publication date, so using it in a past replay would leak a future revision.
+    """
+
+    def __init__(self, conn: sqlite3.Connection, vintage: bool = False):
+        self.vintage = vintage
+        reg = series_by_id()
+        self.archive_series = {sid for sid, s in reg.items() if s.get("vintage_mode") == "archive"}
         self.rows: dict[str, list[tuple]] = {}
+        self.vintage_rows: dict[str, list[tuple]] = {}
         cols = {r["name"] for r in conn.execute("PRAGMA table_info(observation)")}
         sel = "SELECT series_id, obs_date, published_at, value"
         if "published_basis" in cols:
             sel += ", published_basis"
+        if "origin" in cols:
+            sel += ", origin"
         for r in conn.execute(sel + " FROM observation ORDER BY series_id, obs_date, published_at"):
             row = (r["obs_date"], r["published_at"], r["value"])
             if "published_basis" in cols:
                 row += (r["published_basis"],)
             self.rows.setdefault(r["series_id"], []).append(row)
+            if "origin" in cols and r["origin"] == "rtdsm":
+                self.vintage_rows.setdefault(r["series_id"], []).append(row)
+
+    def source_rows(self, series_id: str) -> list[tuple]:
+        if (getattr(self, "vintage", False)
+                and series_id in getattr(self, "archive_series", set())
+                and series_id in getattr(self, "vintage_rows", {})):
+            return self.vintage_rows[series_id]
+        return self.rows.get(series_id, [])
 
     def upto(self, series_id: str, as_of: str) -> list[tuple[str, float]]:
         out: dict[str, float] = {}
-        for r in self.rows.get(series_id, []):
+        for r in self.source_rows(series_id):
             d, p, v = r[0], r[1], r[2]
             if d <= as_of and p <= as_of:
                 out[d] = v  # later published_at wins (sorted)
@@ -150,7 +170,7 @@ class Book:
 
     def latest_pub(self, series_id: str, as_of: str) -> str | None:
         best = None
-        for r in self.rows.get(series_id, []):
+        for r in self.source_rows(series_id):
             d, p = r[0], r[1]
             if d <= as_of and p <= as_of and (best is None or p > best):
                 best = p
@@ -1670,12 +1690,14 @@ def evaluate(conn: sqlite3.Connection, history_start: str = "2022-01-01", as_ofs
              rule_ids: set[str] | None = None) -> list[dict]:
     """Evaluate rules and append only new state records. Existing records are never edited."""
     book = Book(conn)
+    vbook = Book(conn, vintage=True)
     latest = max((r[0] for rows in book.rows.values() for r in rows), default=None)
     if not latest:
         return []
     if as_ofs is None:
         as_ofs = month_ends(history_start, latest[:7] + "-01")
         as_ofs = sorted(set(d for d in as_ofs if d <= latest) | {latest})
+    live_as_of = max(as_ofs)
     trial_ids = trial_ids or {}
     computed_at = utcnow()
     reg = series_by_id()
@@ -1702,12 +1724,14 @@ def evaluate(conn: sqlite3.Connection, history_start: str = "2022-01-01", as_ofs
             (rule["id"], RULE_VERSION, rh, "rule", json.dumps(rule["inputs"]), rule["text"],
              "docs/12", "10y percentile window; 3m change; 63 trading days", "", "2026-12-23", ""),
         )
-        stale_cache: dict[str, list[dict]] = {}
         for as_of in as_ofs:
-            res = rule["fn"](book, as_of)
+            # Past labels use vintage rows only; the live read uses the latest-vintage file.
+            b = book if as_of == live_as_of else vbook
+            stale_cache: dict[str, list[dict]] = {}
+            res = rule["fn"](b, as_of)
             if res["label"] == "insufficient":
                 continue
-            used = [book.latest_pub(i["series_id"], as_of) for i in res["inputs"]]
+            used = [b.latest_pub(i["series_id"], as_of) for i in res["inputs"]]
             used = [p for p in used if p]
             data_cutoff = max(used) if used else as_of
             ev = {"features": res["features"], "sublabel": res["sublabel"], "inputs": res["inputs"],
@@ -1727,7 +1751,7 @@ def evaluate(conn: sqlite3.Connection, history_start: str = "2022-01-01", as_ofs
                                    "stale_after_days": None, "next_release_expected": None,
                                    "stale": False, "stale_reason": None, "freq": None})
                     continue
-                ragged.append(series_staleness(book, sid, i["obs_date"], as_of, reg, stale_cache))
+                ragged.append(series_staleness(b, sid, i["obs_date"], as_of, reg, stale_cache))
             ev["ragged_edge"] = {"as_of": as_of, "data_cutoff": data_cutoff, "inputs": ragged,
                                  "oldest_input_age_days": max((r["age_days"] or 0) for r in ragged) if ragged else None,
                                  "stale_count": sum(1 for r in ragged if r["stale"])}
@@ -1752,3 +1776,96 @@ def evaluate(conn: sqlite3.Connection, history_start: str = "2022-01-01", as_ofs
             )
         conn.commit()
     return records
+
+
+# ---------------------------------------------------------------- vintage replay (step 12)
+
+
+def replay_as_of(conn: sqlite3.Connection, as_of: str, rule_ids: set[str] | None = None) -> dict:
+    """Evaluate frozen rules on vintage rows only, as they stood on as_of.
+
+    Archive series use origin='rtdsm' change-only rows and never the latest-vintage raw rows
+    backfilled onto old publication dates, so no past label can use a value published later.
+    """
+    book = Book(conn, vintage=True)
+    out = {}
+    for rule in RULES + OBJECT_RULES:
+        if rule_ids is not None and rule["id"] not in rule_ids:
+            continue
+        res = rule["fn"](book, as_of)
+        if res["label"] == "insufficient":
+            continue
+        for i in res["inputs"]:
+            sid, d = i["series_id"], i["obs_date"]
+            if not d:
+                continue
+            used = [r for r in book.source_rows(sid) if r[0] == d and r[1] <= as_of]
+            if not used or max(r[1] for r in used) > as_of:
+                raise RuntimeError(f"Vintage look-ahead in {rule['id']} for {sid} at {as_of}")
+        out[rule["id"]] = {
+            "label": res["label"], "sublabel": res["sublabel"], "breadth": res["breadth"],
+            "inputs": [{"series_id": i["series_id"], "obs_date": i["obs_date"], "value": i["value"]}
+                       for i in res["inputs"]],
+            "missing": res["missing"],
+        }
+    return out
+
+
+def revision_summary(conn: sqlite3.Connection, as_of: str | None = None) -> dict:
+    """First-published against latest-revised for the four RTDSM archive series.
+
+    Public export carries labels, flags and counts only (04_US.md section 9); vintage values
+    stay local because Philadelphia Fed RTDSM is local_only.
+    """
+    book = Book(conn)
+    reg = series_by_id()
+    as_of = as_of or TODAY
+    series = []
+    for sid in ("US.S1.GDP_REAL", "US.S1.PAYROLLS", "US.S1.UNRATE", "US.S3.CPI_CORE"):
+        vrows = [r for r in book.vintage_rows.get(sid, []) if as_of is None or r[1] <= as_of]
+        rrows = [r for r in book.rows.get(sid, []) if as_of is None or r[1] <= as_of]
+        first: dict[str, tuple[str, float]] = {}
+        for r in vrows:
+            if r[0] not in first:
+                first[r[0]] = (r[1], r[2])
+        latest: dict[str, tuple[str, float]] = dict(first)
+        for r in vrows:
+            latest[r[0]] = (r[1], r[2])
+        for r in rrows:
+            if r[0] not in latest:
+                latest[r[0]] = (r[1], r[2])
+        common = sorted(set(first) & set(latest))
+        changed = [d for d in common if abs(first[d][1] - latest[d][1]) > 1e-9]
+        example = changed[-1] if changed else None
+        series.append({
+            "series_id": sid,
+            "title": reg.get(sid, {}).get("title", sid),
+            "vintage_rows": len(vrows),
+            "first_obs_date": common[0] if common else None,
+            "latest_obs_date": common[-1] if common else None,
+            "example_obs_date": example,
+            "example_first_value": first[example][1] if example else None,
+            "example_latest_value": latest[example][1] if example else None,
+            "example_first_published": first[example][0] if example else None,
+            "example_latest_published": latest[example][0] if example else None,
+            "revised_obs_count": len(changed),
+            "max_abs_revision": max((abs(first[d][1] - latest[d][1]) for d in changed), default=None),
+            "label": "First data said X, revised data say Y" if changed else "No revisions recorded",
+            "active": bool(changed),
+        })
+    active = sum(1 for s in series if s["active"])
+    flags = [{"id": "RV-1", "text": "First-published and latest figures differ", "active": active > 0,
+              "count": active}]
+    public = {
+        "as_of": as_of,
+        "series_count": len(series),
+        "revised_series_count": active,
+        "total_revised_observations": sum(s["revised_obs_count"] for s in series),
+        "flags": flags,
+        "label": "First and latest differ.",
+        "detail": (f"First and latest figures differ for {active} of {len(series)} "
+                   "revision-sensitive series. First-published values are kept locally."),
+        "note": "Mixed: PCE latest. Core PCE is quarterly in RTDSM and cannot feed the monthly rule.",
+        "vintage_values_exported": False,
+    }
+    return {"public": public, "series": series}

@@ -371,6 +371,7 @@ def export_object(conn: sqlite3.Connection, cfg: dict, out_dir: Path, rates: dic
         links.append({
             "id": ln["id"], "kind": ln["kind"], "sign": ln.get("sign"),
             "lag": ln.get("lag"), "text": ln["text"], "series_id": other,
+            "source": ln.get("source"),
             "other_label": next((l["leg"] for l in rates.get("legs", []) if l["series_id"] == other), other),
             "other_value": fmt(_series_value(conn, other, obs_cache), 2),
         })
@@ -616,6 +617,9 @@ def export_vector_object(conn: sqlite3.Connection, cfg: dict, out_dir: Path, r, 
     bench = benchmarks.compute_object(conn, cfg["rule_id"])
     legs, missing_legs = _build_legs(conn, r["as_of"], cfg, reg, book, holidays)
     values = build_vector_values(cfg, r, ev, bench, legs, missing_legs, features)
+    rev = rules_mod.revision_summary(conn, r["as_of"])["public"]
+    values["revision_note"] = rev["label"] if cfg["id"] in ("US.OBJ.INFLATION", "US.OBJ.GROWTH") else ""
+    values["revision_detail"] = rev["detail"] if cfg["id"] in ("US.OBJ.INFLATION", "US.OBJ.GROWTH") else ""
     window = cfg.get("window_years", 10)
     pct_window = cfg.get("percentile_window_years", 10)
 
@@ -731,6 +735,7 @@ def export_vector_object(conn: sqlite3.Connection, cfg: dict, out_dir: Path, r, 
         links.append({
             "id": ln["id"], "kind": ln["kind"], "sign": ln.get("sign"),
             "lag": ln.get("lag"), "text": ln["text"], "series_id": other,
+            "source": ln.get("source"),
             "other_label": ln.get("other_label") or next((l["leg"] for l in legs if l["series_id"] == other), other),
             "other_value": other_value,
             "other_unit": ln.get("unit", "%"),
@@ -769,6 +774,7 @@ def export_vector_object(conn: sqlite3.Connection, cfg: dict, out_dir: Path, r, 
         "main_chart": main_chart, "cross_section": cross_section,
         "compare_tabs": [], "composition": composition, "links": links,
         "certainty": certainty, "priced_in": priced_in, "read_change": read_change,
+        "revisions": rev,
         "legs": legs, "missing_legs": missing_legs,
         "part_short": cfg.get("part_short", {}),
         "auctions": [], "auction_groups": [],
@@ -813,6 +819,20 @@ def export_objects(conn: sqlite3.Connection, out_dir: Path = SITE_DATA, rates: d
         out.append(export_vector_object(conn, cfg, out_dir, r, rule, reg, book, holidays))
     folder = out_dir / "objects"
     folder.mkdir(parents=True, exist_ok=True)
+    # Attach the shared map block to every live object export.
+    from .library import load_object_maps
+    maps = load_object_maps()
+    for doc in out:
+        m = maps.get(doc["id"])
+        if not m:
+            continue
+        path = folder / f"{doc['id']}.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["map"] = {k: m[k] for k in ("id", "route", "title", "map_title", "layout",
+                                             "columns", "anchor", "links", "not_drawn", "kept_off", "loop")}
+        payload["engines"] = m["engines"]
+        payload["lights"] = m["lights"]
+        path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (folder / "index.json").write_text(json.dumps({"objects": index}, ensure_ascii=False, separators=(",", ":")),
                                        encoding="utf-8")
     # Small map for live object routes so they do not load the full index on first screen.

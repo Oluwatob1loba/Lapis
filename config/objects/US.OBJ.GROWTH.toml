@@ -25,3 +25,35 @@ planned_legs = [
   "Productivity",
   "ISM surveys (missing: terms)",
 ]
+
+engines = [
+  { name = "Split", does = "Output growth as households, firms, government and trade, in points. The parts must add to the total." },
+  { name = "Time and revisions", does = "Each gauge over ten years. A switch shows the first published figure against the latest one." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "US growth and jobs"
+anchor = "us.output"
+loop = "New jobs fund more spending, which creates more jobs. Fast growth brings higher rates, which slow it."
+columns = [
+  ["us.usd", "us.claims", "us.loans", "us.policy"],
+  ["us.trade", "us.invest", "us.spending"],
+  ["us.output"],
+  ["us.slack", "us.payrolls"],
+  ["us.wages", "us.profits", "us.infl"],
+]
+links = ["us.policy>us.spending", "us.policy>us.invest", "us.spending>us.output", "us.invest>us.output", "us.trade>us.output", "us.output>us.payrolls", "us.payrolls>us.slack", "us.claims>us.slack", "us.slack>us.wages", "us.output>us.infl", "us.output>us.profits", "us.wages>us.profits", "us.loans>us.invest", "us.loans>us.profits", "us.usd>us.profits", "us.usd>us.trade"]
+not_drawn = ["us.payrolls>us.spending", "us.output>us.policy", "us.infl>us.policy"]
+kept_off = []
+
+[map.lights]
+q1 = ["us.output", "us.spending", "us.invest", "us.trade", "us.payrolls", "us.infl", "us.profits"]
+q2 = ["us.output", "us.spending", "us.invest", "us.trade"]
+q3 = ["us.output", "us.payrolls", "us.infl", "us.profits"]
+q4 = ["us.output", "us.spending", "us.invest", "us.trade"]
+q5 = ["us.invest", "us.loans", "us.output", "us.policy", "us.spending", "us.trade", "us.usd"]
+q6 = ["us.output", "us.loans", "us.trade", "us.usd", "us.spending", "us.slack", "us.payrolls", "us.profits"]
+q7 = ["us.infl", "us.output", "us.payrolls", "us.profits", "us.slack", "us.wages"]
+q8 = ["us.infl", "us.invest", "us.loans", "us.output", "us.payrolls", "us.policy", "us.profits", "us.slack", "us.spending", "us.trade", "us.usd", "us.wages"]

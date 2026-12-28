@@ -1,0 +1,33 @@
+{
+  "as_of": "2026-12-24",
+  "basis": "04_US.md section 9, FACT [S-09] to [S-19]; values read on agency pages in the first return",
+  "values": [
+    {"id": "fed_total_assets", "series_id": "US.S4.FED_ASSETS_H41", "obs_date": "2026-12-16",
+     "value": 6749679.0, "unit": "USD million", "source": "S-09", "tolerance": 0.0},
+    {"id": "fed_treasuries", "series_id": "US.S6.H41_TREASURIES", "obs_date": "2026-12-16",
+     "value": 4606635.0, "unit": "USD million", "source": "S-09", "tolerance": 0.0},
+    {"id": "fed_reserves", "series_id": "US.S6.H41_RESERVES", "obs_date": "2026-12-16",
+     "value": 2919473.0, "unit": "USD million", "source": "S-09", "tolerance": 0.0},
+    {"id": "fed_tga", "series_id": "US.S6.H41_TGA", "obs_date": "2026-12-16",
+     "value": 924399.0, "unit": "USD million", "source": "S-09", "tolerance": 0.0},
+    {"id": "dollar_broad", "series_id": "US.S5.DOLLAR_BROAD_H10", "obs_date": "2026-12-18",
+     "value": 125.8799, "unit": "index", "source": "S-10", "tolerance": 0.0},
+    {"id": "dollar_afe", "series_id": "US.S5.DOLLAR_AFE", "obs_date": "2026-12-18",
+     "value": 119.1666, "unit": "index", "source": "S-10", "tolerance": 0.0},
+    {"id": "dollar_eme", "series_id": "US.S5.DOLLAR_EME", "obs_date": "2026-12-18",
+     "value": 134.4765, "unit": "index", "source": "S-10", "tolerance": 0.0},
+    {"id": "initial_claims", "series_id": "US.S2.CLAIMS_DOL", "obs_date": "2026-12-19",
+     "value": 181000.0, "unit": "persons, SA", "source": "S-11", "scale": 1000.0, "tolerance": 0.0},
+    {"id": "foreign_holdings", "series_id": "US.S6.TIC_TOTAL", "obs_date": "2026-10-01",
+     "value": 9326.0, "unit": "USD billion", "source": "S-16", "tolerance": 0.05},
+    {"id": "core_pce_yoy", "series_id": "US.S3.PCE_CORE", "obs_date": "2026-11-01",
+     "value": 3.4, "unit": "percent y/y", "source": "S-18", "derived": "pce_core_yoy", "tolerance": 0.05},
+    {"id": "current_account", "series_id": "US.S5.CURRENT_ACCOUNT", "obs_date": "2026-09-01",
+     "value": -361.4, "unit": "USD billion, quarterly flow", "source": "S-19",
+     "scale": 0.00025, "tolerance": 1.0,
+     "note": "The stored NIPA T40100 line 33 series is USD million SAAR (annualised). The release quotes the unannualised quarterly flow, so the golden comparison divides the stored SAAR level by 4."}
+  ],
+  "derived": {
+    "pce_core_yoy": {"numerator": "2026-11-01", "denominator": "2025-11-01", "formula": "(a / b - 1) * 100"}
+  }
+}

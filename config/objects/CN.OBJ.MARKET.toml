@@ -14,3 +14,32 @@ planned_legs = [
   "Gap to US 10-year (follows)",
   "Share indexes (missing: licence not verified)",
 ]
+
+engines = [
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "China bond market"
+anchor = "cn.y10"
+loop = "A falling yuan leaves the central bank less room to cut."
+columns = [
+  ["cn.rate", "cn.cpi", "cn.bonds", "us.y10"],
+  ["cn.y10"],
+  ["cn.gap"],
+  ["cn.yuan"],
+  ["cn.exports"],
+]
+links = ["cn.cpi>cn.rate", "cn.yuan>cn.exports", "cn.gap>cn.yuan", "cn.rate>cn.y10", "cn.cpi>cn.y10", "cn.bonds>cn.y10", "cn.y10>cn.gap", "us.y10>cn.gap"]
+not_drawn = []
+kept_off = ["Yields and shares have no figures until terms are read. The boxes still explain."]
+
+[map.lights]
+q1 = ["cn.y10", "cn.rate", "cn.cpi", "cn.bonds", "cn.gap"]
+q2 = ["cn.y10", "cn.rate", "cn.cpi", "cn.bonds"]
+q3 = ["cn.y10", "cn.gap"]
+q4 = ["cn.y10", "cn.rate", "cn.cpi", "cn.bonds"]
+q5 = ["cn.bonds", "cn.cpi", "cn.rate", "cn.y10"]
+q6 = ["cn.y10", "cn.rate", "cn.cpi", "cn.bonds", "cn.gap", "cn.yuan", "cn.exports", "us.y10"]
+q7 = ["cn.exports", "cn.gap", "cn.y10", "cn.yuan"]
+q8 = ["cn.bonds", "cn.cpi", "cn.exports", "cn.gap", "cn.rate", "cn.y10", "cn.yuan"]

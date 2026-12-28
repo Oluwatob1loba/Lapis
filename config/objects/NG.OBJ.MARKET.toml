@@ -15,3 +15,35 @@ planned_legs = [
   "Daily curve (missing: terms not read)",
   "NGX All-Share (missing: the exchange's terms do not allow collection)",
 ]
+
+engines = [
+  { name = "Curve through time", does = "Auction rates by length of loan, one curve per auction month." },
+  { name = "Time and revisions", does = "Bill and bond rates at auction, dots only, because there is no daily price." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "What Nigeria pays to borrow"
+anchor = "ng.bonds"
+loop = "Higher rates raise debt payments, which means more borrowing."
+columns = [
+  ["ng.mpr", "ng.headline", "us.y10", "ng.revenue"],
+  ["ng.floor", "ng.issue"],
+  ["ng.bills"],
+  ["ng.bonds"],
+  ["ng.port", "ng.service"],
+]
+links = ["ng.mpr>ng.floor", "ng.headline>ng.mpr", "ng.floor>ng.bills", "ng.bills>ng.bonds", "ng.issue>ng.bonds", "ng.headline>ng.bonds", "ng.floor>ng.port", "us.y10>ng.port", "ng.revenue>ng.issue", "ng.bonds>ng.service", "us.y10>ng.service"]
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = ["ng.bonds", "ng.bills", "ng.issue", "ng.headline", "ng.service"]
+q2 = ["ng.bonds", "ng.bills", "ng.issue", "ng.headline"]
+q3 = ["ng.bonds", "ng.service"]
+q4 = ["ng.bonds", "ng.bills", "ng.issue", "ng.headline"]
+q5 = ["ng.bills", "ng.bonds", "ng.floor", "ng.headline", "ng.issue", "ng.mpr", "ng.revenue"]
+q6 = ["ng.bonds", "ng.mpr", "ng.headline", "ng.revenue", "ng.floor", "ng.issue", "ng.bills", "ng.port", "ng.service", "us.y10"]
+q7 = ["ng.bonds", "ng.service"]
+q8 = ["ng.bills", "ng.bonds", "ng.floor", "ng.headline", "ng.issue", "ng.mpr", "ng.revenue", "ng.service"]

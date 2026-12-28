@@ -17,3 +17,36 @@ planned_legs = [
   "M1 and M2, y/y",
   "Credit to GDP and gap (BIS)",
 ]
+
+engines = [
+  { name = "What-if lab", does = "Set next month's new credit. The 12-month flow, the flow as a share of output and the impulse follow by formula. The formula and the year-ago window are drawn." },
+  { name = "Split", does = "New credit as bank loans, government bonds, company bonds, shares and lending outside banks. Parts add to the total, residual shown." },
+  { name = "Time and revisions", does = "Flow, stock growth and impulse from 2018." },
+  { name = "Rules", does = "shared" },
+  { name = "Links", does = "shared" },
+  { name = "Data", does = "shared" },
+]
+[map]
+map_title = "China credit"
+anchor = "cn.impulse"
+loop = "Slower growth brings easier policy, which brings more credit."
+columns = [
+  ["cn.land", "cn.rrr", "cn.rate"],
+  ["cn.bonds", "cn.bank", "cn.shadow"],
+  ["cn.flow"],
+  ["cn.impulse"],
+  ["cn.fiscal", "cn.invest", "cn.gdp"],
+]
+links = ["cn.rate>cn.bank", "cn.rrr>cn.bank", "cn.bank>cn.flow", "cn.bonds>cn.flow", "cn.shadow>cn.flow", "cn.flow>cn.impulse", "cn.impulse>cn.invest", "cn.impulse>cn.gdp", "cn.bonds>cn.fiscal", "cn.land>cn.fiscal", "cn.fiscal>cn.invest", "cn.invest>cn.gdp"]
+not_drawn = []
+kept_off = []
+
+[map.lights]
+q1 = ["cn.impulse", "cn.flow", "cn.invest", "cn.gdp"]
+q2 = ["cn.impulse", "cn.flow"]
+q3 = ["cn.impulse", "cn.invest", "cn.gdp"]
+q4 = ["cn.impulse", "cn.flow"]
+q5 = ["cn.bank", "cn.bonds", "cn.flow", "cn.impulse", "cn.rate", "cn.rrr", "cn.shadow"]
+q6 = ["cn.impulse", "cn.land", "cn.rrr", "cn.rate", "cn.bonds", "cn.bank", "cn.shadow", "cn.flow", "cn.fiscal", "cn.invest", "cn.gdp"]
+q7 = ["cn.gdp", "cn.impulse", "cn.invest"]
+q8 = ["cn.bank", "cn.bonds", "cn.flow", "cn.gdp", "cn.impulse", "cn.invest", "cn.rate", "cn.rrr", "cn.shadow"]
