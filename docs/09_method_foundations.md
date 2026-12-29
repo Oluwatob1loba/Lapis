@@ -1,6 +1,6 @@
 # Method Foundations: What Changes in the Build
 
-Status: adopted 22 December 2026. The owner supplied six method sources on the recommendation of Claude, with one instruction: do these first, they change how you build. This document records what they change. It amends docs 01, 04, 05, 07 and 08, and sets new requirements for Round 4. No code exists yet, so every change is a design change.
+Status: adopted 22 December 2026. The owner supplied six method sources with one instruction: do these first, they change how you build. This document records what they change. It amends docs 01, 04, 05, 07 and 08, and sets new requirements for Round 4. No code exists yet, so every change is a design change.
 
 Short version: these sources do not change the scope, the sequence, or the stack. They change what counts as evidence, how a state is defined, how forecasts are judged, how tests are logged, and how the past is replayed.
 

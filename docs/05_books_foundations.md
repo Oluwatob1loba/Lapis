@@ -77,7 +77,7 @@ Note: also image-based, same OCR limitation. Deferred with the other image-only 
 
 ## 4. Method sources (added 22 December 2026)
 
-These were supplied after the first three books, on Claude's recommendation, with one instruction from the owner: do these first, they change how you build. The build rules are in docs/09. This section is the reading map.
+These were supplied after the first three books, with one instruction from the owner: do these first, they change how you build. The build rules are in docs/09. This section is the reading map.
 
 | Source | What it gives the desk | Where it lands |
 |---|---|---|
@@ -94,7 +94,7 @@ Extraction note: the Hernan and Robins, Hyndman, Lopez de Prado, and Croushore a
 
 ## 5. Domain sources (added 22 December 2026)
 
-The rest of Claude's reading list, supplied after the method batch. These are domain references: they tell the desk what to look at inside each country, commodity, and asset class. The build rules are in docs/10. This section is the reading map.
+The domain sources, supplied after the method batch. These are domain references: they tell the desk what to look at inside each country, commodity, and asset class. The build rules are in docs/10. This section is the reading map.
 
 | Source | What it gives the desk | Where it lands |
 |---|---|---|

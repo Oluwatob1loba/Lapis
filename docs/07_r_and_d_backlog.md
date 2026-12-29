@@ -33,7 +33,7 @@ Status: living document. The whole-desk problem definition is v1.0 (`docs/00_pro
 
 ### Round 3.5: Method layer (22 December 2026, night)
 
-- Owner supplied six method sources on Claude's recommendation: Hernan and Robins (What If); Hamilton; Kim and Nelson; Hyndman and Athanasopoulos; Lopez de Prado (ch 7, 11, 12); Croushore and Stark (four real-time data papers). Instruction: do these first, they change how you build.
+- Owner supplied six method sources: Hernan and Robins (What If); Hamilton; Kim and Nelson; Hyndman and Athanasopoulos; Lopez de Prado (ch 7, 11, 12); Croushore and Stark (four real-time data papers). Instruction: do these first, they change how you build.
 - Method foundations written: docs/09. Seven changes: earned causal edges, acyclic time-unrolled graph, rule versus latent state, benchmark and interval discipline, trial log and purge/embargo, US vintage backfill via RTDSM, no Stage 1 scope growth.
 - Schema amended: 13th table `rule_trial`; four edge types; state kind and record kind; data cutoff; revision class; vintage source. Docs 01, 02, 04, 05, 08 updated.
 - Decisions D23 to D28 recorded in docs/01.
@@ -41,9 +41,9 @@ Status: living document. The whole-desk problem definition is v1.0 (`docs/00_pro
 
 ### Round 3.6: Domain sources (22 December 2026, night)
 
-- Owner supplied the rest of Claude's reading list: 19 PDFs and 3 official URLs covering China, the US and the dollar, Nigeria and emerging-market external constraints, commodities, equities, and crypto. Files: Naughton 2007 and 2018; Pettis; Ilmanen; Biggs, Mayer and Pick; Reinhart and Rogoff; Obstfeld and Rogoff; Eichengreen; Pozsar Global Money Notes; Geman; three Kilian papers; Damodaran; Burniske and Tatar; Narayanan et al.; BIS Annual Economic Report 2026; BIS WP 1363; BIS Papers 170; World Bank NDU; CBN MPC; ICCO Quarterly Bulletin.
+- Owner supplied the domain sources: 19 PDFs and 3 official URLs covering China, the US and the dollar, Nigeria and emerging-market external constraints, commodities, equities, and crypto. Files: Naughton 2007 and 2018; Pettis; Ilmanen; Biggs, Mayer and Pick; Reinhart and Rogoff; Obstfeld and Rogoff; Eichengreen; Pozsar Global Money Notes; Geman; three Kilian papers; Damodaran; Burniske and Tatar; Narayanan et al.; BIS Annual Economic Report 2026; BIS WP 1363; BIS Papers 170; World Bank NDU; CBN MPC; ICCO Quarterly Bulletin.
 - Domain foundations written: docs/10. Nine changes: evidence ladder with promotion and demotion tests; China credit as a flow plus saving-investment identity; Nigeria structural break register; release ledger and ragged edge; break-even is not a forecast; oil is three shocks; currency-consistent valuation; stablecoins as a Nigeria FX channel; Stage 1 does not grow.
-- The three gaps Claude named are answered in docs/10 section 8: nowcasting (Giannone, Reichlin and Small), Nigeria structural breaks (Hamilton ch 22 and ch 13.7-13.8), and the upgrade test from hypothesis to association to causal (Hernan and Robins).
+- The three gaps recorded in the source review are answered in docs/10 section 8: nowcasting (Giannone, Reichlin and Small), Nigeria structural breaks (Hamilton ch 22 and ch 13.7-13.8), and the upgrade test from hypothesis to association to causal (Hernan and Robins).
 - Schema amended: edge promotion columns; series break ids; trial break policy; provisional flag in state evidence; break and scenario config. Still 13 tables, 3 views.
 - Decisions D29 to D37 recorded in docs/01.
 - Verified live: World Bank NDU (biannual, latest 8 October 2026), CBN MPC (304th to 308th meeting in 2026), ICCO Quarterly Bulletin (February, May, August, November; data from 1960), NBS home page (GDP and CPI rebasing completed 2025; CPI base 2024 = 100).
@@ -135,7 +135,7 @@ Follow-ups built on 24 December 2026 (naive benchmarks):
 
 - Plain reading, recorded as is: the labels are persistent and lagging. Repeat last label is right in 53 to 93 percent of months, so a rule adds information only when it flips. After a flip the reference feature moved the same way 3 months later in 20 to 40 percent of cases, below a coin flip: the flip tends to mark the end of a move, not its start. This is a description of the labels, not a verdict on the rules, and nothing was tuned.
 - Tests: 22 pass (6 new in `tests/test_benchmarks.py`). Site rebuilt and checked at 1280 and 420 px: 5 benchmark lines, 5 strips with benchmark rows, rule panel shows the benchmark section, 0 console errors, 0 horizontal overflow.
-- `.gitignore`: added `.workbuddy-ai/` (local automation memory created by the scheduler run).
+- `.gitignore`: added the local automation memory directory.
 
 Follow-ups built on 24 December 2026 (claim cards for the twelve US edges):
 - `config/graph/edges.yaml`: 12 edges and 18 nodes (13 series or derived series, 5 concepts). Six identity edges E01 to E06 carry the formula in `mechanism`, no trial and no card. Six hypothesis edges E07 to E12 carry sign, lag, mechanism, evidence_refs, claim_ref and trial_id RT-E01 to RT-E06.

@@ -42,7 +42,7 @@ Every object page shows its map before its figures exist: 27 maps drawn from one
 # Python pipeline (from the repo root)
 python -m desk.cli build      # init, fetch, derive, rules, export
 python -m desk.cli rules      # re-evaluate the state rules only
-python -m pytest -q           # 127 tests
+python -m pytest -q           # 128 tests
 
 # Site (from site/)
 npm install

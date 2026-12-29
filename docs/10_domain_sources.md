@@ -1,6 +1,6 @@
 # Domain Foundations: What the Second Batch Changes
 
-Status: adopted 22 December 2026, addendum 23 December 2026. The owner supplied the rest of Claude's reading list on 22 December 2026: 19 PDFs and 3 official URLs. Docs/09 recorded the method sources. This document records the domain sources: China, the United States and the dollar, Nigeria and emerging-market external constraints, commodities, equities, and crypto. It amends docs 01, 02, 04, 05, 07 and 08, and adds to Round 4. No code exists yet, so every change is a design change.
+Status: adopted 22 December 2026, addendum 23 December 2026. The owner supplied the domain sources on 22 December 2026: 19 PDFs and 3 official URLs. Docs/09 recorded the method sources. This document records the domain sources: China, the United States and the dollar, Nigeria and emerging-market external constraints, commodities, equities, and crypto. It amends docs 01, 02, 04, 05, 07 and 08, and adds to Round 4. No code exists yet, so every change is a design change.
 
 Addendum 23 December 2026: the owner sent three more items (a journal PDF, the Global Flows link list, and the NBS GDP rebasing PDF). All three have now been read. The NBS rebasing report is absorbed in section 4 below (figures verified against the release). The Giannone, Reichlin and Small nowcasting paper was read in full; section 8.1 carries its notes. The Global Flows link list was opened link by link and mined for adoption in `docs/11_globalflows_adopted.md`; per-link outcomes are in `research/globalflows_resolved.csv`. Image-only sources are deferred until OCR is available. Open items were resolved or given a default in section 11. Every source the owner has shared now sits in one list: `research/corpus_index.md`.
 
@@ -52,7 +52,7 @@ Notes:
 
 Nine changes:
 
-1. **Edges climb a ladder with tests.** `hypothesis` to `association` to `causal`. Each rung has a written test. Edges can be demoted. Failed tests stay in the trial log. This is the explicit upgrade test Claude asked for.
+1. **Edges climb a ladder with tests.** `hypothesis` to `association` to `causal`. Each rung has a written test. Edges can be demoted. Failed tests stay in the trial log. This is the explicit upgrade test recorded in the method review.
 2. **China: credit is a flow, not a stock.** The credit impulse is defined exactly. The credit tile shows the composition of total social financing. The external balance is read through saving minus investment.
 3. **Nigeria has a structural break register.** The June 2023 FX unification, the 2023 fuel subsidy removal, and the 2025 GDP and CPI rebasing are recorded breaks. Nigeria rules are scored only on the post-break sample. Short windows are labelled provisional.
 4. **Release reads carry a ragged edge.** Every state read lists which series are observed through which date. Every release records the first value and the surprise. No nowcasting model is built in v0.
@@ -220,7 +220,7 @@ This is the change in the 12-month flow of credit, divided by GDP: the second di
 
 ---
 
-## 8. The three gaps Claude named
+## 8. The three gaps in the source review
 
 ### 8.1 Nowcasting: the release ledger and the ragged edge
 
@@ -253,7 +253,7 @@ This is the change in the 12-month flow of credit, divided by GDP: the second di
 
 ### 8.3 The upgrade test: from hypothesis to association to causal
 
-Claude's note was that the three edge types needed an explicit test for upgrading "hypothesis" to "empirical". The four types from docs/09 make the ladder explicit. Here is the test at each rung.
+The source review noted that the three edge types needed an explicit test for upgrading "hypothesis" to "empirical". The four types from docs/09 make the ladder explicit. Here is the test at each rung.
 
 **Why causal is last.** The rungs rank claims by what they can support, not the order in which ideas arrive. A causal story enters at Rung 0 as a hypothesis. It climbs only when a measured association survives the six tests, and then when a design rules out the alternatives. Causal is last because it is the strongest claim and the easiest to get wrong. An association is something the data shows. A causal claim is a licence to act, and it contains an association plus a design. Skipping Rung 1 does not reach causality faster. It produces an untested story with a causal label.
 

@@ -123,6 +123,16 @@ def test_footer_states_no_claims(browser_page):
     assert not errors
 
 
+def test_docs_carry_no_ai_attribution():
+    docs = sorted((REPO / "docs").glob("*.md")) + [
+        REPO / "README.md", REPO / "STATE.md", REPO / "BUILD_HANDOFF.md",
+    ]
+    for p in docs:
+        low = p.read_text(encoding="utf-8").lower()
+        assert "claude" not in low, p.name
+        assert "workbuddy" not in low, p.name
+
+
 def test_add_a_page_doc():
     doc = (REPO / "docs" / "ADD_A_PAGE.md").read_text(encoding="utf-8")
     lines = doc.splitlines()
