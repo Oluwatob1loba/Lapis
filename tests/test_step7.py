@@ -229,7 +229,7 @@ def test_neutral_colour(browser_page):
       const d = document.createElement('span'); d.style.color = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
       document.body.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v;
     }""")
-    assert ink == "#10233d"
+    assert ink == "#1b2845"
     colours = page.locator(".state-word, .chip, .state-badge, .late-badge, .tile-label .lab").evaluate_all(
         "els => els.map(e => getComputedStyle(e).color)")
     assert colours and all(c == rgb for c in colours), set(colours)

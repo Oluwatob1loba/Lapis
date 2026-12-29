@@ -54,7 +54,7 @@
     flex-direction: column;
     gap: 6px;
     padding: 14px 14px 12px;
-    border: 1px solid #d5e3ea;
+    border: 1px solid #dde1ee;
     border-radius: 6px;
     background: #fff;
     min-width: 0;
@@ -81,7 +81,7 @@
     min-height: 44px;
   }
   .eight-answer:hover, .eight-answer:focus-visible { text-decoration: underline; }
-  .eight-answer[aria-pressed="true"] { text-decoration: underline; text-decoration-color: #1149da; text-decoration-thickness: 2px; }
+  .eight-answer[aria-pressed="true"] { text-decoration: underline; text-decoration-color: #4b5e9e; text-decoration-thickness: 2px; }
   @media (max-width: 1080px) { .eight-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .eight-lines { grid-template-columns: 1fr; } }
 </style>

@@ -219,11 +219,11 @@
   .home-page h1 { margin: 2px 0 6px; }
   .home-intro { margin: 0 0 6px; font-size: 16px; line-height: 1.5; max-width: 68ch; }
   .home-count { margin: 0 0 12px; color: var(--soft); }
-  .home-map { background: var(--navy); color: #f1f6fa; border-radius: 6px; padding: 14px 16px 18px; margin: 0 0 20px; }
-  .map-cap { margin: 0 0 10px; font-size: 15px; color: #d3e0ec; }
+  .home-map { background: var(--navy); color: #f4f5fb; border-radius: 6px; padding: 14px 16px 18px; margin: 0 0 20px; }
+  .map-cap { margin: 0 0 10px; font-size: 15px; color: #dce0ee; }
   .map-stage { display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 20px; align-items: start; }
-  .map-key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 10px; font-size: 13px; color: #c4d5e6; }
-  .sw { display: inline-block; width: 34px; height: 0; margin-right: 8px; vertical-align: middle; border-top: 2px solid #c4d5e6; }
+  .map-key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 10px; font-size: 13px; color: #cfd4e8; }
+  .sw { display: inline-block; width: 34px; height: 0; margin-right: 8px; vertical-align: middle; border-top: 2px solid #cfd4e8; }
   .sw.dotted { border-top-style: dotted; }
   .home-table { width: 100%; border-collapse: collapse; margin: 0 0 18px; }
   .home-table th, .home-table td { border-bottom: 1px solid var(--line); padding: 8px 10px 8px 0; text-align: left; vertical-align: top; font-size: 15px; }

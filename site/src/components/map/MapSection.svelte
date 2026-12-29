@@ -121,8 +121,8 @@
                    {badges} lit={litSet} {pushActive}
                    onHover={hover} onLeave={leave} onPick={hold} onLine={showLine} />
         <div class="key">
-          <span><svg viewBox="0 0 38 8" aria-hidden="true"><path d="M0 4H38" stroke="#c4d5e6" stroke-width="2" /></svg>Arithmetic, always true</span>
-          <span><svg viewBox="0 0 38 8" aria-hidden="true"><path d="M1 4H38" stroke="#c4d5e6" stroke-width="2.4" stroke-dasharray="2 5" stroke-linecap="round" /></svg>Theory, not yet tested on this desk</span>
+          <span><svg viewBox="0 0 38 8" aria-hidden="true"><path d="M0 4H38" stroke="#cfd4e8" stroke-width="2" /></svg>Arithmetic, always true</span>
+          <span><svg viewBox="0 0 38 8" aria-hidden="true"><path d="M1 4H38" stroke="#cfd4e8" stroke-width="2.4" stroke-dasharray="2 5" stroke-linecap="round" /></svg>Theory, not yet tested on this desk</span>
           <span class="key-dark">Dark blue box: no figure stored yet</span>
         </div>
       {:else if map.layout === "pairs"}
@@ -169,11 +169,11 @@
 
 <style>
   .map-band {
-    background: #12315c; color: #f1f6fa;
+    background: #263b6b; color: #f4f5fb;
     padding: 18px max(16px, calc((100vw - 1360px) / 2 + 24px)) 24px;
     border-radius: 6px; margin-top: 12px;
   }
-  .map-top { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; font-size: 15px; color: #c4d5e6; }
+  .map-top { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; font-size: 15px; color: #cfd4e8; }
   .map-top b { font-size: 20px; color: #fff; font-weight: 700; }
   .map-top .date { margin-left: auto; }
   .headline {
@@ -181,12 +181,12 @@
     font-weight: 600; letter-spacing: -0.015em; margin: 12px 0 22px; max-width: 30ch; color: #fff;
   }
   .stage { display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 20px; align-items: start; }
-  .key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 10px; font-size: 14px; color: #c4d5e6; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 10px; font-size: 14px; color: #cfd4e8; }
   .key svg { width: 38px; height: 8px; margin-right: 7px; vertical-align: middle; }
-  .trail { display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 14px; min-height: 30px; margin-top: 12px; align-items: center; color: #c4d5e6; }
+  .trail { display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 14px; min-height: 30px; margin-top: 12px; align-items: center; color: #cfd4e8; }
   .trail button { color: #fff; text-decoration: underline; text-underline-offset: 3px; padding: 5px 2px; min-height: 28px; }
-  .loop, .kept { font-size: 14px; color: #d3e0ec; margin: 14px 0 0; max-width: 90ch; }
-  .alt-layout { background: #1c4376; border-radius: 6px; padding: 18px 22px; min-height: 660px; }
+  .loop, .kept { font-size: 14px; color: #dce0ee; margin: 14px 0 0; max-width: 90ch; }
+  .alt-layout { background: #314b82; border-radius: 6px; padding: 18px 22px; min-height: 660px; }
   .alt-layout h2 { font-size: 22px; margin-bottom: 14px; }
   .alt-layout ul { padding: 0; list-style: none; display: grid; gap: 9px; font-size: 15px; }
   .alt-layout a { color: #fff; text-decoration: underline; }

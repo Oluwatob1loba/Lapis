@@ -8,7 +8,7 @@
   let {
     rows = [],
     seriesNames = [],
-    colors = ["#1b1e23", "#2f5d8a", "#9c5636", "#6b7280"],
+    colors = ["#1b1e23", "#465e94", "#9c5636", "#6b7280"],
     unit = "",
     height = 210,
     digits = 2,

@@ -140,7 +140,7 @@
     <LineChart
       rows={rbRows}
       seriesNames={["10y real yield", "10y breakeven"]}
-      colors={["#2f5d8a", "#9c5636"]}
+      colors={["#465e94", "#9c5636"]}
       unit="%"
       height={240}
       width={520}

@@ -99,7 +99,7 @@
 
 <style>
   .rail {
-    background: #f4f9fb; color: #0c2140; border-radius: 6px; padding: 18px;
+    background: #f5f6fb; color: #1b2845; border-radius: 6px; padding: 18px;
     font-size: 15px; line-height: 1.42; height: 660px; overflow: auto;
   }
   .rail h3 { font-size: 21px; margin-bottom: 2px; line-height: 1.25; }
@@ -109,17 +109,17 @@
   .chips { display: grid; gap: 5px; }
   .rail-chip {
     display: flex; justify-content: space-between; gap: 8px; width: 100%;
-    padding: 7px 10px; background: #d9e9ef; color: #0c2140; border-radius: 4px;
+    padding: 7px 10px; background: #e0e3f0; color: #1b2845; border-radius: 4px;
     font-size: 14px; line-height: 1.25; min-height: 36px;
   }
-  .rail-chip:hover { background: #c5dce6; }
-  .rail-chip span:last-child { white-space: nowrap; color: #40546d; }
+  .rail-chip:hover { background: #cfd4e8; }
+  .rail-chip span:last-child { white-space: nowrap; color: #515f7b; }
   .push { display: flex; gap: 8px; margin: 12px 0; }
   .push button {
     min-height: 44px; padding: 8px 14px; border-radius: 4px;
-    background: #12315c; color: #fff; font-weight: 500; font-size: 14px; flex: 1;
+    background: #263b6b; color: #fff; font-weight: 500; font-size: 14px; flex: 1;
   }
-  .push button[aria-pressed="true"] { background: #cde32a; color: #0c2140; }
-  .pushsay { font-size: 14px; background: #e3f1f4; padding: 8px 10px; border-radius: 4px; }
-  .rail a { color: #1149da; }
+  .push button[aria-pressed="true"] { background: #cde32a; color: #1b2845; }
+  .pushsay { font-size: 14px; background: #edf0f8; padding: 8px 10px; border-radius: 4px; }
+  .rail a { color: #4b5e9e; }
 </style>

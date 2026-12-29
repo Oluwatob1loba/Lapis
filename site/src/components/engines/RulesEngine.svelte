@@ -134,7 +134,7 @@
   h3.sub { margin-top: 20px; }
   .rule-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
   .pill {
-    border: 1px solid #b9cfda; background: #fff; color: var(--ink); border-radius: 20px;
+    border: 1px solid #c7cde0; background: #fff; color: var(--ink); border-radius: 20px;
     padding: 6px 11px; font-size: 14px; cursor: pointer; min-height: 34px;
   }
   .pill:hover { border-color: var(--blue); }
@@ -142,7 +142,7 @@
   .rule { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; align-items: baseline; }
   .rule label { font-size: 15px; font-weight: 500; }
   .rule .slider { grid-column: 1 / -1; position: relative; padding-bottom: 14px; }
-  .rule input { width: 100%; accent-color: #1149da; min-height: 24px; }
+  .rule input { width: 100%; accent-color: #4b5e9e; min-height: 24px; }
   .ticks { position: absolute; left: 0; right: 0; bottom: -2px; height: 14px; font-size: 13px; color: var(--soft); }
   .ticks span { position: absolute; transform: translateX(-2px); white-space: nowrap; }
   .rule .w { text-align: right; }
@@ -157,9 +157,9 @@
   .cert dt { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-top: 7px; text-transform: capitalize; }
   .cert dd { margin: 0; font-size: 14px; line-height: 1.5; }
   .flaglist { list-style: none; margin: 0 0 8px; padding: 0; font-size: 14px; }
-  .flaglist li { display: flex; gap: 7px; align-items: baseline; padding: 4px 0; border-top: 1px solid #e1ebf1; }
+  .flaglist li { display: flex; gap: 7px; align-items: baseline; padding: 4px 0; border-top: 1px solid #e6e9f4; }
   .flaglist li.on { font-weight: 600; }
-  .flagdot { width: 7px; height: 7px; border-radius: 50%; background: #c4d5e6; flex: none; display: inline-block; }
-  .flaglist li.on .flagdot { background: #10233d; }
+  .flagdot { width: 7px; height: 7px; border-radius: 50%; background: #cfd4e8; flex: none; display: inline-block; }
+  .flaglist li.on .flagdot { background: #1b2845; }
   @media (max-width: 860px) { .rules-grid { grid-template-columns: 1fr; } }
 </style>

@@ -147,7 +147,7 @@
   .tmark { font-size: 17px; width: 14px; }
   .legbar { display: flex; gap: 4px; flex-wrap: wrap; margin: 8px 0; }
   .ctrl { min-height: 24px; padding: 2px 8px; font-size: 13px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); cursor: pointer; }
-  .ctrl.active { border-color: var(--ink); background: #eef2f6; }
+  .ctrl.active { border-color: var(--ink); background: #eff1f8; }
   .dim-name { border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
   .auc-head { display: flex; gap: 12px; align-items: baseline; margin-top: 14px; }
   .auc-head h3 { margin: 0; font-size: 15px; }

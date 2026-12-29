@@ -278,7 +278,7 @@ def test_colour_role(browser_page):
     # No state word or figure is coloured by direction.
     vals = page.locator('.node .value, .node .small, .badge').evaluate_all(
         "els => els.map(e => getComputedStyle(e).color)")
-    assert set(vals) <= {"rgb(12, 33, 64)", "rgb(255, 255, 255)", "rgb(207, 222, 237)", "rgb(64, 84, 109)"}
+    assert set(vals) <= {"rgb(27, 40, 69)", "rgb(255, 255, 255)", "rgb(207, 213, 232)", "rgb(81, 95, 123)"}
 
 
 def test_no_fetch(browser_page):

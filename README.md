@@ -42,7 +42,7 @@ Every object page shows its map before its figures exist: 27 maps drawn from one
 # Python pipeline (from the repo root)
 python -m desk.cli build      # init, fetch, derive, rules, export
 python -m desk.cli rules      # re-evaluate the state rules only
-python -m pytest -q           # 126 tests
+python -m pytest -q           # 127 tests
 
 # Site (from site/)
 npm install
@@ -133,3 +133,5 @@ schtasks /Delete /TN "Lapis daily build" /F
 The code and the docs are under the MIT licence (see `LICENSE`). You can copy this repo and adapt it to your own country, your own series or your own rules. Keep the copyright notice.
 
 The licence covers the code, not the data. The desk fetches public data on your machine under each agency's own terms, and the local store is never committed. Nothing from ICCO is redistributed here; cocoa data stays citation-only until decided otherwise.
+
+`research/` is the background source record: the link inventory, access checks and captured source bodies used to write the method and domain notes and to adopt the shared link library. Every page footer states that no claim is laid to third-party figures, source text or research material, and that rights remain with their publishers.

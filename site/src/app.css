@@ -8,23 +8,23 @@
 
 :root {
   /* The desk palette: navy carries the page, blue marks what can be touched, lime marks what is touched now. */
-  --navy: #12315c;
-  --map-ground: #1c4376;
+  --navy: #263b6b;
+  --map-ground: #314b82;
   --ground: #ffffff;
-  --ice: #e3f1f4;
-  --ink: #10233d;
-  --ink-2: #33475e;
-  --soft: #4a5b70;
-  --muted: #4a5b70;
+  --ice: #edf0f8;
+  --ink: #1b2845;
+  --ink-2: #41506d;
+  --soft: #5b647d;
+  --muted: #5b647d;
   --ink2: var(--ink-2);
-  --blue: #1149da;
+  --blue: #4b5e9e;
   --lime: #cde32a;
   --green: #4f8a3f;
-  --line: #cfdae6;
-  --line-2: #e6eef5;
+  --line: #d8dbe8;
+  --line-2: #eceef6;
   --panel: #ffffff;
-  --panel-2: #f4f9fb;
-  --edge-line: #d5e3ea;
+  --panel-2: #f5f6fb;
+  --edge-line: #dde1ee;
   --paper: var(--ground);
   --card: var(--panel);
   --bg: var(--ground);
@@ -41,20 +41,20 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #081526;
-    --ice: #10243f;
-    --ink: #e8f0f7;
-    --ink-2: #c3d2e3;
-    --soft: #a5b6ca;
-    --muted: #a5b6ca;
-    --line: #24405f;
-    --line-2: #1a3350;
-    --panel: #10243f;
-    --panel-2: #0d1f36;
-    --edge-line: #24405f;
-    --navy: #0d2342;
-    --map-ground: #183659;
-    --blue: #7fb0ff;
+    --ground: #11172a;
+    --ice: #1b2540;
+    --ink: #eef0f8;
+    --ink-2: #cbd1e3;
+    --soft: #aeb6cc;
+    --muted: #aeb6cc;
+    --line: #34446d;
+    --line-2: #243256;
+    --panel: #1b2540;
+    --panel-2: #162038;
+    --edge-line: #34446d;
+    --navy: #1a274b;
+    --map-ground: #273b68;
+    --blue: #9eb0e8;
   }
 }
 
@@ -78,9 +78,9 @@ a { color: var(--accent); }
 
 /* header: navy carries the page (01_UIUX_SPEC.md section 2 and 8) */
 .top {
-  border-bottom: 1px solid #0b2142;
+  border-bottom: 1px solid #1c2d55;
   background: var(--navy);
-  color: #eaf2fb;
+  color: #f0f1f9;
   position: sticky; top: 0; z-index: 20;
 }
 .top-inner {
@@ -88,11 +88,11 @@ a { color: var(--accent); }
   display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
 }
 .brand { font-family: var(--serif); font-size: 22px; letter-spacing: 0.01em; font-weight: 600; color: #fff; }
-.brand small { font-family: var(--sans); font-weight: 400; color: #c4d5e6; font-size: 13px; margin-left: 8px; letter-spacing: 0.04em; text-transform: uppercase; }
+.brand small { font-family: var(--sans); font-weight: 400; color: #cfd4e8; font-size: 13px; margin-left: 8px; letter-spacing: 0.04em; text-transform: uppercase; }
 .nav { display: flex; gap: 2px; flex-wrap: wrap; }
 .nav button {
   background: none; border: 0; padding: 6px 10px; border-radius: 4px; cursor: pointer;
-  color: #d3e0ec; font-size: 15px;
+  color: #dce0ee; font-size: 15px;
 }
 .nav button:hover { background: rgba(255, 255, 255, 0.08); }
 .nav button.active { background: var(--ink); color: var(--card); }
@@ -219,7 +219,7 @@ details.prov .kv { font-family: var(--mono); font-size: 13px; word-break: break-
 
 .tip {
   position: fixed; z-index: 80; width: 320px; max-width: calc(100vw - 24px);
-  background: #12315c; color: #f1f6fa; border-radius: 6px; padding: 10px 12px;
+  background: #263b6b; color: #f4f5fb; border-radius: 6px; padding: 10px 12px;
   font-size: 13px; line-height: 1.45; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.25); pointer-events: none;
 }
 .tip .t-label { font-weight: 700; font-size: 13px; margin-bottom: 3px; }
@@ -369,7 +369,7 @@ table.data td.r, table.data th.r { text-align: right; }
 .cross { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(27, 30, 35, 0.32); pointer-events: none; }
 .cross.ghost { background: rgba(27, 30, 35, 0.2); }
 .chart-tip {
-  position: absolute; z-index: 5; pointer-events: none; background: #12315c; color: #f1f6fa; border-radius: 5px;
+  position: absolute; z-index: 5; pointer-events: none; background: #263b6b; color: #f4f5fb; border-radius: 5px;
   padding: 6px 8px; font-size: 13px; line-height: 1.4; min-width: 150px; max-width: 230px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
 }
@@ -481,12 +481,12 @@ table.data.vector td[data-label]::before { content: none; }
 /* Step 8 shell: header links, menu, search, path line, help strip, footer */
 .brand { color: #fff; text-decoration: none; }
 .nav > a {
-  padding: 8px 10px; border-radius: 4px; color: #d3e0ec; text-decoration: none; font-size: 15px;
+  padding: 8px 10px; border-radius: 4px; color: #dce0ee; text-decoration: none; font-size: 15px;
 }
 .nav > a:hover { background: rgba(255, 255, 255, 0.08); }
 .nav > a.on { background: transparent; color: #fff; font-weight: 600; box-shadow: inset 0 -3px 0 var(--lime); }
 .ref-menu { position: relative; }
-.ref-menu > button { color: #d3e0ec; font-size: 15px; border: 0; background: none; padding: 8px 10px; border-radius: 4px; cursor: pointer; }
+.ref-menu > button { color: #dce0ee; font-size: 15px; border: 0; background: none; padding: 8px 10px; border-radius: 4px; cursor: pointer; }
 .ref-menu > button:hover { background: rgba(255, 255, 255, 0.08); }
 .ref-list {
   position: absolute; top: 100%; left: 0; z-index: 30; min-width: 210px; background: var(--card);
@@ -497,10 +497,10 @@ table.data.vector td[data-label]::before { content: none; }
 .ref-list a:hover { background: var(--line-2); color: var(--ink); }
 .search { position: relative; margin-left: auto; }
 .search input {
-  width: 220px; border: 1px solid #3f6398; border-radius: 4px; padding: 6px 9px;
-  background: #1c4376; color: #fff; font-size: 14px;
+  width: 220px; border: 1px solid #56689e; border-radius: 4px; padding: 6px 9px;
+  background: #314b82; color: #fff; font-size: 14px;
 }
-.search input::placeholder { color: #c4d5e6; }
+.search input::placeholder { color: #cfd4e8; }
 .search-results {
   position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; width: 280px; background: var(--card);
   border: 1px solid var(--line); border-radius: 4px; padding: 4px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
@@ -568,7 +568,7 @@ table.data.vector td[data-label]::before { content: none; }
 @media (max-width: 760px) {
   .top-inner { flex-wrap: wrap; gap: 8px 10px; padding: 8px 16px; }
   .menu-btn {
-    display: inline-block; background: none; border: 1px solid #3f6398; border-radius: 4px;
+    display: inline-block; background: none; border: 1px solid #56689e; border-radius: 4px;
     padding: 5px 10px; font-size: 13px; cursor: pointer; margin-left: auto; color: #fff;
   }
   .nav { display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 0; }

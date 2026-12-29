@@ -129,10 +129,10 @@
   .links-page { padding-bottom: 32px; }
   .lede { max-width: 68ch; }
   .desk-map { margin: 16px 0 26px; }
-  .desk-band { background: var(--navy); color: #f1f6fa; border-radius: 6px; padding: 14px 16px 18px; }
-  .desk-cap { margin: 0 0 10px; font-size: 14px; color: #d3e0ec; }
-  .desk-key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 10px; font-size: 13px; color: #c4d5e6; }
-  .sw { display: inline-block; width: 34px; height: 0; margin-right: 8px; vertical-align: middle; border-top: 2px solid #c4d5e6; }
+  .desk-band { background: var(--navy); color: #f4f5fb; border-radius: 6px; padding: 14px 16px 18px; }
+  .desk-cap { margin: 0 0 10px; font-size: 14px; color: #dce0ee; }
+  .desk-key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 10px; font-size: 13px; color: #cfd4e8; }
+  .sw { display: inline-block; width: 34px; height: 0; margin-right: 8px; vertical-align: middle; border-top: 2px solid #cfd4e8; }
   .sw.dotted { border-top-style: dotted; }
   .all-links h2 { font-size: 28px; font-weight: 600; line-height: 1.2; margin: 0 0 6px; }
   .all-links > .small { margin: 0 0 12px; color: var(--soft); }

@@ -126,24 +126,24 @@
 
 <style>
   .dctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
-  .dctl input, .dctl select { border: 1px solid #b9cfda; border-radius: 4px; padding: 7px 9px; background: #fff; min-height: 38px; }
+  .dctl input, .dctl select { border: 1px solid #c7cde0; border-radius: 4px; padding: 7px 9px; background: #fff; min-height: 38px; }
   .dctl input { min-width: 220px; flex: 1 1 220px; max-width: 340px; }
   .dtable { width: 100%; }
   .dtable td b { font-weight: 600; }
-  .dtable .part { display: block; font-size: 13px; color: var(--soft, #4a5b70); }
+  .dtable .part { display: block; font-size: 13px; color: var(--soft, #5b647d); }
   .dtable .state { font-weight: 600; }
-  .dtable .reason { display: block; font-size: 13px; color: var(--soft, #4a5b70); margin-top: 2px; }
+  .dtable .reason { display: block; font-size: 13px; color: var(--soft, #5b647d); margin-top: 2px; }
   .missingrow td { background: var(--panel-2); }
-  .small { font-size: 13px; color: var(--soft, #4a5b70); }
+  .small { font-size: 13px; color: var(--soft, #5b647d); }
   .eng-table { margin-top: 14px; font-size: 14px; }
   .eng-table summary { cursor: pointer; color: var(--blue); }
   .eng-table .table-wrap { max-height: 360px; margin-top: 8px; }
   a { color: var(--blue); }
   @media (max-width: 640px) {
     .dtable thead { display: none; }
-    .dtable tr { display: block; border-bottom: 1px solid #d5e3ea; padding: 8px 0; }
+    .dtable tr { display: block; border-bottom: 1px solid #dde1ee; padding: 8px 0; }
     .dtable td { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; border: 0; padding: 3px 0; }
-    .dtable td::before { content: attr(data-label); font-size: 13px; color: var(--soft, #4a5b70); }
+    .dtable td::before { content: attr(data-label); font-size: 13px; color: var(--soft, #5b647d); }
     .dtable td:first-child::before { content: "Figure"; }
   }
 </style>

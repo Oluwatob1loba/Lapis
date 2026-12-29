@@ -5,7 +5,7 @@
   let {
     rows = [],
     seriesNames = [],
-    colors = ["#2f5d8a", "#9c5636", "#6b7280"],
+    colors = ["#465e94", "#9c5636", "#6b7280"],
     height = 220,
     width = 520,
     unit = "",

@@ -83,14 +83,22 @@ def test_font_is_bundled_and_text_never_below_13px():
     assert not bad, bad[:6]
 
 
-def test_palette_is_the_spec_palette():
+def test_palette_is_the_soft_warm_lapis():
     css = (SITE / "src" / "app.css").read_text(encoding="utf-8").lower()
-    light = ("#12315c", "#1c4376", "#e3f1f4", "#10233d", "#4a5b70", "#1149da", "#cde32a", "#4f8a3f")
+    light = ("#263b6b", "#314b82", "#edf0f8", "#1b2845", "#5b647d", "#4b5e9e", "#cde32a", "#4f8a3f")
     for h in light:
         assert h in css, h
     dark_block = css[css.index("prefers-color-scheme: dark"):]
-    for h in ("#081526", "#0d2342", "#183659", "#e8f0f7", "#a5b6ca", "#7fb0ff"):
+    for h in ("#11172a", "#1a274b", "#273b68", "#eef0f8", "#aeb6cc", "#9eb0e8"):
         assert h in dark_block, h
+    # No vivid cool blue and no old navy remain anywhere in the site or the page theme.
+    for p in [SITE / "index.html"] + [q for q in (SITE / "src").rglob("*") if q.suffix in (".svelte", ".css")]:
+        low = p.read_text(encoding="utf-8").lower()
+        for old in ("#1149da", "#12315c", "#1c4376", "#e3f1f4", "#7fb0ff", "#081526"):
+            assert old not in low, (p.name, old)
+    # The accent lapis is softer and warmer than the old vivid blue: more red, less blue.
+    r, g, b = 0x4b, 0x5e, 0x9e
+    assert r > 17 and b < 218 and b > g > r
     # No red on anything the new look renders: direction is an arrow and a word.
     live = [SITE / "src" / "app.css", SITE / "src" / "components" / "Board.svelte",
             SITE / "src" / "components" / "PlaceHome.svelte", SITE / "src" / "components" / "DeskLinks.svelte"]
@@ -102,6 +110,17 @@ def test_palette_is_the_spec_palette():
         for h in re.findall(r"#([0-9a-f]{6})\b", p.read_text(encoding="utf-8").lower()):
             r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
             assert not (r > 150 and g < 90 and b < 90), (p.name, "#" + h)
+
+
+def test_footer_states_no_claims(browser_page):
+    page, errors, base = browser_page
+    for route in ("", "us", "us/rates", "links", "method"):
+        wait_page(page, base, route)
+        note = page.locator("footer [data-no-claims]")
+        assert note.is_visible(), route
+        txt = note.inner_text()
+        assert "I lay no claim" in txt and "Rights remain" in txt and "is a forecast" in txt
+    assert not errors
 
 
 def test_add_a_page_doc():

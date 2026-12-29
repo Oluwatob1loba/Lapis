@@ -145,22 +145,22 @@
 {/if}
 
 <style>
-  .engine-band { background: #e3f1f4; color: var(--ink); border-radius: 6px; padding: 20px 20px 22px; margin-top: 22px; }
+  .engine-band { background: #edf0f8; color: var(--ink); border-radius: 6px; padding: 20px 20px 22px; margin-top: 22px; }
   .eng-title { font-size: 26px; font-weight: 600; margin: 0 0 12px; letter-spacing: -0.01em; }
   .tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
   .tabs button {
-    text-align: left; padding: 12px 13px 13px; border-radius: 5px 5px 0 0; border: 0; border-bottom: 3px solid #c4d8e0;
+    text-align: left; padding: 12px 13px 13px; border-radius: 5px 5px 0 0; border: 0; border-bottom: 3px solid #cfd4e8;
     background: transparent; color: var(--ink); cursor: pointer; line-height: 1.3; min-height: 64px;
   }
   .tabs button b { display: block; font-size: 16px; font-weight: 600; }
-  .tabs button span { font-size: 13px; color: #40546d; }
+  .tabs button span { font-size: 13px; color: #515f7b; }
   .tabs button:hover { border-color: var(--blue); }
-  .tabs button.on { background: #12315c; color: #fff; border-color: #cde32a; }
-  .tabs button.on span { color: #d3e0ec; }
-  .tabs button:focus-visible { outline: 2px solid #1149da; outline-offset: 2px; }
+  .tabs button.on { background: #263b6b; color: #fff; border-color: #cde32a; }
+  .tabs button.on span { color: #dce0ee; }
+  .tabs button:focus-visible { outline: 2px solid #4b5e9e; outline-offset: 2px; }
   .engine-panel { background: #fff; border-radius: 0 0 6px 6px; padding: 20px 22px 22px; }
   .eng-lede { margin: 0 0 14px; max-width: 78ch; color: var(--ink-2); }
-  .eng-note { font-size: 13px; color: var(--soft, #4a5b70); margin: 10px 0 0; }
+  .eng-note { font-size: 13px; color: var(--soft, #5b647d); margin: 10px 0 0; }
   @media (max-width: 1080px) { .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .engine-band { padding: 16px 12px; } .engine-panel { padding: 16px 14px; } }
 </style>

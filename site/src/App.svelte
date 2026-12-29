@@ -309,6 +309,10 @@
     <a href="#/sources">Sources and gaps</a> &middot; <a href="#/method">How the desk works</a> &middot;
     Code and docs under the MIT licence. No advice, no forecast.
   </p>
+  <p class="claim-note" data-no-claims>
+    I lay no claim to the third-party figures, source text or research material used here. Rights remain
+    with their publishers. Nothing on this desk is a forecast or a recommendation.
+  </p>
 </footer>
 
 {#if data?.glossary}
