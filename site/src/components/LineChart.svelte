@@ -30,7 +30,7 @@
       marginRight: 14,
       marginTop: 8,
       marginBottom: legend ? 34 : 26,
-      style: { fontSize: "11px", background: "transparent", color: "#6a7280" },
+      style: { fontSize: "13px", background: "transparent", color: "#6a7280" },
       x: { label: null, ticks: 5 },
       y: { label: yLabel, grid: true, tickFormat: (d) => `${d}${unit}` },
       color: { domain: seriesNames, range: colors, legend },

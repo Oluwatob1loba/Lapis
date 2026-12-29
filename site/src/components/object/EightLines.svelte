@@ -1,16 +1,19 @@
 <script>
-  // Eight answers as a definition list. Each question is an h2 so a reader can jump by heading.
-  let { lines = [], onJump, lights = {}, onTileLight = null } = $props();
+  // Eight tiles, four across. Selecting a tile lights the boxes that answer it; selecting again clears it.
+  let { lines = [], lights = {}, onTileLight = null } = $props();
   let picked = $state(null);
-  function jump(line) {
-    if (onTileLight) {
-      const ids = lights[line.id] || [];
-      picked = picked === line.id ? null : line.id;
-      onTileLight(picked ? ids : null);
+
+  function pick(line) {
+    const ids = lights[line.id] || [];
+    picked = picked === line.id ? null : line.id;
+    if (onTileLight) onTileLight(picked ? ids : null);
+    if (picked) {
+      const el = document.querySelector(".map-band");
+      if (el) {
+        const still = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        el.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+      }
     }
-    if (onJump) { onJump(line.block); return; }
-    const el = document.getElementById(line.block);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 </script>
 
@@ -21,7 +24,7 @@
       <dt><h2>{line.question}</h2></dt>
       <dd>
         <button type="button" class="eight-answer" aria-pressed={picked === line.id}
-                onclick={() => jump(line)}>
+                onclick={() => pick(line)}>
           {line.text}
         </button>
       </dd>
@@ -34,32 +37,33 @@
     position: absolute;
     left: -9999px;
     top: 0;
-    background: var(--bg);
+    background: var(--ground, #fff);
     color: var(--ink);
     padding: 6px 10px;
     z-index: 30;
   }
-  .skip-lines:focus {
-    left: 12px;
-    top: 12px;
-  }
+  .skip-lines:focus { left: 12px; top: 12px; }
   .eight-lines {
-    margin: 12px 0 20px;
-    border-top: 1px solid var(--line);
+    margin: 18px 0 8px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
   }
   .eight-row {
-    display: grid;
-    grid-template-columns: 220px 1fr;
-    gap: 12px;
-    padding: 7px 0;
-    border-bottom: 1px solid var(--line);
-    align-items: baseline;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 14px 12px;
+    border: 1px solid #d5e3ea;
+    border-radius: 6px;
+    background: #fff;
+    min-width: 0;
   }
   .eight-row h2 {
     margin: 0;
     font-size: 13px;
     font-weight: 600;
-    color: var(--ink2);
+    color: var(--ink-2);
     line-height: 1.4;
   }
   .eight-row dd { margin: 0; }
@@ -73,10 +77,11 @@
     line-height: 1.45;
     color: var(--ink);
     cursor: pointer;
-    max-width: 75ch;
+    width: 100%;
+    min-height: 44px;
   }
   .eight-answer:hover, .eight-answer:focus-visible { text-decoration: underline; }
-  @media (max-width: 700px) {
-    .eight-row { grid-template-columns: 1fr; gap: 2px; padding: 8px 0; }
-  }
+  .eight-answer[aria-pressed="true"] { text-decoration: underline; text-decoration-color: #1149da; text-decoration-thickness: 2px; }
+  @media (max-width: 1080px) { .eight-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .eight-lines { grid-template-columns: 1fr; } }
 </style>

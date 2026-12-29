@@ -5,6 +5,7 @@
     map, nodesById, linksById, held, focused = null, lineFocus = null,
     badges = {}, lit = null, pushActive = false,
     onHover, onLeave, onPick, onLine,
+    outIds = null, ariaLabel = "Map of what moves this page", minWidth = null, height = 660,
   } = $props();
 
   let pos = $derived(layoutPositions(map.columns, map.anchor));
@@ -12,7 +13,15 @@
     (map.columns || []).flatMap((col, c) => col.map((id, r) => ({ id, c, r })))
       .sort((a, b) => a.c - b.c || a.r - b.r)
   );
-  let edgeList = $derived((map.links || []).map((id, i) => ({ id, i, link: linksById[id] })).filter((e) => e.link));
+  let edgeList = $derived(
+    (map.links || []).map((id, i) => {
+      const link = linksById[id];
+      return link ? { id, i, link, d: edgePath(pos[link.from], pos[link.to], i) } : null;
+    }).filter(Boolean)
+  );
+  let boxRows = $derived(
+    boxes.map((b) => ({ ...b, n: nodesById[b.id], p: pos[b.id] })).filter((b) => b.n && b.p)
+  );
 
   let near = $derived.by(() => {
     const key = focused || held;
@@ -32,55 +41,43 @@
   });
 </script>
 
-<div class="map-frame" role="group" aria-label="Map of what moves this page">
-  <div class="map-body" style="min-width:{Math.max(880, (map.columns || []).length * 170)}px">
+<div class="map-frame" role="group" aria-label={ariaLabel}>
+  <div class="map-body" style="min-width:{minWidth || Math.max(880, (map.columns || []).length * 170)}px; height:{height}px">
     <svg class="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {#each edgeList as e (e.id)}
-        {@const d = edgePath(pos[e.link.from], pos[e.link.to], e.i)}
-        <path class="edge {e.link.kind === 'identity' ? 'identity' : 'theory'}"
-              class:on={nearEdges.has(e.id)}
-              class:off={near.size > 0 && !nearEdges.has(e.id)}
-              d={d} />
-        <path class="hit" d={d} data-line={e.id}
+        <path class={["edge", e.link.kind === "identity" ? "identity" : "theory", nearEdges.has(e.id) && "on", near.size > 0 && !nearEdges.has(e.id) && "off"]}
+              d={e.d} />
+        <path class="hit" d={e.d} data-line={e.id}
               role="button" tabindex="-1" aria-label="Line from {nodesById[e.link.from]?.label} to {nodesById[e.link.to]?.label}"
-              onclick={() => onLine?.(e.id)} />
+              onclick={() => onLine?.(e.id)}
+              onkeydown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onLine?.(e.id); } }} />
       {/each}
     </svg>
-    {#each boxes as b (b.id)}
-      {@const n = nodesById[b.id]}
-      {@const p = pos[b.id]}
-      {#if n && p}
-        <button type="button"
-                class="node"
-                class:main={p.main}
-                class:out={p.out}
-                class:dark={!n.value}
-                class:sel={held === b.id}
-                class:rel={near.has(b.id) && held !== b.id}
-                class:off={near.size > 0 && !near.has(b.id)}
-                class:lit={lit && lit.has(b.id)}
-                style="left:{p.x}%;top:{p.y}%"
-                data-node={b.id}
-                aria-pressed={held === b.id}
-                onmouseenter={() => onHover?.(b.id, "mouse")}
-                onfocus={() => onHover?.(b.id, "focus")}
-                onmouseleave={() => onLeave?.()}
-                onclick={() => onPick?.(b.id)}>
-          <span class="label">{n.label}</span>
-          <strong class="value" class:no-value={!n.value}>{n.value || "No figure yet"}</strong>
-          <small class="small">{n.state === "present" ? n.small : n.state === "no figure yet" ? "No figure yet" : n.small}</small>
-          {#if badges[b.id]}
-            <i class="badge" class:mixed={badges[b.id] === "both ways"}>{badges[b.id] === "up" ? "↑ up" : badges[b.id] === "down" ? "↓ down" : "both ways"}</i>
-          {/if}
-        </button>
-      {/if}
+    {#each boxRows as b (b.id)}
+      <button type="button"
+              class={["node", b.p.main && "main", (outIds ? outIds.has(b.id) : b.p.out) && "out", !b.n.value && "dark", held === b.id && "sel",
+                      near.has(b.id) && held !== b.id && "rel", near.size > 0 && !near.has(b.id) && "off", lit && lit.has(b.id) && "lit"]}
+              style="left:{b.p.x}%;top:{b.p.y}%"
+              data-node={b.id}
+              aria-pressed={held === b.id}
+              onmouseenter={() => onHover?.(b.id, "mouse")}
+              onfocus={() => onHover?.(b.id, "focus")}
+              onmouseleave={() => onLeave?.()}
+              onclick={() => onPick?.(b.id)}>
+        <span class="label">{b.n.label}</span>
+        <strong class={["value", !b.n.value && "no-value"]}>{b.n.value || "No figure yet"}</strong>
+        <small class="small">{b.n.state === "present" ? b.n.small : b.n.state === "no figure yet" ? "No figure yet" : b.n.small}</small>
+        {#if badges[b.id]}
+          <i class={["badge", badges[b.id] === "both ways" && "mixed"]}>{badges[b.id] === "up" ? "↑ up" : badges[b.id] === "down" ? "↓ down" : "both ways"}</i>
+        {/if}
+      </button>
     {/each}
   </div>
 </div>
 
 <style>
   .map-frame { overflow-x: auto; border-radius: 6px; background: var(--map-ground, #1c4376); }
-  .map-body { position: relative; height: 660px; }
+  .map-body { position: relative; }
   .wires { position: absolute; inset: 0; width: 100%; height: 100%; }
   .edge { fill: none; stroke: #7f9dbe; stroke-width: 0.34; opacity: 0.6; transition: opacity 0.15s; }
   .edge.theory { stroke-dasharray: 0.5 1.2; stroke-linecap: round; }

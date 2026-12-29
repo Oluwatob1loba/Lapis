@@ -77,6 +77,6 @@
   .rules-table td { vertical-align: top; }
   .rule-doc { border: 1px solid var(--line); border-radius: 3px; padding: 10px 12px; margin: 8px 0; background: var(--bg2); }
   .rule-doc h3 { margin: 0 0 4px; font-size: 15px; }
-  .rule-doc h3 small { font-weight: 400; color: var(--ink2); font-size: 12px; margin-left: 6px; }
+  .rule-doc h3 small { font-weight: 400; color: var(--ink2); font-size: 13px; margin-left: 6px; }
   .rule-doc blockquote { margin: 4px 0 6px; padding-left: 12px; border-left: 2px solid var(--line); font-size: 13px; color: var(--ink); }
 </style>

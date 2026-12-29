@@ -1,7 +1,6 @@
-# Shared box library for all 27 maps. Built from maps.json, example values removed.
+# Shared box library for all 27 maps. One entry per box.
 # One box is one entry with six fields plus an optional stored leg.
 version = 3
-source = "LAPIS_UIUX_RETURN/maps.json"
 
 [[node]]
 id = "us.output"

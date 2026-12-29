@@ -26,5 +26,5 @@
   .flags li { padding: 3px 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
   .flags li.on { font-weight: 600; }
   .fmark { color: var(--ink); }
-  .mono { font-family: var(--mono); font-size: 12px; color: var(--ink2); }
+  .mono { font-family: var(--mono); font-size: 13px; color: var(--ink2); }
 </style>

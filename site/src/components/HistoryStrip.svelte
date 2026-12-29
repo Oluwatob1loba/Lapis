@@ -46,7 +46,7 @@
       marginRight: 10,
       marginTop: 8,
       marginBottom: 22,
-      style: { fontSize: "11px", background: "transparent", color: "#6a7280" },
+      style: { fontSize: "13px", background: "transparent", color: "#6a7280" },
       x: { label: null, ticks: 4, tickFormat: "%b %Y", tickSize: 0 },
       y: { label: null, domain: yDomain, tickFormat, tickSize: 0 },
       color: { domain: ["up", "down", "mid", "none"], range: [COLORS.up, COLORS.down, COLORS.mid, COLORS.none] },

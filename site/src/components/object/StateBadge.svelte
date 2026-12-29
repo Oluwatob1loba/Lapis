@@ -22,7 +22,7 @@
     padding: 1px 6px;
     border: 1px solid var(--line);
     border-radius: 3px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.4;
     color: var(--ink);
     background: var(--bg);
@@ -30,7 +30,7 @@
   }
   .state-badge::before {
     content: "●";
-    font-size: 9px;
+    font-size: 13px;
     margin-right: 4px;
     color: var(--ink);
   }

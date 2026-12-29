@@ -53,7 +53,7 @@
       marginRight: 14,
       marginTop: 8,
       marginBottom: 34,
-      style: { fontSize: "11px", background: "transparent", color: "#6a7280" },
+      style: { fontSize: "13px", background: "transparent", color: "#6a7280" },
       x: { label: null, domain: TENORS.map((t) => t[0]), tickSize: 0 },
       y: { label: null, grid: true, tickFormat: (d) => d + "%" },
       color: { domain: ["Now", "63 trading days ago"], range: ["#1b1e23", "#9aa1ab"], legend: true },

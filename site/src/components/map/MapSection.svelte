@@ -93,7 +93,20 @@
     if (anchor && !held) holdNode && nodesById[holdNode] ? hold(holdNode) : hold(anchor);
   });
 
-  onMount(() => () => clearPush());
+  onMount(() => {
+    const onShow = (ev) => {
+      const id = ev.detail;
+      if (!nodesById[id]) return;
+      hold(id);
+      const band = document.querySelector(".map-band");
+      if (band) band.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    window.addEventListener("lapis:show-node", onShow);
+    return () => {
+      window.removeEventListener("lapis:show-node", onShow);
+      clearPush();
+    };
+  });
 </script>
 
 <section class="map-band" aria-label="Map of causes and effects">

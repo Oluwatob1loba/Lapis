@@ -1,35 +1,31 @@
 # Lapis build handoff
 
-Date: 27 December 2026. This file records where the build is and what the next step is. The source of truth for steps 5 to 24 is `LAPIS_WHOLE_PRODUCT_RETURN/08_BUILD_PLAN.md` (inside `LAPIS_WHOLE_PRODUCT_RETURN.zip`).
+Date: 29 December 2026. This file records where the build is and how the next step is taken. The build plan is in `docs/08_stack_and_build_plan.md`.
 
 ## Done
 
-- Steps 1 to 5 of the whole-product plan. Step 5 repaired the trial ledger, backup retention, auction type groups, the closed-series state, expected release dates and board copy.
-- Step 5 checkpoint: two builds in a row add no trial row; a backup restore test passed before pruning; 55 tests pass; six frozen hashes unchanged; board and rate page clean at 1280 and 420 px; steps 4 and 5 pushed (`18e75ec`).
-- Step 6: route test from the laptop. 70 addresses opened once, 51 works, 19 blocked, 0 changed; 62 samples in `research/samples/`; full ledger, terms sentences, U-to-R resolutions and OPEN answers or defaults in `research/route_test_v1.md`. No adapter written. Step 6 is local only, not pushed.
-
-- Step 7: object template from config. `config/objects/US.OBJ.RATES.toml` and `desk/objects.py` write `site/public/data/objects/US.OBJ.RATES.json` from `desk/export.py`; shared blocks in `site/src/components/object/` and one `ObjectPage.svelte` draw them in order; `RatesComplex.svelte` removed. Step 7 checkpoint: 588 visible words at 1280 by 800 (under 700), 8 of 8 lines above the fold at 1280 and 6 of 8 at 420 by 900, all observed values and the benchmark unchanged, 63 Python tests plus 4 Playwright tests pass, six frozen hashes unchanged. Step 7 is marked ship.
-
-- Step 8: desk shell, all 40 routes. `site/src/lib/routes.js` (40 routes, five redirects), per-route loaders in `site/src/lib/data.js`, shell in `site/src/App.svelte` (header, Reference menu, search, path line, help strip, footer, pins), state table in `Board.svelte`, one home in `PlaceHome.svelte`, `NotBuilt.svelte` for the 26 unbuilt objects, short first versions of the eight reference pages and `SeriesPanel.svelte`. Data: 27 `config/objects/*.toml` (one live, 26 stubs), `objects/index.json`, `objects/live.json`, split `US.OBJ.RATES.detail.json`, new `board.json` shape, six rules in `rules.json`, `sources.json` and 14-file `manifest.json`. Step 8 checkpoint: 71 Python tests pass (TEST-PAGE-COUNT, TEST-BOARD-MATRIX, TEST-STATES, TEST-PLAYWRIGHT on all routes, first load under 300 KB), zero console errors and no horizontal scroll at 1280 and 420 px, board 250 words (350 budget), homes at most 283 (400 budget), six frozen hashes unchanged. Step 8 is marked ship; steps 6, 7 and 8 push together fast-forward.
-
-- Step 9, first page: US inflation. `config/objects/US.OBJ.INFLATION.toml`, frozen rule `US.V2.INFLATION` (`84aafb35...`, trial RT-US-009), eight lines, 8 dimensions, 13 of 16 legs present, 3 named gaps, the October 2025 gap sentence, composition as a note, 4 links (1 identity, 2 hypotheses, 1 association). `InflationCockpit.svelte` removed. `tests/test_step9.py` adds TEST-US-VECTOR-FREEZE, TEST-US-IDENTITIES, TEST-US-GAP-MONTH, page suite, neutral colour and first load. Commit `38ed621`, local.
-
-- Steps 9 and 10 data and rules under C-21 (27 December 2026): 21 series added (93 in the export): EFFR target range low and high from the same NY Fed answer, SOFR, GDP contributions (BEA T10102), real GDI (T11701), real income less transfers (T20600), real consumption (T20803), weekly hours (CES0500000002), JOLTS openings rate, productivity (PRS85006091), trade exports and imports, current account, receipts and payments (T40100), nominal GDP (T10105), corporate profits (T11200), H.4.1 total liabilities and capital (RESPPL_N.WW). `desk/adapters.py`: `fetch_effr_many`, `fetch_sofr`, quarterly periods in BLS flat files, H.4.1 spec for total liabilities and capital. `desk/migrate.py`: documented lag days used as assumed publication dates for weekly and monthly series with no calendar rule (H.4.1 +1 day, H.10 +3, TIC +45, DOL +5). Rules frozen: `US.V1.GROWTH` (`252f3df9...`, 14 inputs, RT-US-008), `US.V4.EXTERNAL` (`4832e6ce...`, 10 inputs, RT-US-011), `US.V5.BALANCE_SHEET` (`e01eda0a...`, 10 inputs, RT-US-012). `US.V3.POLICY` dropped as written: no rule, RT-US-010 not registered; policy data fetched. Records from 2010 to 24 December 2026; identities pass (GDP contributions residual 0.05 points, assets minus liabilities and capital 0.0 USD m, net liquidity residual -0.009bn, current account residual -1.0 USD m); benchmarks recorded. `tests/test_step10.py` adds TEST-US-VECTOR-FREEZE, TEST-US-IDENTITIES, rule records and pages-held checks. 87 Python tests pass; full `desk build` and `npm run build` green; live objects stay 2 of 27.
-
-- Step 8b and step 12 (28 December 2026, C-23 and C-24): L4 sign repaired to minus with the 2017 Federal Reserve note. Shared library of 123 boxes and 186 links puts all 27 maps on the site before China and Nigeria data, with tile lights, side card, push mechanics and phone layout; first load stays under 300 KB. Step 12 adds Philadelphia Fed RTDSM change-only rows (`origin='rtdsm'`, 5,564 rows, `license='local_only'`), vintage-first replay (`Book(vintage=True)`, `replay_as_of`, `revision_summary`), first/latest label on question 6 and `revisions.json` (labels, flags and counts only, no vintage values), `tests/golden/us_2026-12.json` (12 golden values all match), and DOL national SA claims history (3,126 rows, 1967 to 2026, `origin='dol_history'`). `desk/migrate.py` preserves RTDSM vintage dates. 105 Python tests pass; `desk build` green; all ten frozen hashes unchanged.
+- **Steps 1 to 8**: pipeline, store, adapters, state rules, release ledger, export, the object template from config, and the desk shell with 40 routes and five redirects. Tests cover rules, curve classifier, store, freeze check, pages and first load.
+- **Step 8b**: one shared library of 123 boxes and 186 links, 27 maps, side card, push mechanics (arrows only, no numbers) and phone layout.
+- **Step 12**: Philadelphia Fed RTDSM change-only vintages, vintage-first replay for past labels, revision summary on question 6 (`revisions.json`, labels and counts only), 12 golden values in `tests/golden/us_2026-12.json`, and DOL national initial claims history.
+- **Step 9**: US inflation page, frozen rule `US.V2.INFLATION`, eight lines, gaps named, under 700 visible words.
+- **Steps 9 and 10 data and rules**: 21 series added (93 in the registry), `US.V1.GROWTH`, `US.V4.EXTERNAL` and `US.V5.BALANCE_SHEET` frozen; identities pass; benchmarks recorded. `US.V3.POLICY` dropped as written. Page layouts for policy, growth, balance sheet, external and equity backdrop are held until the UI/UX spec is applied.
+- **Step 8c**: tab frame on every live object page, with the chosen tab in the address; shared Rules, Links and Data engines; What-if lab, Curve through ten years and Split on the rates page; Time and revisions on inflation. Engine figures load only when a tab needs them.
+- **Step 8d**: palette, type and phone rules on the board, homes, links page and reference pages; Archivo bundled; board cell fills the side card; homes use the map component; `#/links` is the whole-desk map plus every link; `docs/ADD_A_PAGE.md` added.
 
 ## Next
 
-China can start now that step 12 is complete. Step 8c (engines tab frame, shared Rules/Links/Data engines, What-if lab, Curve, Split, Time and revisions) and step 8d (restyle board, homes, links and reference pages) follow the UI/UX return. C-21 holds the page layouts for policy, growth, balance sheet, external and equity backdrop until the new UI/UX spec arrives; their data and rules are done. Step 11 (stranger test) is removed as a gate and replaced by Tobi's own read. The hold on step 13 is ignored. Fed H.4.1, H.10, DOL claims and TIC primary routes stay in parallel until seven clean days (2 so far, since 27 December); `redistributable` stays false. The BLS JSON API keyless threshold blocks the older JSON-adapter series on a full fetch; moving them to flat files is a small repair before the next full fetch.
+- The five remaining US object page layouts: policy, growth, balance sheet, external, equity backdrop. Their data and rules are done.
+- China, then Nigeria, commodities, BTC and ETH, through the same object template driven by config.
+- Move the older BLS JSON-adapter series to flat files before the next full fetch.
+- Fed H.4.1, H.10, DOL claims and TIC primary routes stay in parallel until seven clean days agree (2 so far); `redistributable` stays false.
 
 ## Standing rules for every step
 
 1. One step at a time. Each ends at its checkpoint: all tests pass, the build runs, one line in `docs/07_r_and_d_backlog.md`, a commit.
 2. Copy the database before any migration.
-3. The six frozen hashes never change. `TEST-FREEZE` runs at every checkpoint, with the tests from steps 1 to 5.
+3. Frozen rule hashes never change. The freeze test runs at every checkpoint.
 4. A route that fails becomes a gap row with its reason. Never a proxy, never a number from memory.
 5. A failed test stops the step. Do not move a threshold to pass it.
-6. No source outside `10_SOURCES.md` without adding a row there: address, terms, date read.
+6. No source outside the documented source list without adding a row: address, terms, date read.
 7. A new threshold is computed by script from stored data, then written, registered and used.
-8. Push only at steps marked ship, or when Tobi asks.
-9. Do not post `docs/01_scope_and_decisions.md` or the build prompt on GitHub. No force push or history rewrite unless Tobi explicitly directs it.
+8. Push at steps marked ship, or when the maintainer asks.

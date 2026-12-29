@@ -3,12 +3,14 @@
 
   let {
     library, nodesById, linksById, map, held, focused = null, lineFocus = null,
-    push = 0, pushText = "", onHold, onLine, onPush, onHover,
+    push = 0, pushText = "", onHold, onLine, onPush, onHover, readOnly = false,
+    empty = "Touch a box to see what it is and what moves it.",
   } = $props();
   let key = $derived(lineFocus || focused || held);
   let node = $derived(key ? nodesById[key] : null);
   let isHeld = $derived(!lineFocus && (!focused || focused === held));
   let edge = $derived(lineFocus ? linksById[lineFocus] : null);
+  let also = $derived(library && key ? pagesWithNode(library, key).filter((p) => p.route !== node?.home) : []);
 
   function incoming(id) {
     return (map.links || []).map((x) => linksById[x]).filter((e) => e && e.to === id);
@@ -43,7 +45,7 @@
     <p>{node.what}</p>
     <h4>First principle</h4>
     <p>{node.principle}</p>
-    {#if isHeld && key === held}
+    {#if isHeld && key === held && !readOnly}
       <div class="push">
         <button type="button" data-push="1" aria-pressed={push === 1} onclick={() => onPush?.(1)}>Suppose it rises</button>
         <button type="button" data-push="-1" aria-pressed={push === -1} onclick={() => onPush?.(-1)}>Suppose it falls</button>
@@ -53,11 +55,15 @@
     <h4>What moves it</h4>
     <div class="chips">
       {#each incoming(key) as e (e.id)}
-        <button type="button" class="rail-chip" data-go={e.from} data-line={e.id}
-                onclick={() => onHold?.(e.from)} onmouseenter={() => onHover?.(e.from)}>
-          <span>{nodesById[e.from]?.label}</span>
-          <span>{directionWord(e.sign)}, {kindWord(e.kind)}</span>
-        </button>
+        {#if readOnly}
+          <span class="rail-chip"><span>{nodesById[e.from]?.label}</span><span>{directionWord(e.sign)}, {kindWord(e.kind)}</span></span>
+        {:else}
+          <button type="button" class="rail-chip" data-go={e.from} data-line={e.id}
+                  onclick={() => onHold?.(e.from)} onmouseenter={() => onHover?.(e.from)}>
+            <span>{nodesById[e.from]?.label}</span>
+            <span>{directionWord(e.sign)}, {kindWord(e.kind)}</span>
+          </button>
+        {/if}
       {:else}
         <p>Nothing drawn on this page feeds it.</p>
       {/each}
@@ -65,11 +71,15 @@
     <h4>What it moves</h4>
     <div class="chips">
       {#each outgoing(key) as e (e.id)}
-        <button type="button" class="rail-chip" data-go={e.to} data-line={e.id}
-                onclick={() => onHold?.(e.to)} onmouseenter={() => onHover?.(e.to)}>
-          <span>{nodesById[e.to]?.label}</span>
-          <span>{directionWord(e.sign)}, {kindWord(e.kind)}</span>
-        </button>
+        {#if readOnly}
+          <span class="rail-chip"><span>{nodesById[e.to]?.label}</span><span>{directionWord(e.sign)}, {kindWord(e.kind)}</span></span>
+        {:else}
+          <button type="button" class="rail-chip" data-go={e.to} data-line={e.id}
+                  onclick={() => onHold?.(e.to)} onmouseenter={() => onHover?.(e.to)}>
+            <span>{nodesById[e.to]?.label}</span>
+            <span>{directionWord(e.sign)}, {kindWord(e.kind)}</span>
+          </button>
+        {/if}
       {:else}
         <p>Nothing further is drawn on this page.</p>
       {/each}
@@ -77,14 +87,13 @@
     <h4>How sure</h4>
     <p>{node.sure}</p>
     <h4>Its own page</h4>
-    <p><a href={`${node.home}?node=${key}`} data-own-page>{node.home.replace("#/", "").replaceAll("-", " ")}</a></p>
-    {@const also = pagesWithNode(library, key).filter((p) => p.route !== node.home)}
+    <p><a href={node.href || `${node.home}?node=${key}`} data-own-page>{node.home.replace("#/", "").replaceAll("-", " ")}</a></p>
     {#if also.length}
       <h4>Also on</h4>
       <p>{#each also as p, i}<a href={p.route}>{p.title}</a>{#if i < also.length - 1}; {/if}{/each}</p>
     {/if}
   {:else}
-    <p>Touch a box to see what it is and what moves it.</p>
+    <p>{empty}</p>
   {/if}
 </aside>
 

@@ -1,4 +1,4 @@
-"""Step 8b contract: shared library, 27 maps, side card and push (LAPIS_UIUX_RETURN)."""
+"""Step 8b contract: shared library, 27 maps, side card and push (UI/UX spec)."""
 from __future__ import annotations
 
 import functools

@@ -33,5 +33,5 @@
 <style>
   .links-list { margin: 6px 0; padding-left: 18px; }
   .links-list li { padding: 4px 0; }
-  .ctrl { min-height: 24px; padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); cursor: pointer; }
+  .ctrl { min-height: 24px; padding: 2px 8px; font-size: 13px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); cursor: pointer; }
 </style>

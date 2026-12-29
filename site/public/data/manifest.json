@@ -1,112 +1,118 @@
 {
- "generated_at": "2026-12-28T07:26:41Z",
+ "generated_at": "2026-12-28T23:12:09Z",
  "files": [
   {
    "file": "benchmarks.json",
    "bytes": 7366,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "Naive benchmarks and chance rates for tile rules"
   },
   {
    "file": "board.json",
    "bytes": 60995,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "Board state table and counts"
+  },
+  {
+   "file": "engines/rates.json",
+   "bytes": 74249,
+   "generated_at": "2026-12-28T23:12:09Z",
+   "description": "Object page data"
   },
   {
    "file": "glossary.json",
    "bytes": 30778,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "Glossary terms"
   },
   {
    "file": "graph.json",
    "bytes": 18702,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "Links between series and their claim cards"
   },
   {
    "file": "library.json",
-   "bytes": 156671,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "bytes": 156674,
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "Object page data"
   },
   {
    "file": "objects/index.json",
    "bytes": 17455,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "All 27 object pages with state, step and planned legs"
   },
   {
    "file": "objects/live.json",
    "bytes": 435,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "Live object records by id"
   },
   {
    "file": "objects/US.OBJ.INFLATION.detail.json",
    "bytes": 57,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "Object page data"
   },
   {
    "file": "objects/US.OBJ.INFLATION.json",
    "bytes": 37489,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "Object page data"
   },
   {
    "file": "objects/US.OBJ.RATES.detail.json",
    "bytes": 141351,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "US rate complex compare tabs and auction rows"
   },
   {
    "file": "objects/US.OBJ.RATES.json",
    "bytes": 114401,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "US rate complex object page data"
   },
   {
    "file": "provenance.json",
    "bytes": 11364,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "Tile inputs and provenance"
   },
   {
    "file": "rates.json",
    "bytes": 186711,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "US rate complex object read"
   },
   {
    "file": "releases.json",
    "bytes": 177477,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "Release ledger rows"
   },
   {
    "file": "revisions.json",
    "bytes": 551,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "Object page data"
   },
   {
    "file": "rules.json",
    "bytes": 10877,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "Rule texts, versions and hashes"
   },
   {
    "file": "series.json",
-   "bytes": 3213013,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "bytes": 3226143,
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "Series registry and observations"
   },
   {
    "file": "sources.json",
    "bytes": 11148,
-   "generated_at": "2026-12-28T07:26:41Z",
+   "generated_at": "2026-12-28T23:12:09Z",
    "description": "Sources, health and gaps"
   }
  ],

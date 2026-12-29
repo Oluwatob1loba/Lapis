@@ -15,7 +15,7 @@
   import SourcesPage from "./components/SourcesPage.svelte";
   import ExportPage from "./components/ExportPage.svelte";
   import ForkPage from "./components/ForkPage.svelte";
-  import EdgesPanel from "./components/EdgesPanel.svelte";
+  import DeskLinks from "./components/DeskLinks.svelte";
   import ReleaseLedger from "./components/ReleaseLedger.svelte";
   import GlossaryPage from "./components/GlossaryPage.svelte";
   import SeriesPanel from "./components/SeriesPanel.svelte";
@@ -42,7 +42,9 @@
   let pins = $state([]);
 
   let crumbs = $derived(breadcrumb(route));
-  let holdNode = $derived(route.query?.startsWith("node=") ? route.query.slice(5) : null);
+  let params = $derived.by(() => Object.fromEntries(new URLSearchParams(route.query || "")));
+  let holdNode = $derived(params.node || null);
+  let initialTab = $derived(params.tab || "");
   let showHelp = $derived(!helpClosed && (route.kind === "board" || route.kind === "object"));
   let annotate = $derived(data?.glossary ? makeAnnotator(data.glossary.terms) : (s) => String(s ?? ""));
   let generatedAt = $derived(
@@ -75,6 +77,7 @@
     const my = ++seq;
     if (onceScroll) { window.removeEventListener("scroll", onceScroll); onceScroll = null; }
     route = res;
+    document.title = res.title ? `${res.title} · Lapis` : "Lapis";
     data = null;
     series = null;
     error = null;
@@ -242,9 +245,9 @@
   {:else if loading}
     <div class="strip">Loading...</div>
   {:else if route.kind === "board" && data}
-    <Board board={data.board} {pins} />
+    <Board board={data.board} {pins} library={data.library} />
   {:else if route.kind === "home" && data}
-    <PlaceHome place={placeById(route.placeId)} board={data.board} index={data.index} />
+    <PlaceHome place={placeById(route.placeId)} board={data.board} index={data.index} library={data.library} />
   {:else if route.kind === "object" && data}
     {#if data.entry}
       <div class="pin-row">
@@ -253,7 +256,7 @@
         </button>
       </div>
       {#if data.entry.state === "live" && data.obj}
-        <ObjectPage obj={data.obj} seriesMap={{}} library={data.library} {holdNode} />
+        <ObjectPage obj={data.obj} seriesMap={{}} library={data.library} {holdNode} {initialTab} />
       {:else}
         {#if data.library?.pages?.[data.entry.id]}
           <MapSection map={data.library.pages[data.entry.id]} library={data.library} {holdNode} />
@@ -269,7 +272,7 @@
     {:else if route.ref === "rules"}
       <RulesPage rules={data.rules} benchmarks={data.benchmarks} board={data.board} rates={data.rates} />
     {:else if route.ref === "links"}
-      <EdgesPanel graph={data.graph} {annotate} />
+      <DeskLinks library={data.library} graph={data.graph} />
     {:else if route.ref === "calendar"}
       <ReleaseLedger releases={data.releases} board={data.board} />
     {:else if route.ref === "glossary"}

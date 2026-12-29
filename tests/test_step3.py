@@ -116,20 +116,22 @@ def test_rp_ship():
             assert "The 10-year yield is" in body and "percentile of 10 years" in body
             assert re.search(r"\d+\s*pct\b", body, re.I) is None
             assert "Read on" in body and f"{len(rates['legs'])} of {len(rates['legs']) + len(rates['missing_legs'])} legs present" in body
-            assert stale_reason in body
-            assert page.locator(".state-badge.late").count() >= 1
             assert "coin flip 50%" not in body
 
-            # Every active flag appears as its own sentence, and the chance caption is present.
-            page.locator("#read-change .block-toggle").click()
+            # Step 8c moved the vector table, the flags and the rule panel into the shared Rules engine.
+            page.locator("#t-rules").click()
+            page.locator("#e-rules table.data.vector").wait_for(timeout=10000)
             body = page.locator("body").inner_text()
+            assert stale_reason in body
+            assert page.locator(".state-badge.late").count() >= 1
+
+            # Every active flag appears as its own sentence, and the chance caption is present.
             active = [x for x in rates["read"]["evidence"]["features"]["flags"] if x["active"]]
             assert active
             for flag in active:
                 assert flag["text"] in body
                 assert flag["id"] in body
-            page.locator("#rule-panel .block-toggle").click()
-            assert "Describes how labels behaved. It is not a forecast score." in page.locator("body").inner_text()
+            assert "Describes how labels behaved. It is not a forecast score." in body
             assert "Hikes (market pricing, not a forecast)" in body or "market pricing, not a forecast" in body
 
             # Global 3m/6m/12m horizon buttons are absent on this page.

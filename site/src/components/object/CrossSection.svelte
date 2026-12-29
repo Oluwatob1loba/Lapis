@@ -80,10 +80,10 @@
   .cross-inner.one { grid-template-columns: 1fr; }
   .cross-svg { width: 100%; height: 120px; }
   .series { fill: none; stroke: var(--ink); stroke-width: 1.6; }
-  .cmp-toggle { margin-top: 10px; min-height: 24px; padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); cursor: pointer; }
+  .cmp-toggle { margin-top: 10px; min-height: 24px; padding: 2px 8px; font-size: 13px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); cursor: pointer; }
   .cmp-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-top: 8px; }
   .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
-  .tabs button { min-height: 24px; background: none; border: 1px solid var(--line); border-radius: 20px; padding: 2px 10px; font-size: 12px; color: var(--ink2); cursor: pointer; }
+  .tabs button { min-height: 24px; background: none; border: 1px solid var(--line); border-radius: 20px; padding: 2px 10px; font-size: 13px; color: var(--ink2); cursor: pointer; }
   .tabs button.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
   @media (max-width: 700px) { .cross-inner { grid-template-columns: 1fr; } }
 </style>

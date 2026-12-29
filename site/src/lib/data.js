@@ -7,7 +7,8 @@ async function get(path) {
 }
 
 export async function loadBoard() {
-  return { board: await get("board.json") };
+  const [board, library] = await Promise.all([get("board.json"), get("library.json")]);
+  return { board, library };
 }
 
 export async function loadIndex() {
@@ -28,8 +29,10 @@ export async function loadGlossary() {
 }
 
 export async function loadHome() {
-  const [board, index] = await Promise.all([get("board.json"), get("objects/index.json")]);
-  return { board, index: index.objects || [] };
+  const [board, index, library] = await Promise.all([
+    get("board.json"), get("objects/index.json"), get("library.json"),
+  ]);
+  return { board, index: index.objects || [], library };
 }
 
 export async function loadNotBuilt() {
@@ -43,6 +46,23 @@ export async function loadLive() {
 
 export async function loadLibrary() {
   return get("library.json");
+}
+
+// Step 8c: heavy engine figures (weekly curves and parts) load only when a tab needs them.
+const ENGINE_DATA = { "US.OBJ.RATES": "engines/rates.json" };
+
+export function hasEngineData(id) {
+  return Boolean(ENGINE_DATA[id]);
+}
+
+export async function loadEngines(id) {
+  const path = ENGINE_DATA[id];
+  if (!path) return null;
+  return get(path);
+}
+
+export async function loadRevisions() {
+  return get("revisions.json");
 }
 
 export async function loadObjectFirstScreen(id) {
@@ -61,8 +81,10 @@ export async function loadRules() {
 }
 
 export async function loadLinks() {
-  const [graph, glossary] = await Promise.all([get("graph.json"), get("glossary.json")]);
-  return { graph, glossary };
+  const [graph, glossary, library] = await Promise.all([
+    get("graph.json"), get("glossary.json"), get("library.json"),
+  ]);
+  return { graph, glossary, library };
 }
 
 export async function loadCalendar() {

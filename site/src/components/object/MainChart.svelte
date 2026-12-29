@@ -112,18 +112,18 @@
 <style>
   .chart-controls { display: flex; gap: 4px; flex-wrap: wrap; }
   .ctrl {
-    min-height: 24px; padding: 2px 8px; font-size: 12px;
-    border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); cursor: pointer;
+    min-height: 32px; padding: 3px 10px; font-size: 13px;
+    border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink); cursor: pointer;
   }
-  .ctrl.active { border-color: var(--ink); background: #eef2f6; }
+  .ctrl.active { border-color: var(--ink); background: var(--ice); }
   .chart-focus:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .main-svg { width: 100%; height: 240px; display: block; }
-  .pline { stroke: #8b929c; stroke-width: 1; stroke-dasharray: 3 3; }
-  .plabel { font-size: 12px; fill: var(--ink2); }
+  .pline { stroke: var(--soft); stroke-width: 1; stroke-dasharray: 3 3; }
+  .plabel { font-size: 13px; fill: var(--ink2); }
   .axis { stroke: var(--line); stroke-width: 1; }
   .series { fill: none; stroke: var(--ink); stroke-width: 1.6; }
   .cursor { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 2; }
   .cursor-dot { fill: var(--accent); }
   .readout { margin: 4px 0; font-size: 13px; color: var(--ink2); }
-  .chart-foot { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--ink2); }
+  .chart-foot { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--ink2); }
 </style>

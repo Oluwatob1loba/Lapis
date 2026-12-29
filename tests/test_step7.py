@@ -60,12 +60,16 @@ def test_object_page():
     assert [x["question"] for x in lines] == [x["question"] for x in cfg["eight_lines"]]
     assert all(x["words"] <= cfg["line_words_max"] for x in lines), [x["words"] for x in lines]
     assert all(x["text"] == x["text"].strip() for x in lines)
-    # Block order 0 to 10 from 03_EXPERIENCE_SPEC.md, rendered by one shared ObjectPage.
+    # Page order from 01_UIUX_SPEC.md section 2, rendered by one shared ObjectPage:
+    # map and card, headline, eight tiles, engines. The old blocks live inside the engines now.
     page_src = (SITE / "src" / "components" / "object" / "ObjectPage.svelte").read_text(encoding="utf-8")
-    order = ["ObjectHeader", "EightLines", "VectorStrip", "MainChart", "CrossSection", "Composition",
-             "Links", "Certainty", "PricedIn", "ReadChange", "LegTable", "RulePanel"]
+    order = ["MapSection", "ObjectHeader", "EightLines", "Engines"]
     pos = [page_src.find("import " + name) for name in order]
     assert pos == sorted(pos) and all(p >= 0 for p in pos)
+    for old in ("VectorStrip", "MainChart", "CrossSection", "Composition", "Links", "Certainty",
+                "PricedIn", "ReadChange", "LegTable", "RulePanel"):
+        assert ("import " + old) not in page_src, old
+    assert [e["name"] for e in obj["engines"]] == [e["name"] for e in cfg["engines"]]
     # No component in the shared folder is written for one object only.
     for path in (SITE / "src" / "components" / "object").glob("*.svelte"):
         txt = path.read_text(encoding="utf-8")
@@ -100,7 +104,7 @@ def test_first_screen(browser_page):
 
 
 def test_word_budget(browser_page):
-    # Replaced by card-part length limits (LAPIS_UIUX_RETURN 03 section 6).
+    # Replaced by card-part length limits (UI/UX spec section 6).
     page, _ = browser_page
     paras = page.locator(".rail p").all_inner_texts()
     assert paras and len(paras[0].split()) <= 32, paras[:2]
@@ -127,64 +131,105 @@ def test_rp_a11y(browser_page):
     assert page.locator("h1").count() == 1
     assert page.locator(".eight-row h2").count() == 8
     assert page.locator("a.skip-lines").inner_text() == "Skip to the eight lines"
+
+    # The tab frame: six tabs on rates, arrow keys move, the chosen tab is in the address.
+    tabs = page.locator(".tabs [role='tab']")
+    assert tabs.count() == 6
+    assert page.locator(".tabs [role='tab'][aria-selected='true']").count() == 1
+
+    # Step 8c: the vector table lives in the shared Rules engine.
+    page.locator("#t-rules").click()
+    page.locator("#e-rules table.data.vector").wait_for(timeout=10000)
     assert page.locator("table.data.vector thead th[scope='col']").count() == 9
     assert page.locator("table.data.vector tbody th[scope='row']").count() == 8
-    chart = page.locator(".chart-focus")
-    assert chart.get_attribute("tabindex") == "0"
-    assert "Left and right arrows" in (chart.get_attribute("aria-label") or "")
-    assert page.locator(".readout[aria-live='polite']").count() == 1
-    assert page.locator("button:has-text('Show as table')").count() == 1
-    style = page.locator("button:has-text('Show as table')").evaluate(
-        "e => getComputedStyle(e).outlineStyle")
-    assert style == "none"  # no visible outline before focus
-    page.locator("button:has-text('Show as table')").focus()
-    outline = page.locator("button:has-text('Show as table')").evaluate(
-        "e => [getComputedStyle(e).outlineWidth, getComputedStyle(e).outlineStyle]")
+
+    # The drawing is hidden from screen readers; the readout, slider and table carry the numbers.
+    page.locator("#t-curve").click()
+    page.locator("#e-curve .curve-svg").wait_for(timeout=10000)
+    assert page.locator("#e-curve .curve-svg").get_attribute("aria-hidden") == "true"
+    assert page.locator("#e-curve .readout[aria-live='polite']").count() == 1
+    assert page.locator("#e-curve input[type='range']").count() == 1
+    assert page.locator("#e-curve details summary", has_text="Show the curve as a table").count() == 1
+
+    # Focus is always visible on a button (keyboard focus).
+    btn = page.locator("#e-curve .pill").first
+    btn.focus()
+    page.keyboard.press("Tab")
+    page.keyboard.press("Shift+Tab")
+    outline = page.evaluate("""() => {
+      const e = document.activeElement; const s = getComputedStyle(e);
+      return [s.outlineWidth, s.outlineStyle];
+    }""")
     assert outline == ["2px", "solid"]
 
 
 def test_rp_clicks(browser_page):
     page, _ = browser_page
-    # Eight lines are buttons that jump to their block.
-    assert page.locator(".eight-answer").count() == 8
-    page.locator(".eight-answer").nth(7).click()
-    page.wait_for_timeout(100)
-    # Chart controls and keyboard readout.
-    page.locator(".chart-focus").focus()
-    before = page.locator(".readout").inner_text()
-    page.keyboard.press("ArrowLeft")
-    after = page.locator(".readout").inner_text()
-    assert before != after
-    page.locator(".ctrl", has_text="2 years").click()
-    assert page.locator(".ctrl.active", has_text="2 years").count() == 1
-    page.locator("button:has-text('Show as table')").click()
-    assert page.locator("#main-chart table").count() == 1
-    page.locator("button:has-text('Hide table')").click()
-    # Leg table and rule panel are closed with counts in the title.
-    leg_toggle = page.locator("#leg-table .block-toggle")
-    assert leg_toggle.get_attribute("aria-expanded") == "false"
-    assert "40 present or derived" in leg_toggle.inner_text()
-    leg_toggle.click()
-    assert page.locator("#leg-table table.data.legs tbody tr").count() >= 41
-    assert page.locator("#leg-table button:has-text('Nominal (')").count() == 1
-    assert page.locator("#leg-table button:has-text('Inflation-protected (')").count() == 1
-    assert page.locator("#leg-table button:has-text('Floating (')").count() == 1
-    rule_toggle = page.locator("#rule-panel .block-toggle")
-    assert rule_toggle.get_attribute("aria-expanded") == "false"
-    rule_toggle.click()
-    assert "10y nominal percentile" in page.locator("#rule-panel blockquote").inner_text()
+    # Eight tiles are buttons that light the map; a second press clears it.
+    answers = page.locator(".eight-answer")
+    assert answers.count() == 8
+    answers.nth(7).click()
+    page.wait_for_timeout(120)
+    assert answers.nth(7).get_attribute("aria-pressed") == "true"
+    assert page.locator(".map-frame .node.lit").count() >= 1
+    answers.nth(7).click()
+    assert answers.nth(7).get_attribute("aria-pressed") == "false"
+    assert page.locator(".map-frame .node.lit").count() == 0
+
+    # Curve engine: a jump pill and the date slider both move the chosen week.
+    page.locator("#t-curve").click()
+    page.locator("#e-curve .curve-svg").wait_for(timeout=10000)
+    first = page.locator("#e-curve .sl output").inner_text()
+    page.locator("#e-curve .pill", has_text="3 months ago").click()
+    second = page.locator("#e-curve .sl output").inner_text()
+    assert first != second
+    page.locator("#e-curve input[type='range']").evaluate(
+        "e => { e.value = 0; e.dispatchEvent(new Event('input', { bubbles: true })); }")
+    third = page.locator("#e-curve .sl output").inner_text()
+    assert third != second
+    assert "Then, the 10-year was" in page.locator("#e-curve").inner_text()
+
+    # Data engine: every leg plus the named gap, search and group filter, auctions behind a summary.
+    page.locator("#t-data").click()
+    page.locator("#e-data table.dtable").wait_for(timeout=10000)
+    rows = page.locator("#e-data table.dtable tbody tr")
+    assert rows.count() == 41
+    assert "41 shown of 41" in page.locator("#e-data .dctl").inner_text()
+    page.locator("#e-data input[type='search']").fill("10-year")
+    page.wait_for_timeout(80)
+    assert 0 < rows.count() < 41
+    page.locator("#e-data input[type='search']").fill("")
+    page.locator("#e-data select").select_option("Curve")
+    page.wait_for_timeout(80)
+    assert 0 < rows.count() < 41
+    page.locator("#e-data select").select_option("")
+    auction_summary = page.locator("#e-data details summary", has_text="Treasury auctions")
+    auction_summary.wait_for(timeout=8000)
+    auction_summary.click()
+    auction_text = page.locator("#e-data details").inner_text()
+    for group in ("Nominal", "Inflation-protected", "Floating"):
+        assert group in auction_text, group
+    assert page.locator("#e-data details table.data tbody tr").count() == 90
+
+    # Rules engine: the frozen rule quote and the record beside chance.
+    page.locator("#t-rules").click()
+    page.locator("#e-rules table.data.vector").wait_for(timeout=10000)
+    assert "10y nominal percentile" in page.locator("#e-rules blockquote").inner_text()
+    assert "Describes how labels behaved. It is not a forecast score." in page.locator("#e-rules").inner_text()
     page.locator("[data-help-strip] button").click()
     assert page.locator("[data-help-strip]").count() == 0
 
 
 def test_neutral_colour(browser_page):
     page, _ = browser_page
+    page.locator("#t-rules").click()
+    page.locator("#e-rules table.data.vector").wait_for(timeout=10000)
     ink = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()")
     rgb = page.evaluate("""() => {
       const d = document.createElement('span'); d.style.color = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
       document.body.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v;
     }""")
-    assert ink == "#1b1e23"
+    assert ink == "#10233d"
     colours = page.locator(".state-word, .chip, .state-badge, .late-badge, .tile-label .lab").evaluate_all(
         "els => els.map(e => getComputedStyle(e).color)")
     assert colours and all(c == rgb for c in colours), set(colours)

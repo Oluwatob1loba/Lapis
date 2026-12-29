@@ -1,9 +1,9 @@
 """Step 10 contract: data and rules for US growth (V1), external (V4) and balance sheet (V5).
 
-Per owner directive C-21 the page layouts are held until the new UI/UX spec arrives, so the
-checkpoint is data and rules only: frozen hashes, identities recomputed from stored legs,
-benchmark records, and the not-built state of the held object configs. US.V3.POLICY is dropped
-as written and has no rule.
+The page layouts for policy, growth, balance sheet, external and equity backdrop are held
+until the UI/UX spec is applied, so the checkpoint is data and rules only: frozen hashes,
+identities recomputed from stored legs, benchmark records, and the not-built state of the
+held object configs. US.V3.POLICY is dropped as written and has no rule.
 """
 from __future__ import annotations
 

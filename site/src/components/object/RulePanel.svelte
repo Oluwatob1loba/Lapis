@@ -37,5 +37,5 @@
   .rule-meta { margin: 8px 0; display: grid; grid-template-columns: 70px 1fr; gap: 6px 12px; font-size: 13px; }
   .rule-meta dt { font-weight: 600; color: var(--ink2); }
   .rule-meta dd { margin: 0; }
-  .mono { font-family: var(--mono); font-size: 12px; }
+  .mono { font-family: var(--mono); font-size: 13px; }
 </style>

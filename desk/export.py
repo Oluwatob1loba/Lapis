@@ -6,7 +6,7 @@ import sqlite3
 import tomllib
 from datetime import date, timedelta
 
-from . import benchmarks, graph, rules as rules_mod
+from . import benchmarks, engines as engines_mod, graph, rules as rules_mod
 from .config import CONFIG, SITE_DATA, load_glossary, load_series, utcnow
 
 MONTH = ["January", "February", "March", "April", "May", "June", "July", "August",
@@ -749,6 +749,7 @@ def export_all(conn: sqlite3.Connection, out_dir=SITE_DATA) -> dict:
         })
     (out_dir / "provenance.json").write_text(json.dumps({"tiles": prov}, ensure_ascii=False, indent=1), encoding="utf-8")
     rates = build_rates(conn, out_dir)
+    engines_mod.export_engines(conn, out_dir)
     objects_out = objects_mod.export_objects(conn, out_dir)
     rates_doc = json.loads((out_dir / "rates.json").read_text(encoding="utf-8")) if (out_dir / "rates.json").exists() else {}
     sources_doc = build_sources(conn, out_dir, object_index, rates_doc)

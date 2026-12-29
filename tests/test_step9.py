@@ -278,12 +278,17 @@ def test_inflation_object_page():
     assert obj["benchmark"]["trial_id"] == "RT-US-009"
     assert obj["benchmark"]["sample"]["months"] >= 100
 
-    # Shared object template, block order 0 to 10; no component is written for this object only.
+    # Shared object template, page order from 01_UIUX_SPEC.md section 2; no component is written for this object only.
     page_src = (SITE / "src" / "components" / "object" / "ObjectPage.svelte").read_text(encoding="utf-8")
-    order = ["ObjectHeader", "EightLines", "VectorStrip", "MainChart", "CrossSection", "Composition",
-             "Links", "Certainty", "PricedIn", "ReadChange", "LegTable", "RulePanel"]
+    order = ["MapSection", "ObjectHeader", "EightLines", "Engines"]
     pos = [page_src.find("import " + name) for name in order]
     assert pos == sorted(pos) and all(p >= 0 for p in pos)
+    for old in ("VectorStrip", "MainChart", "CrossSection", "Composition", "Links", "Certainty",
+                "PricedIn", "ReadChange", "LegTable", "RulePanel"):
+        assert ("import " + old) not in page_src, old
+    assert [e["name"] for e in obj["engines"]] == [e["name"] for e in cfg["engines"]]
+    assert [e["name"] for e in obj["engines"]] == [
+        "What-if lab", "Split", "Time and revisions", "Rules", "Links", "Data"]
     for path in (SITE / "src" / "components" / "object").glob("*.svelte"):
         txt = path.read_text(encoding="utf-8")
         assert "US.V2.INFLATION" not in txt and "US.OBJ.INFLATION" not in txt, path.name
@@ -413,7 +418,7 @@ def test_first_screen(browser_page):
 
 
 def test_word_budget(browser_page):
-    # Replaced by card-part length limits (LAPIS_UIUX_RETURN 03 section 6).
+    # Replaced by card-part length limits (UI/UX spec section 6).
     page, errors, base = browser_page
     wait_page(page, base, "us/inflation")
     assert not errors, errors
@@ -438,15 +443,19 @@ def test_states_and_copy(browser_page):
     assert page.locator(".state-badge.provisional").count() >= 1
     # The gap month is named in the visible lines.
     assert GAP_SENTENCE in text
-    # Vector table: eight rows, words from the vocabulary, changes read as words or points.
+    # Vector table, in the shared Rules engine: eight rows, words from the vocabulary,
+    # changes read as words or points.
+    page.locator("#t-rules").click()
+    page.locator("#e-rules table.data.vector").wait_for(timeout=10000)
     assert page.locator("table.data.vector tbody tr").count() == 8
     words = page.locator("table.data.vector tbody .state-word").all_inner_texts()
     assert len(words) == 8 and all(w.strip() in ("High", "Mid", "Low") for w in words)
     row = page.locator("table.data.vector tbody tr").nth(0).inner_text()
     assert "little changed" in row or "pp" in row
-    # Composition summary names the gap instead of claiming parts.
-    comp = page.locator("#composition .block-toggle").inner_text()
-    assert "Contributions not shown" in comp
+    # Split engine names the gap instead of claiming parts (weights are not stored yet).
+    page.locator("#t-split").click()
+    page.locator("#e-split").wait_for(timeout=10000)
+    assert "weights are stored" in page.locator("#e-split").inner_text()
 
 
 def test_a11y_and_clicks(browser_page):
@@ -456,60 +465,73 @@ def test_a11y_and_clicks(browser_page):
     assert page.locator("h1").count() == 1
     assert page.locator(".eight-row h2").count() == 8
     assert page.locator("a.skip-lines").inner_text() == "Skip to the eight lines"
+
+    # Vector table, in the shared Rules engine.
+    page.locator("#t-rules").click()
+    page.locator("#e-rules table.data.vector").wait_for(timeout=10000)
     assert page.locator("table.data.vector thead th[scope='col']").count() == 9
     assert page.locator("table.data.vector tbody th[scope='row']").count() == 8
-    chart = page.locator(".chart-focus")
-    assert chart.get_attribute("tabindex") == "0"
-    assert "Left and right arrows" in (chart.get_attribute("aria-label") or "")
-    assert page.locator(".readout[aria-live='polite']").count() == 1
+    assert "US.V2.INFLATION" in page.locator("#e-rules").inner_text()
+    quote = page.locator("#e-rules blockquote").inner_text()
+    assert "US inflation vector" in quote and "High at or above the 80th percentile" in quote
+    assert "84aafb35f3b4361e" in page.locator("#e-rules").inner_text()
 
-    # Eight lines are buttons that jump to their block.
+    # Eight tiles are buttons that light the map; a second press clears it.
     assert page.locator(".eight-answer").count() == 8
     page.locator(".eight-answer").nth(7).click()
     page.wait_for_timeout(120)
+    assert page.locator(".eight-answer").nth(7).get_attribute("aria-pressed") == "true"
+    page.locator(".eight-answer").nth(7).click()
+    assert page.locator(".eight-answer").nth(7).get_attribute("aria-pressed") == "false"
 
-    # Chart keyboard readout, window controls, table view.
-    chart = page.locator(".chart-focus")
+    # Chart keyboard readout, window controls, table view, inside Time and revisions.
+    page.locator("#t-time").click()
+    page.locator("#e-time .chart-focus").wait_for(timeout=10000)
+    chart = page.locator("#e-time .chart-focus")
+    assert chart.get_attribute("tabindex") == "0"
+    assert "Left and right arrows" in (chart.get_attribute("aria-label") or "")
+    assert page.locator(".readout[aria-live='polite']").count() == 1
     chart.focus()
     before = page.locator(".readout").inner_text()
     page.keyboard.press("ArrowLeft")
     after = page.locator(".readout").inner_text()
     assert before != after
-    page.locator(".ctrl", has_text="2 years").click()
-    assert page.locator(".ctrl.active", has_text="2 years").count() == 1
+    page.locator("#e-time .ctrl", has_text="2 years").click()
+    assert page.locator("#e-time .ctrl.active", has_text="2 years").count() == 1
     page.locator("button:has-text('Show as table')").click()
     assert page.locator("#main-chart table").count() == 1
     page.locator("button:has-text('Hide table')").click()
+    # Revisions: the first-published line stays behind the shared engine.
+    assert "First published against latest" in page.locator("#e-time").inner_text()
 
-    # Cross section: nine component rows, no svg.
-    assert page.locator("#cross-section table.data tbody tr").count() == 9
-    assert page.locator("#cross-section svg.cross-svg").count() == 0
+    # Links engine: every line on the map with reason, standing and source, filterable.
+    page.locator("#t-links").click()
+    page.locator("#e-links .link-list").wait_for(timeout=10000)
+    assert page.locator("#e-links .link-item").count() == 13
+    page.locator("#e-links .pill", has_text="Arithmetic").click()
+    assert page.locator("#e-links .link-item").count() == 5
+    page.locator("#e-links .pill", has_text="Theory").click()
+    assert page.locator("#e-links .link-item").count() == 8
+    page.locator("#e-links .link-item summary").first.click()
+    links_text = page.locator("#e-links").inner_text()
+    assert "When few people are looking, firms bid up pay." in links_text
+    assert "What would prove it wrong" in links_text and "What can fool you" in links_text
+    assert "No outside source attached" in links_text or "proposed" in links_text
+    page.locator("#e-links .pill", has_text="All").click()
+    assert page.locator("#e-links .link-item").count() == 13
 
-    # Links: first three shown, the fourth behind "Show all".
-    page.locator("#links .block-toggle").click()
-    assert page.locator("#links .links-list li").count() == 3
-    page.locator("#links button", has_text="Show all 4 links").click()
-    assert page.locator("#links .links-list li").count() == 4
-    links_text = page.locator("#links").inner_text()
-    assert "Policy rate: " in links_text and "not held yet" in links_text
-    assert "USD per hour" in links_text and " index" in links_text
-
-    # Leg table and rule panel are closed with counts in the title.
-    leg_toggle = page.locator("#leg-table .block-toggle")
-    assert leg_toggle.get_attribute("aria-expanded") == "false"
-    assert "13 present or derived, 0 late, 3 missing" in leg_toggle.inner_text()
-    leg_toggle.click()
-    assert page.locator("#leg-table table.data.legs tbody tr").count() >= 16
-    parts = [x.strip() for x in page.locator("#leg-table .legbar button").all_inner_texts()]
-    assert parts == ["All", "Core", "Components", "Wages", "Market"], parts
-
-    rule_toggle = page.locator("#rule-panel .block-toggle")
-    assert rule_toggle.get_attribute("aria-expanded") == "false"
-    assert "US.V2.INFLATION version 1.0" in rule_toggle.inner_text()
-    rule_toggle.click()
-    quote = page.locator("#rule-panel blockquote").inner_text()
-    assert "US inflation vector" in quote and "High at or above the 80th percentile" in quote
-    assert "84aafb35f3b4361e" in page.locator("#rule-panel .rule-meta").inner_text()
+    # Data engine: 13 legs plus 3 named gaps, group filter, state words and reasons.
+    page.locator("#t-data").click()
+    page.locator("#e-data table.dtable").wait_for(timeout=10000)
+    assert page.locator("#e-data table.dtable tbody tr").count() == 16
+    assert "16 shown of 16" in page.locator("#e-data .dctl").inner_text()
+    parts = [x.strip() for x in page.locator("#e-data select option").all_inner_texts()]
+    assert parts[0] == "Every group" and {"Core gauges", "Headline and components", "Wages", "Market compensation"} <= set(parts), parts
+    data_text = page.locator("#e-data").inner_text()
+    assert "Missing" in data_text and "Provisional" in data_text
+    page.locator("#e-data select").select_option("Core gauges")
+    page.wait_for_timeout(80)
+    assert page.locator("#e-data table.dtable tbody tr").count() < 16
 
 
 def test_neutral_colour(browser_page):

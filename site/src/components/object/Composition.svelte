@@ -41,5 +41,5 @@
   .comp-row { padding: 8px 0; border-top: 1px solid var(--line); }
   .comp-name { font-weight: 600; font-size: 13px; }
   .comp-eq { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; font-variant-numeric: tabular-nums; }
-  .state-badge { font-size: 12px; border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; }
+  .state-badge { font-size: 13px; border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; }
 </style>

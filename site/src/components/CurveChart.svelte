@@ -69,7 +69,7 @@
       marginRight: M.r,
       marginTop: M.t,
       marginBottom: M.b,
-      style: { fontSize: "11px", background: "transparent", color: "#6a7280" },
+      style: { fontSize: "13px", background: "transparent", color: "#6a7280" },
       x: {
         label: null,
         domain: [0, Math.max(1, keys.length - 1)],
